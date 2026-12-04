@@ -1,5 +1,7 @@
 # Windows POS 0.2.8 candidate — persistent cashier sign-in and local screen lock
 
+> **Status update (2026-12-04).** CI repair [PR #997](https://github.com/labzefry/oneQay/pull/997) merged. [Windows POS 0.2.8](https://github.com/labzefry/oneQay/releases/tag/pos-windows-v0.2.8) was published after the live API gate passed on [attempt 4](https://github.com/labzefry/oneQay/actions/runs/42165181390/attempts/4). See [current project status](PROJECT_STATUS.md) for the remaining host and physical-device evidence. The 6 November notes below describe the earlier blocked attempts.
+
 Status (2026-11-06): PR #996 merged via squash to mainf628b946c2a369317f041f5da63b3f534b0c852b; merged tree exactly matches the independently reviewed treed91be372d5d50ef643f5ff3f17f4a1ef8d75fa4d. All141 exact-head PR Actions and Product Owner authority passed. Backend hosting deployment and signed Windows0.2.8 publication have not occurred. The postmerge build produced certified web/release artifacts; the historical compatibility scanner requires the bounded recognition recorded below, and signed Windows publication remains blocked by its unchanged deployed-API verification.
 
 ## User outcome and scope

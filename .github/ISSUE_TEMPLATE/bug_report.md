@@ -33,6 +33,12 @@ assignees: ""
 
 <!-- Redact credentials, tokens, PII, payment data, and tenant data. Include correlation ID when available. -->
 
+## Resolution follow-up
+
+- Workaround and limits:
+- Incident register entry, if applicable:
+- Fix PR, release, and verification after the fix:
+
 ## Security check
 
 - [ ] This is not a security vulnerability.

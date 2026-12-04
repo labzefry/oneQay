@@ -1,3 +1,7 @@
+## 2026-12-04 — Status terkini dan acceptance operasional
+
+PR #995, #996 dan #997 telah menyatu. Windows POS 0.2.8 terbit di GitHub dan tercatat di manifest stable. Lanjutkan dari rekonsiliasi hosting read-only, lalu pilot perangkat dan acceptance bisnis sesuai akses yang diberikan. Lihat [status proyek dan kriteria selesai](docs/operations/PROJECT_STATUS.md#urutan-tindak-lanjut). Entri bertanggal di bawah menyimpan kondisi saat masing-masing catatan ditulis.
+
 ## 2026-11-06 — PR996 merged; deployment handoff
 
 Windows 0.2.8 native persistent sign-in and lock controls merged in PR #996 at `f628b946` (reviewed tree preserved; 141 exact-head PR runs and owner authority passed). Postmerge web certification/publication succeeded. PR #997 initially passed 96 of 100 checks; its four historical source-envelope failures now have a bounded 16-path CI-only proof with runtime frozen and original functional/security tests retained. Exact-head requalification is pending; signed Windows publication correctly stopped at public API verification because Cloudflare returned a managed challenge. Hosted backend activation and the signed Windows update remain pending. See [source, validation and deployment handoff](docs/operations/WINDOWS_POS_PERSISTENT_SESSION_2026-11-05.md).
