@@ -1,10 +1,12 @@
 # oneQay
 
-> **Current oneQayDev incident checkpoint — 22 October 2026:** [UI source7e hosting, blank-page and worker recovery](docs/operations/ONEQAYDEV_UI_RECOVERY_2026-10-22.md). Public build traversal and in-process console output fixed; application/schema unchanged. This dated hosting evidence supersedes older not-deployed/7ef-only statements below.
+Mulai dari [status dan progres proyek](docs/operations/PROJECT_STATUS.md), [standar pengembangan dan handoff](docs/operations/DEVELOPMENT_CONTINUITY.md), atau [register masalah dan patch](docs/operations/INCIDENT_REGISTER.md).
 
-> **Current oneQayDev checkpoint — 21 October 2026:** [Actual deployed production state](docs/operations/ONEQAYDEV_DEPLOYED_CHECKPOINT_2026-10-21.md) · [Next-chat prompt, no Cloud Browser](docs/operations/MASTER_CONTINUATION_PROMPT_ONEQAY_2026-10-21.md) · [Required UI palette/modernization brief](docs/design/ONEQAY_UI_MODERNIZATION_2026-10-21.md). Hosting source `7efdda7648c2`, traffic `ON_PRESERVED`, 38 migration receipts / 88 tables. Real SMTP inbox and cash/offline acceptance remain unverified. This supersedes older current-facing hosting statements below; the new UI design is a requirement, not implemented styling.
+> **Historical oneQayDev incident — 22 October 2026:** [UI source7e hosting, blank-page and worker recovery](docs/operations/ONEQAYDEV_UI_RECOVERY_2026-10-22.md). Public build traversal and in-process console output fixed; application/schema unchanged.
 
-> **Latest verified Production Go-Live handoff (2026-10-11):** [Canonical real-business checkpoint](docs/operations/PRODUCTION_GO_LIVE_CHECKPOINT_2026-10-11.md) · [Master continuation prompt](docs/operations/MASTER_CONTINUATION_PROMPT_ONEQAY_2026-10-11.md) · [oneQayDev cPanel upgrade handoff](docs/operations/ONEQAYDEV_CPANEL_UPGRADE_HANDOFF_2026-10-11.md). PR #938 is MERGED; certified application source `409ac6b2bdb80d31fbfb9425ddbb413a278b97e6`. **Actual cPanel on-host upgrade, merchant provisioning and real CASH transaction are NOT YET VERIFIED.** Older SHA/status text below is historical context. Never rerun migrations or touch occupied staging.
+> **Historical oneQayDev checkpoint — 21 October 2026:** [Actual deployed production state](docs/operations/ONEQAYDEV_DEPLOYED_CHECKPOINT_2026-10-21.md) · [Next-chat prompt, no Cloud Browser](docs/operations/MASTER_CONTINUATION_PROMPT_ONEQAY_2026-10-21.md) · [Required UI palette/modernization brief](docs/design/ONEQAY_UI_MODERNIZATION_2026-10-21.md). Hosting source `7efdda7648c2`, traffic `ON_PRESERVED`, 38 migration receipts / 88 tables. At that checkpoint real SMTP inbox and cash/offline acceptance remained unverified.
+
+> **Historical Production Go-Live handoff (2026-10-11):** [Canonical real-business checkpoint](docs/operations/PRODUCTION_GO_LIVE_CHECKPOINT_2026-10-11.md) · [Master continuation prompt](docs/operations/MASTER_CONTINUATION_PROMPT_ONEQAY_2026-10-11.md) · [oneQayDev cPanel upgrade handoff](docs/operations/ONEQAYDEV_CPANEL_UPGRADE_HANDOFF_2026-10-11.md). PR #938 merged with certified application source `409ac6b2bdb80d31fbfb9425ddbb413a278b97e6`. The handoff recorded cPanel upgrade, merchant provisioning and real CASH acceptance as pending at that time.
 
 **oneQay — The Future of Intelligent Business Management**
 
@@ -12,17 +14,17 @@ Enterprise-oriented multi-tenant business-management platform built with Modular
 
 **Repository / Product Owner attribution:** Lab | zefry
 
-## Current canonical status
+## Historical durable-staging reconciliation (PR #922)
 
 Post-activation durable-staging reconciliation is closed on canonical main `8d343fd90b00390e73169c9def4d13e1cc24f2fe` through PR #922.
 
 Final Shift Close remains canonically `ACTIVE`; migration #27 remains `EXECUTED`; permission `pos.shift.close` remains `PROVISIONED` with `default_grant = NONE`.
 
-## Current selected durable target
+## Selected durable target at reconciliation
 
 Selection state remains `SELECTED_NOT_AUTHORIZED` for the already-selected target `oneqay-durable-staging-01` (`durable-staging`). This is a same-target generation reconciliation, not a target reselection.
 
-Current running generation:
+Running generation at reconciliation:
 
 - source commit: `505518f79e8a70f789b94f5074a040eae785aeb0`;
 - durable-staging artifact SHA-256: `5b3030d5154e3b0938a944c5b6b0d33218078f37d8f066a4e9cc4067ff285451`;
@@ -58,7 +60,7 @@ Production operator kit:
 
 These artifacts are readiness material only. They do not grant Production deployment or traffic authority.
 
-## Current operational boundary
+## Operational boundary at reconciliation
 
 - Final Shift Close runtime flag: `ACTIVE`;
 - deployment authority: `NOT_GRANTED`;
@@ -70,7 +72,7 @@ These artifacts are readiness material only. They do not grant Production deploy
 - no feature reactivation;
 - no target reselection.
 
-## Next production-readiness blocker
+## Production-readiness blocker at reconciliation
 
 The next bounded step is Production target qualification/preflight against the exact-source Production candidate. No Production target is yet canonically qualified or selected.
 

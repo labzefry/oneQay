@@ -65,6 +65,10 @@
 - [ ] CHANGELOG.md checked/updated
 - [ ] Domain documentation checked/updated
 
+- Release/version or `Unreleased`:
+- Project status and incident links when applicable:
+- Handoff with next action, remaining evidence, and owner:
+
 ## Risks and follow-up
 
 -
