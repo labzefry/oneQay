@@ -14,6 +14,11 @@ Pemeriksaan read-only pada 4 Desember 2026 (WIB), target `oneqaydev.n07.my.id` d
 
 Cek dilakukan pada receipt privat cPanel dan agregat database tanpa menyalin identitas merchant, token aktivasi, payload email, atau kredensial. Pengajuan `pending` masuk sebelum alur verifikasi otomatis terkini. Endpoint kirim ulang sudah dapat menerbitkan verifikasi untuk pengajuan `pending`/`invited` setelah pengguna menyetujui ketentuan saat ini. Endpoint tetap memberi respons generik bagi akun yang tidak memenuhi syarat.
 
+## Hasil uji inbox
+
+- Pada 4 Desember 2026, pendaftaran uji lewat halaman publik tercatat `invited` pukul 16.02.19 WIB. Outbox berubah ke `accepted` dengan kode `SMTP_ACCEPTED` pada percobaan pertama pukul 16.03.05 WIB, 46 detik setelah pendaftaran.
+- Pemilik inbox mengonfirmasi pesan verifikasi masuk ke Inbox Gmail sekitar pukul 16.03 WIB. Uji ini menutup penerimaan inbox untuk satu pengajuan baru pada source live `f628b946`. Kirim ulang, pengajuan lama, aktivasi akun, dan login TOTP masih memerlukan uji tersendiri.
+
 ## Perubahan yang disiapkan
 
 - Halaman pendaftaran membaca kode dan referensi dari struktur error HTTP yang sebenarnya. Untuk email yang sudah terdaftar, formulir kirim ulang terbuka dan menggunakan alamat yang tadi dimasukkan. Kegagalan kirim ulang tampil di formulirnya sendiri.
@@ -24,6 +29,6 @@ Cek dilakukan pada receipt privat cPanel dan agregat database tanpa menyalin ide
 ## Gate sebelum rollout
 
 1. Jalankan CI pada head yang direview, termasuk pendaftaran, policy/auth, UI dan audit dependensi. Jangan gunakan commit dokumentasi sebagai pengganti sertifikasi aplikasi.
-2. Dengan alamat inbox uji yang disetujui, lakukan pendaftaran dan kirim ulang lewat halaman publik. Catat waktu dan referensi HTTP, status outbox, hasil SMTP dan penerimaan inbox. Jika respons gagal sebelum outbox dibuat, telusuri referensi permintaan tersebut. Untuk pengajuan lama yang tepat, minta kirim ulang pemilik email melalui halaman pendaftaran dan verifikasi hasilnya. Jangan rotasi tautan merchant tanpa persetujuan.
+2. Ulangi pemeriksaan pengajuan pada kandidat yang terpasang dan uji kirim ulang lewat halaman publik dengan inbox yang disetujui. Catat waktu dan referensi HTTP, status outbox, hasil SMTP dan penerimaan inbox. Jika respons gagal sebelum outbox dibuat, telusuri referensi permintaan tersebut. Untuk pengajuan lama yang tepat, minta kirim ulang pemilik email melalui halaman pendaftaran dan verifikasi hasilnya. Jangan rotasi tautan merchant tanpa persetujuan.
 3. Rehearsal opsi TOTP pada akun uji. Verifikasi login pertama, akses prompt dengan keyboard, penundaan, enrollment dan challenge setelah aktivasi. Cek pembatasan terhadap kasir dan pemilik platform. Sebelum mengaktifkan flag buat daftar akun pilot agar kebijakan enrollment mereka dapat direkonsiliasi. Mematikan flag memengaruhi pendaftaran berikutnya. Akun yang sudah dibuat dengan kebijakan opsional tetap memiliki kebijakan tersebut sampai ditangani lewat alur akun yang disetujui.
 4. Gunakan artefak tersertifikasi dan operator yang terikat ke source, target dan predecessor aktual untuk rollout. Patch ini tidak membutuhkan DDL. Acceptance CASH, offline/reconnect, pemindai dan periferal Windows 0.2.8 masih memerlukan pilot terpisah. Issue [#856](https://github.com/labzefry/oneQay/issues/856) tetap mengikuti gate operasionalnya.
