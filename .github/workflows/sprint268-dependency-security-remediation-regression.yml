@@ -95,7 +95,7 @@ jobs:
           php -r '
           $manifest=json_decode(file_get_contents("apps/web/composer.json"),true,512,JSON_THROW_ON_ERROR);
           $lock=json_decode(file_get_contents("apps/web/composer.lock"),true,512,JSON_THROW_ON_ERROR);
-          $floors=["laravel/framework"=>"12.69.0","league/commonmark"=>"2.10.2","league/flysystem"=>"3.35.3"];
+          $floors=["laravel/framework"=>"12.74.0","league/commonmark"=>"2.10.2","league/flysystem"=>"3.35.3"];
           foreach($floors as $name=>$min) {
               $found=false;
               foreach($lock["packages"] as $pkg) {
@@ -106,7 +106,7 @@ jobs:
               }
               if(!$found) exit(1);
           }
-          if($manifest["require"]["laravel/framework"]!=="12.69.0") exit(1);
+          if($manifest["require"]["laravel/framework"]!=="12.74.0") exit(1);
           '
           git diff --exit-code 505518f79e8a70f789b94f5074a040eae785aeb0 HEAD -- apps/web/database/migrations
           grep -Fq "public const FRAMEWORK_VERSION = '12.64.0';" src/SchemaPlanning/LaravelMigrationGeneration.php

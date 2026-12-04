@@ -623,10 +623,10 @@ jobs:
         run: |
           set -euo pipefail
           composer validate --no-check-publish
-          php -r '$j=json_decode(file_get_contents("composer.json"),true,512,JSON_THROW_ON_ERROR); if (($j["require"]["spomky-labs/otphp"] ?? null) !== "11.5.0") exit(1);'
-          php -r '$j=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR); $p=[]; foreach($j["packages"] as $x){$p[$x["name"]]=$x;} if (($p["spomky-labs/otphp"]["version"] ?? null)!=="11.5.0") exit(1); if (($p["spomky-labs/otphp"]["source"]["reference"] ?? null)!=="877683d6352b80cdc7020fd43a725629c2524435") exit(1); if (($p["paragonie/constant_time_encoding"]["version"] ?? null)!=="v3.1.3") exit(1); if (($p["paragonie/constant_time_encoding"]["source"]["reference"] ?? null)!=="d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77") exit(1);'
+          php -r '$j=json_decode(file_get_contents("composer.json"),true,512,JSON_THROW_ON_ERROR); if (($j["require"]["spomky-labs/otphp"] ?? null) !== "11.5.1") exit(1);'
+          php -r '$j=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR); $p=[]; foreach($j["packages"] as $x){$p[$x["name"]]=$x;} if (($p["spomky-labs/otphp"]["version"] ?? null)!=="11.5.1") exit(1); if (($p["spomky-labs/otphp"]["source"]["reference"] ?? null)!=="16866d2206d6f0c0421294357da23a28b78852f7") exit(1); if (($p["paragonie/constant_time_encoding"]["version"] ?? null)!=="v3.1.3") exit(1); if (($p["paragonie/constant_time_encoding"]["source"]["reference"] ?? null)!=="d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77") exit(1);'
           composer install --no-interaction --no-progress --prefer-dist
-          composer show --locked spomky-labs/otphp | grep -F '11.5.0'
+          composer show --locked spomky-labs/otphp | grep -F '11.5.1'
           composer show --locked paragonie/constant_time_encoding | grep -F '3.1.3'
 
       - name: Reject High or Critical Composer advisories
