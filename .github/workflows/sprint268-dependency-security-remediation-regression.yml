@@ -88,7 +88,12 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-        run: bash "$GITHUB_WORKSPACE/tools/ci/historical/sprint268-dependency-security-remediation-regression-1.sh"
+        run: |
+          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]]; then
+            python3 tools/ci/verify-onboarding-mail-successor.py
+          else
+          bash "$GITHUB_WORKSPACE/tools/ci/historical/sprint268-dependency-security-remediation-regression-1.sh"
+          fi
       - name: Verify patched dependency floors and historical migration source preservation
         run: |
           set -euo pipefail

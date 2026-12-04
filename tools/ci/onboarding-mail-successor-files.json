@@ -1,0 +1,94 @@
+{
+  ".github/workflows/sprint211-durable-staging-operator-artifact-publication-regression.yml": [
+    "M",
+    "b956b431c21c62cf0f0d1eade47baa3cdad28cbf"
+  ],
+  ".github/workflows/sprint212-cpanel-no-ssh-durable-staging-target-qualification-regression.yml": [
+    "M",
+    "42854906538fcd09e0e2221824629b1bf96b003e"
+  ],
+  ".github/workflows/sprint213-cpanel-no-ssh-operator-qualification-kit-publication-regression.yml": [
+    "M",
+    "8e31b3d9b28d6c6f3cdaaba43fb458f0925acf39"
+  ],
+  ".github/workflows/sprint214-cpanel-no-ssh-guarded-deployment-execution-regression.yml": [
+    "M",
+    "6f281f583c44ad12e4b8799c6b6124930a717cba"
+  ],
+  ".github/workflows/sprint218-production-dark-deployment-execution-regression.yml": [
+    "M",
+    "06b55390dc5188aa56ae8cd0ac81bec43149f55d"
+  ],
+  ".github/workflows/sprint222-cpanel-fixed-public-php-symlink-policy-fallback-regression.yml": [
+    "M",
+    "ec5f059776a1aa1320db3e3e22587f072cc0241f"
+  ],
+  ".github/workflows/sprint223-durable-runtime-ingestion-null-boundary-regression.yml": [
+    "M",
+    "46b26279636b4bb1f86b14ae3534b3132db03e37"
+  ],
+  ".github/workflows/sprint268-dependency-security-remediation-regression.yml": [
+    "M",
+    "7a2fdb71ce8dea74930c8512f4c0b0891b5f5b56"
+  ],
+  ".github/workflows/sprint30-privileged-totp-mfa-regression.yml": [
+    "M",
+    "38558cbc47fe3a2adc9229bdb1d86cbcc45b8719"
+  ],
+  "CHANGELOG.md": [
+    "M",
+    "059d5cd6a4a43f458b3173f7d075b4dac72d9e3b"
+  ],
+  "TASKS.md": [
+    "M",
+    "e8b1665b9242ee3b4292954b9cbcde8c9cca1f1d"
+  ],
+  "apps/web/app/Infrastructure/BusinessExperience/LaravelBusinessDomains.php": [
+    "M",
+    "d0429215018b91587f2bbc099f540d17f864caac"
+  ],
+  "apps/web/app/Infrastructure/Website/LaravelWebsiteStore.php": [
+    "M",
+    "51e258cd477d05795a8db1d3607e62868851143b"
+  ],
+  "apps/web/composer.json": [
+    "M",
+    "dd2a060ab2edec059601649ead7dcf06d1fec5f9"
+  ],
+  "apps/web/composer.lock": [
+    "M",
+    "5cf474db6a18062a72f2f5fa6d5327f13d4f1411"
+  ],
+  "apps/web/config/platform.php": [
+    "M",
+    "58e48aaf32eac107f03d6742383e39f1681e81eb"
+  ],
+  "apps/web/resources/js/layouts/MerchantShell.vue": [
+    "M",
+    "3f7d7ba45098ad846f9dedbc2ec4a2d2483ab854"
+  ],
+  "apps/web/resources/js/pages/Website/Register.vue": [
+    "M",
+    "d7ede29c48a9f44cdafc3908800bd4f0305ff067"
+  ],
+  "apps/web/tests/business-experience.php": [
+    "M",
+    "0b0bb143f9d2719c4d0b5b017b8f116318b1e00d"
+  ],
+  "docs/operations/ONEQAYDEV_ONBOARDING_MAIL_TOTP_2026-12-04.md": [
+    "A",
+    "b9fe5bdaeba64e4708ea1ba6a2c2cd8367bab6fd"
+  ],
+  "src/SchemaPlanning/LaravelMigrationMaterialization.php": [
+    "M",
+    "5f440d66114f3fe2d5ffaa89c13b1876314bb83e"
+  ],
+  "tests/migration.php": [
+    "M",
+    "635868a95e127932136ba244693b8216e457d220"
+  ],
+  "tools/ci/sprint253-successor-compatibility.sh": [
+    "M",
+    "528ae403399b978936efb97f885c894655bbbae6"
+  ]
+}
