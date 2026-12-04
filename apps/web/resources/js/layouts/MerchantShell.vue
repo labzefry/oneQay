@@ -10,8 +10,27 @@ import WorkspaceIcon from '../components/WorkspaceIcon.vue';
 import { currencyPreferences, setCurrencyPreferences } from '../business-money';
 type Destination = { key: string; title: string; description: string; url: string; category: string };
 type Scope = { tenant_id: string; organization_id: string; outlet_id: string; device_id: string };
-type WorkspaceProps = { [key: string]: unknown; scope?: Scope; destinations?: Destination[]; communications?: { announcements: { id: string; subject: string; body: string }[]; can_manage: boolean; subscribed: boolean } | null };
+type WorkspaceProps = { [key: string]: unknown; scope?: Scope; destinations?: Destination[]; communications?: { announcements: { id: string; subject: string; body: string }[]; can_manage: boolean; subscribed: boolean } | null; business_profile?: { business_id: string; owner_totp_required: boolean | number | string; can_manage_security: boolean } | null };
 const page = usePage<WorkspaceProps>();
+const totpDialog = ref<HTMLDialogElement | null>(null);
+const totpReminderKey = computed(() => {
+    const profile = page.props.business_profile;
+    if (!page.props.can_manage_business_security || !profile?.can_manage_security || page.component === 'Business/OwnerSecurity') return null;
+    return [false, 0, '0'].includes(profile.owner_totp_required) ? `oneqay:totp-reminder:${profile.business_id}` : null;
+});
+watch([totpDialog, totpReminderKey], ([dialog, key]) => {
+    if (!dialog) return;
+    if (!key) {
+        dialog.close();
+        return;
+    }
+    if (dialog.open) return;
+    try {
+        if (window.sessionStorage.getItem(key)) return;
+        window.sessionStorage.setItem(key, 'shown');
+    } catch { /* The reminder also works without browser storage. */ }
+    dialog.showModal();
+}, { flush: 'post' });
 watch(() => page.props.workspace_preferences, setCurrencyPreferences, { immediate: true });
 const navigation = ref<Destination[]>([]);
 const mobileOpen = ref(false);
@@ -162,6 +181,14 @@ onBeforeUnmount(() => { request?.abort(); document.removeEventListener('keydown'
 <template>
     <div class="oq-app" :data-business-type="businessType">
         <a class="oq-skip" href="#workspace-content">{{ t("Skip to workspace") }}</a>
+        <dialog ref="totpDialog" class="oq-totp-dialog no-print" aria-labelledby="totp-reminder-title">
+            <h2 id="totp-reminder-title">{{ locale === 'id' ? 'Aktifkan verifikasi dua langkah' : 'Turn on two-step verification' }}</h2>
+            <p>{{ locale === 'id' ? 'Gunakan Google Authenticator, Microsoft Authenticator, atau aplikasi TOTP kompatibel untuk melindungi akun pemilik bisnis.' : 'Protect your business owner account with Google Authenticator, Microsoft Authenticator, or a compatible TOTP app.' }}</p>
+            <form method="dialog">
+                <button type="submit" autofocus>{{ locale === 'id' ? 'Nanti' : 'Later' }}</button>
+                <a href="/pos/business/security">{{ locale === 'id' ? 'Siapkan TOTP' : 'Set up TOTP' }}</a>
+            </form>
+        </dialog>
         <button v-if="mobileOpen" class="oq-backdrop no-print" type="button" :aria-label="t('Close navigation')" @click="mobileOpen = false" />
         <aside id="workspace-navigation" ref="drawer" class="oq-sidebar no-print" :class="{ 'is-open': mobileOpen }" :inert="mobileViewport && !mobileOpen" :aria-label="t('Workspace navigation')">
             <a class="oq-brand" href="/pos" :aria-label="t('oneQay overview')"><img v-if="($page.props.branding as any)?.logo" :src="($page.props.branding as any).logo" alt="oneQay" style="width:48px;height:40px;object-fit:contain"/><span v-else class="oq-brand-mark">{{ t("Q") }}<span /></span><span>{{ t("oneQay") }}<small>{{ t("INTELLIGENT BUSINESS OS") }}</small></span></a>
@@ -191,5 +218,12 @@ onBeforeUnmount(() => { request?.abort(); document.removeEventListener('keydown'
 </template>
 
 <style scoped>
+.oq-totp-dialog { max-width: min(420px, calc(100% - 32px)); padding: 24px; border: 1px solid #E9EBFF; border-radius: 16px; background: #FFFFFF; color: #1B1B39; }
+.oq-totp-dialog::backdrop { background: #1B1B3980; }
+.oq-totp-dialog h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.oq-totp-dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.oq-totp-dialog button, .oq-totp-dialog a { border: 1px solid #3965FA; border-radius: 8px; padding: 8px 12px; font: inherit; }
+.oq-totp-dialog button { background: #FFFFFF; color: #1B1B39; cursor: pointer; }
+.oq-totp-dialog a { background: #3965FA; color: #FFFFFF; text-decoration: none; }
 .oq-app[data-business-type="laundry"] .oq-sidebar{border-inline-start:6px solid #3965FA}.oq-app[data-business-type="boarding"] .oq-sidebar{border-inline-start:6px solid #E9EBFF}.oq-app[data-business-type="homestay"] .oq-sidebar{border-inline-start:6px solid #99B7FC}
 </style>

@@ -24,11 +24,11 @@ final readonly class LaravelBusinessDomains {
   for($n=0;$n<20&&count($suggestions)<3;$n++){$candidate=substr($slug,0,30).'-'.bin2hex(random_bytes(4));if($this->available($candidate))$suggestions[]=$candidate;}
   return ['slug'=>$slug,'available'=>$this->available($slug),'suggestions'=>$suggestions,'root'=>$this->root()];
  }
- public function claim(array $business,string $slug,string $type):void {
+ public function claim(array $business,string $slug,string $type,bool $ownerTotpRequired = true):void {
   BusinessDomain::slug($slug);BusinessDomain::type($type);
   // Registration's surrounding transaction locks the canonical account registry; unique PK is the final race guard.
   if(!$this->available($slug))throw new PlatformViolation('SUBDOMAIN_UNAVAILABLE',409);
-  $this->db->table('oneqay_business_profiles')->insert(['business_id'=>$business['id'],'tenant_id'=>$business['tenant_id'],'business_type'=>$type,'owner_totp_required'=>true,'version'=>1]);
+  $this->db->table('oneqay_business_profiles')->insert(['business_id'=>$business['id'],'tenant_id'=>$business['tenant_id'],'business_type'=>$type,'owner_totp_required'=>$ownerTotpRequired,'version'=>1]);
   $this->db->table('oneqay_business_domains')->insert(['slug'=>$slug,'business_id'=>$business['id'],'active'=>true,'created_at'=>time(),'retired_at'=>null]);
  }
  public function profile(string $tenant):?array {
