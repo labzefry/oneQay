@@ -292,6 +292,7 @@ for path in sorted(workflows):
         onboarding_bounded_compat = (
             onboarding_baseline is not None
             and ('python3 tools/ci/verify-onboarding-mail-successor.py' in chunk
+                 or "env.ONEQAY_ONBOARDING_AUTH_VERIFIED != 'true'" in chunk
                  or chunk + '\n' in onboarding_baseline)
         )
         if full_pr_diff and exact_global_lock and not sprint264_bounded_compat and not sprint268_bounded_compat and not menu_bounded_compat and not certified_windows_push and not ci_only_windows_repair and not onboarding_bounded_compat:

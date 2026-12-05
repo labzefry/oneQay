@@ -33,7 +33,35 @@
   ],
   ".github/workflows/sprint30-privileged-totp-mfa-regression.yml": [
     "M",
-    "38558cbc47fe3a2adc9229bdb1d86cbcc45b8719"
+    "25a7a3e5505bf980c56df148908ff6de52b8b2e1"
+  ],
+  ".github/workflows/sprint31-privileged-reauthentication-step-up-regression.yml": [
+    "M",
+    "9ca2fc662af886d49d1f948c407158fe9bb9af67"
+  ],
+  ".github/workflows/sprint32-authentication-recovery-proof-regression.yml": [
+    "M",
+    "47fea43b39baa54d798390fa2b262d883a05031c"
+  ],
+  ".github/workflows/sprint33-recovery-bound-password-reset-regression.yml": [
+    "M",
+    "8956b0a3c931f55008d297a5cf4d37cf27fc6234"
+  ],
+  ".github/workflows/sprint34-authenticated-password-change-regression.yml": [
+    "M",
+    "7604bf1d227ca5f0b497e35440d7ab711332eac8"
+  ],
+  ".github/workflows/sprint35-privileged-totp-recovery-regression.yml": [
+    "M",
+    "b75c2ccab041a72cde59d35b03879aa2474f9b11"
+  ],
+  ".github/workflows/sprint36-first-party-session-inventory-revocation-regression.yml": [
+    "M",
+    "8cbcb60b0665af024fc565bac2cdc8c967d47a82"
+  ],
+  ".github/workflows/sprint37-first-party-all-session-termination-regression.yml": [
+    "M",
+    "722eb07858bb1f547881d5c898acf4f2e9d44f4c"
   ],
   "CHANGELOG.md": [
     "M",
@@ -89,6 +117,6 @@
   ],
   "tools/ci/sprint253-successor-compatibility.sh": [
     "M",
-    "528ae403399b978936efb97f885c894655bbbae6"
+    "d6e623db1b312fa7b34f083fa0c00d4edafb799b"
   ]
 }
