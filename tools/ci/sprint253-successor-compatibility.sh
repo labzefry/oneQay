@@ -107,7 +107,8 @@ if [[ "${SPRINT253_CONTEXT_6}" == 'platform-owner-mail-20261013' && "${SPRINT253
 fi
 set -euo pipefail
 unset ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED
-if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]]; then
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]] ||
+   [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/main && "${PUSH_BEFORE_SHA:-}" == b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9 ]]; then
   python3 tools/ci/verify-onboarding-mail-successor.py
   export ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED=true
 fi
@@ -231,7 +232,7 @@ for path in sorted(workflows):
     lines = path.read_text(encoding='utf-8').splitlines()
     onboarding_baseline = None
     if os.environ.get('ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED') == 'true':
-        baseline_spec = os.environ['PR_BASE_SHA'] + ':' + path.as_posix()
+        baseline_spec = base + ':' + path.as_posix()
         onboarding_baseline = subprocess.check_output(['git', 'show', baseline_spec], text=True)
     for number, line in enumerate(lines, start=1):
         if predecessor_only_activation(line):

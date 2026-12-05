@@ -15,6 +15,7 @@ REPO = 'labzefry/oneQay'
 BRANCH = 'agent/onboarding-mail-totp-20261204'
 SELF = 'tools/ci/verify-onboarding-mail-successor.py'
 MANIFEST = 'tools/ci/onboarding-mail-successor-files.json'
+REPLAY_TEST = 'tools/ci/test-onboarding-mail-squash.py'
 WORKFLOW_PREFIXES = ('sprint30-', 'sprint31-', 'sprint32-', 'sprint33-', 'sprint34-',
                      'sprint35-', 'sprint36-', 'sprint37-', 'sprint38-', 'sprint39-',
                      'sprint211-', 'sprint212-', 'sprint213-', 'sprint214-',
@@ -31,21 +32,51 @@ def require(condition, reason):
         raise ValueError('ONBOARDING_MAIL_SUCCESSOR_' + reason)
 
 
-def verify():
-    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
-    pr = event['pull_request']
-    require(os.environ.get('GITHUB_EVENT_NAME') == 'pull_request'
-            and os.environ.get('GITHUB_REPOSITORY') == REPO
-            and os.environ.get('GITHUB_HEAD_REF') == BRANCH
-            and event['number'] == 999
-            and pr['base']['repo']['full_name'] == REPO
+def pr_head(pr):
+    require(pr['number'] == 999 and pr['base']['repo']['full_name'] == REPO
             and pr['base']['ref'] == 'main' and pr['base']['sha'] == BASE
             and pr['head']['repo']['full_name'] == REPO
             and pr['head']['ref'] == BRANCH, 'CONTEXT_INVALID')
     head = pr['head']['sha']
-    require(re.fullmatch(r'[a-f0-9]{40}', head)
-            and git('rev-parse', 'HEAD').decode().strip() == head, 'CHECKOUT_INVALID')
-    require(subprocess.run(['git', 'merge-base', '--is-ancestor', CANDIDATE, head],
+    require(re.fullmatch(r'[a-f0-9]{40}', head), 'PR_HEAD_INVALID')
+    return head
+
+
+def verify_push(event):
+    head = event['after']
+    require(event['before'] == BASE and event['ref'] == 'refs/heads/main'
+            and event['repository']['full_name'] == REPO
+            and os.environ.get('GITHUB_REF') == 'refs/heads/main'
+            and os.environ.get('GITHUB_SHA') == head
+            and not event.get('deleted') and not event.get('forced')
+            and re.fullmatch(r'[a-f0-9]{40}', head), 'PUSH_CONTEXT_INVALID')
+    require(git('rev-list', '--parents', '-n', '1', head).decode().split() == [head, BASE],
+            'SQUASH_PARENT_INVALID')
+    pr = json.loads(subprocess.check_output(['gh', 'api', f'repos/{REPO}/pulls/999']))
+    candidate = pr_head(pr)
+    require(pr['merged'] is True and pr['merge_commit_sha'] == head, 'MERGE_ID_INVALID')
+    subprocess.run(['git', 'fetch', '--no-tags', 'origin', 'refs/pull/999/head'], check=True)
+    require(git('rev-parse', 'FETCH_HEAD').decode().strip() == candidate
+            and git('rev-parse', candidate + '^{tree}') == git('rev-parse', head + '^{tree}'),
+            'SQUASH_TREE_INVALID')
+    return head, candidate
+
+
+def verify():
+    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+    require(os.environ.get('GITHUB_REPOSITORY') == REPO, 'CONTEXT_INVALID')
+    kind = os.environ.get('GITHUB_EVENT_NAME')
+    if kind == 'pull_request':
+        require(os.environ.get('GITHUB_HEAD_REF') == BRANCH and event['number'] == 999,
+                'CONTEXT_INVALID')
+        head = pr_head(event['pull_request'])
+        candidate = head
+    elif kind == 'push':
+        head, candidate = verify_push(event)
+    else:
+        raise ValueError('ONBOARDING_MAIL_SUCCESSOR_CONTEXT_INVALID')
+    require(git('rev-parse', 'HEAD').decode().strip() == head, 'CHECKOUT_INVALID')
+    require(subprocess.run(['git', 'merge-base', '--is-ancestor', CANDIDATE, candidate],
                            check=False).returncode == 0, 'ANCESTRY_INVALID')
 
     recorded = json.loads(git('show', f'{head}:{MANIFEST}'))
@@ -58,7 +89,7 @@ def verify():
     # Preserve the exact application, dependencies, migrations and deployment code
     # from the candidate. This follow-up owns historical CI checks only.
     reconciliation = git('diff', '--name-only', '-z', CANDIDATE, head).decode().split('\0')[:-1]
-    require(all(path in {SELF, MANIFEST, 'tools/ci/sprint253-successor-compatibility.sh'} or (
+    require(all(path in {SELF, MANIFEST, REPLAY_TEST, 'tools/ci/sprint253-successor-compatibility.sh'} or (
         path.startswith(WORKFLOW_ROOT)
         and path.removeprefix(WORKFLOW_ROOT).startswith(WORKFLOW_PREFIXES)
         and path.endswith('.yml') and paths.get(path) == 'M'

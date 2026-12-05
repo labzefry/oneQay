@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   actions: write
+  pull-requests: read
 
 jobs:
   regression:
@@ -120,6 +121,10 @@ jobs:
         shell: bash
         run: python3 tools/ci/test-sprint253-certified-merge.py
 
+      - name: Verify onboarding squash classification and rejection cases
+        shell: bash
+        run: python3 tools/ci/test-onboarding-mail-squash.py
+
       - name: Prove bounded current-state successor compatibility
         # The immutable #934 squash c874ab73 was accepted by 158 exact-head PR checks.
         # Only its one-time push event is excluded from obsolete historical PR-envelope analysis;
@@ -127,6 +132,7 @@ jobs:
         if: (github.event_name != 'pull_request' || (github.head_ref != 'production-merchant-commercial-go-live-integrated-20261009' && github.head_ref != 'production-dev-readiness-and-merchant-foundation-20261010')) && (github.event_name != 'push' || github.sha != 'c874ab73e06877ad0b303a43b2a24c4067dc5da9')
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}

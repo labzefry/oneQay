@@ -27,6 +27,10 @@
     "M",
     "46b26279636b4bb1f86b14ae3534b3132db03e37"
   ],
+  ".github/workflows/sprint253-final-shift-close-post-activation-historical-regression-successor-compatibility.yml": [
+    "M",
+    "fa9d6efacc47d1a010ca506fafa286c7e2236784"
+  ],
   ".github/workflows/sprint268-dependency-security-remediation-regression.yml": [
     "M",
     "7a2fdb71ce8dea74930c8512f4c0b0891b5f5b56"
@@ -125,6 +129,10 @@
   ],
   "tools/ci/sprint253-successor-compatibility.sh": [
     "M",
-    "d6e623db1b312fa7b34f083fa0c00d4edafb799b"
+    "5120a0012857a7aef5b37215ed43278e22cb39d3"
+  ],
+  "tools/ci/test-onboarding-mail-squash.py": [
+    "A",
+    "66ca06416c467b3ed634f2babb1a3569d0fe5390"
   ]
 }
