@@ -26,7 +26,7 @@ ARCHIVE_WORKFLOWS = {
     WORKFLOW_ROOT + 'cpanel-pos-enterprise.yml',
     WORKFLOW_ROOT + 'cpanel-pos-routing.yml',
     WORKFLOW_ROOT + 'cpanel-shift-close.yml',
-    WORKFLOW_ROOT + 'oneqay-ci-archive-validation.yml',
+    'tools/ci/replay-private-cpanel-archive.sh',
 }
 
 

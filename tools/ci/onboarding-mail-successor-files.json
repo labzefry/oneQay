@@ -1,23 +1,19 @@
 {
   ".github/workflows/cpanel-onboarding-recovery.yml": [
     "M",
-    "34d9bbaf551e476f8c8e4c248f6131fc7feddf69"
+    "9e94ed805d4e3d4935d3e736d6ee2cfa5bcebd52"
   ],
   ".github/workflows/cpanel-pos-enterprise.yml": [
     "M",
-    "5e00714042360dfea4b0a4d3cd9fe5d959877a01"
+    "ea2efecbf70f001902ffb6e6d4bc9a4a85ba86c2"
   ],
   ".github/workflows/cpanel-pos-routing.yml": [
     "M",
-    "08b99553ba4fe4780f90b72e81019dc03ac82ed3"
+    "89d231671473f162d285e434a8b1b28e5e183d38"
   ],
   ".github/workflows/cpanel-shift-close.yml": [
     "M",
-    "dc3d9a6b52b0699f0d27dec2eaa7fbe46037862e"
-  ],
-  ".github/workflows/oneqay-ci-archive-validation.yml": [
-    "A",
-    "3ba4c5c0fc8bd32868ca7fbaf658441b8b8ed0ad"
+    "cd7de3fe9a410ecbbc71b00e8b57e932114b95ae"
   ],
   ".github/workflows/sprint211-durable-staging-operator-artifact-publication-regression.yml": [
     "M",
@@ -146,6 +142,10 @@
   "tests/migration.php": [
     "M",
     "635868a95e127932136ba244693b8216e457d220"
+  ],
+  "tools/ci/replay-private-cpanel-archive.sh": [
+    "A",
+    "8b8b1f81c58bedc5269c493e0fb740c0d14be184"
   ],
   "tools/ci/sprint253-successor-compatibility.sh": [
     "M",

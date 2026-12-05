@@ -62,6 +62,36 @@ jobs:
   verify-private-archive:
     if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204'
     needs: cpanel-shift-close-upgrade
-    uses: ./.github/workflows/oneqay-ci-archive-validation.yml
-    with:
-      profile: shift-close
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: oneqay-ci-archive-pr999
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify exact scope before archive access
+        run: python3 tools/ci/verify-onboarding-mail-successor.py
+
+      - name: Require the scoped archive key
+        shell: bash
+        env:
+          ARCHIVE_KEY_AVAILABLE: ${{ secrets.ONEQAY_CI_ARCHIVE_DEPLOY_KEY != '' }}
+        run: test "$ARCHIVE_KEY_AVAILABLE" = true
+
+      - name: Checkout pinned historical archives with a read-only deploy key
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: labzefry/oneqay-ci-archive
+          ref: 61c43dd85215155df3f6c1bbeaa4084f98d1422c
+          path: .oneqay-ci-archive
+          ssh-key: ${{ secrets.ONEQAY_CI_ARCHIVE_DEPLOY_KEY }}
+          ssh-strict: true
+          persist-credentials: false
+
+      - name: Replay the original package assertions from certified bytes
+        shell: bash
+        run: bash tools/ci/replay-private-cpanel-archive.sh shift-close
