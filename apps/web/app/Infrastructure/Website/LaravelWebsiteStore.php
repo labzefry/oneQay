@@ -24,7 +24,8 @@ final readonly class LaravelWebsiteStore implements WebsiteStore {
       $this->db->table('oneqay_platform_businesses')->insert($b);
       if($this->db->getSchemaBuilder()->hasTable('oneqay_business_profiles')){
        $slug=$input['subdomain']??null;if($slug===null){$base=substr(\Illuminate\Support\Str::slug($input['name']),0,32);try{\App\Application\BusinessExperience\BusinessDomain::slug($base);}catch(PlatformViolation){$base='business-'.substr($id,0,8);}$slug=$base;for($n=2;!app(\App\Infrastructure\BusinessExperience\LaravelBusinessDomains::class)->available($slug);$n++)$slug=$base.$n;}
-       app(\App\Infrastructure\BusinessExperience\LaravelBusinessDomains::class)->claim($b,$slug,$input['business_type']);
+       $offerTotpAfterLogin=config('platform.registration_totp_after_login')===true && config('oneqay.privileged_totp_mfa.enabled')===true;
+       app(\App\Infrastructure\BusinessExperience\LaravelBusinessDomains::class)->claim($b,$slug,$input['business_type'],ownerTotpRequired:!$offerTotpAfterLogin);
       }
       $url=rtrim($this->publicUrl,'/').'/activate-business#token='.$token;
       $subject=$input['locale']==='id'?'Verifikasi email bisnis oneQay':'Verify your oneQay business email';

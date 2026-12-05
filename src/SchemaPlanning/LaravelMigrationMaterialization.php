@@ -120,7 +120,7 @@ final class GovernedLaravelMigrationMaterializer
 {
     private const EXPECTED_PHP_REQUIREMENT = '^8.2';
     // The approved secure runtime target must not rewrite the immutable Sprint 16 artifact identity.
-    private const EXPECTED_RUNTIME_LARAVEL_VERSION = '12.69.0';
+    private const EXPECTED_RUNTIME_LARAVEL_VERSION = '12.74.0';
     private const WORKSPACE_ROOT = '.oneqay-migration-materialization';
 
     /** @var list<string> */

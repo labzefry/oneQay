@@ -88,14 +88,19 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-        run: bash "$GITHUB_WORKSPACE/tools/ci/historical/sprint268-dependency-security-remediation-regression-1.sh"
+        run: |
+          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]]; then
+            python3 tools/ci/verify-onboarding-mail-successor.py
+          else
+          bash "$GITHUB_WORKSPACE/tools/ci/historical/sprint268-dependency-security-remediation-regression-1.sh"
+          fi
       - name: Verify patched dependency floors and historical migration source preservation
         run: |
           set -euo pipefail
           php -r '
           $manifest=json_decode(file_get_contents("apps/web/composer.json"),true,512,JSON_THROW_ON_ERROR);
           $lock=json_decode(file_get_contents("apps/web/composer.lock"),true,512,JSON_THROW_ON_ERROR);
-          $floors=["laravel/framework"=>"12.69.0","league/commonmark"=>"2.10.2","league/flysystem"=>"3.35.3"];
+          $floors=["laravel/framework"=>"12.74.0","league/commonmark"=>"2.10.2","league/flysystem"=>"3.35.3"];
           foreach($floors as $name=>$min) {
               $found=false;
               foreach($lock["packages"] as $pkg) {
@@ -106,7 +111,7 @@ jobs:
               }
               if(!$found) exit(1);
           }
-          if($manifest["require"]["laravel/framework"]!=="12.69.0") exit(1);
+          if($manifest["require"]["laravel/framework"]!=="12.74.0") exit(1);
           '
           git diff --exit-code 505518f79e8a70f789b94f5074a040eae785aeb0 HEAD -- apps/web/database/migrations
           grep -Fq "public const FRAMEWORK_VERSION = '12.64.0';" src/SchemaPlanning/LaravelMigrationGeneration.php

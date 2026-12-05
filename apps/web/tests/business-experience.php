@@ -11,6 +11,15 @@ $domains=$app->make(LaravelBusinessDomains::class);config(['platform.public_url'
 foreach(['www','api','foo--bar','-foo','foo-','a.b','UPPER','ab','foo/../bar',str_repeat('x',41)]as$slug){try{BusinessDomain::slug($slug);$assert(false,'unsafe slug accepted');}catch(PlatformViolation){$assert(true,'unsafe slug rejected');}}
 $b=(array)$db->table('oneqay_platform_businesses')->where('tenant_id',$t)->firstOrFail();
 $db->transaction(fn()=>$domains->claim($b,'kopikay','laundry'));$availability=$domains->availability('kopikay');$assert(!$availability['available']&&count($availability['suggestions'])===3,'availability gives three free suggestions');
+$assert((bool)$domains->profile($b['tenant_id'])['owner_totp_required'],'existing domain claims require TOTP by default');
+$previousMfa = config('oneqay.privileged_totp_mfa.enabled');
+config(['oneqay.privileged_totp_mfa.enabled' => true, 'platform.registration_totp_after_login' => true]);
+$site->register(array_replace($registration, ['email' => 'reminder-owner@example.test', 'subdomain' => 'reminder-owner']));
+$reminderOwner = $db->table('oneqay_platform_businesses')->where('email', 'reminder-owner@example.test')->firstOrFail();
+$assert($reminderOwner->status === 'invited', 'TOTP reminder does not skip email verification');
+$assert(!(bool)$domains->profile($reminderOwner->tenant_id)['owner_totp_required'], 'opt-in applies to the new public owner only');
+$assert((bool)$domains->profile($b['tenant_id'])['owner_totp_required'], 'opt-in preserves existing owner policy');
+config(['oneqay.privileged_totp_mfa.enabled' => $previousMfa, 'platform.registration_totp_after_login' => false]);
 try{$db->transaction(fn()=>$domains->claim($b,'kopikay','laundry'));$assert(false,'duplicate slug accepted');}catch(PlatformViolation $e){$assert($e->reason==='SUBDOMAIN_UNAVAILABLE','duplicate reservation rejected');}
 $assert($domains->hostBusiness('kopikay.oneqay.example.test')['tenant_id']===$t,'host resolves canonical tenant');
 try{$domains->hostBusiness('absent.oneqay.example.test');$assert(false,'unknown host accepted');}catch(PlatformViolation $e){$assert($e->status===404,'unknown host rejects');}

@@ -322,7 +322,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_REF: ${{ github.head_ref || '' }}
         run: |
-          if [[ "${GITHUB_EVENT_NAME:-}" == 'pull_request' && "${GITHUB_REPOSITORY:-}" == 'labzefry/oneQay' && ( "${GITHUB_HEAD_REF:-}" == 'feature/cashier-qr-membership-20261104' || "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ) ]]; then
+          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]]; then
+            python3 tools/ci/verify-onboarding-mail-successor.py || exit $?
+          elif [[ "${GITHUB_EVENT_NAME:-}" == 'pull_request' && "${GITHUB_REPOSITORY:-}" == 'labzefry/oneQay' && ( "${GITHUB_HEAD_REF:-}" == 'feature/cashier-qr-membership-20261104' || "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ) ]]; then
             python3 tools/ci/verify-windows-pos-successor.py || exit $?
           else
           # Exact scoped successor validation; functional regressions below remain enabled.
