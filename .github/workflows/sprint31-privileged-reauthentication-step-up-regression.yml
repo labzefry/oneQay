@@ -743,7 +743,7 @@ jobs:
           grep -Fq '$session->invalidate();' "$controller"
           grep -Fq '$session->regenerateToken();' "$controller"
           grep -Fq 'FirstPartySessionKeys::MFA_VERIFIED_AT' "$controller"
-          if [[ "${ONEQAY_SPRINT36_SUCCESSOR:-false}" == 'true' || "${{ github.head_ref }}" == 'production-merchant-commercial-go-live-integrated-20261009' ]]; then
+          if [[ "${ONEQAY_ONBOARDING_AUTH_VERIFIED:-false}" == 'true' || "${ONEQAY_SPRINT36_SUCCESSOR:-false}" == 'true' || "${{ github.head_ref }}" == 'production-merchant-commercial-go-live-integrated-20261009' ]]; then
             grep -Fq "private const POLICY_SCOPE = 'policy_administration'" "$controller"
             grep -Fq "private const SESSION_CONTROL_SCOPE = 'session_control'" "$controller"
           elif [[ "${{ github.event_name }}" == 'pull_request' && "${{ github.event.pull_request.number }}" == '992' && "${{ github.head_ref }}" == 'feature/menu-membership-20261029' && "${{ github.event.pull_request.head.repo.full_name }}" == 'labzefry/oneQay' ]]; then

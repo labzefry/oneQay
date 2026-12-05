@@ -37,7 +37,7 @@
   ],
   ".github/workflows/sprint31-privileged-reauthentication-step-up-regression.yml": [
     "M",
-    "9ca2fc662af886d49d1f948c407158fe9bb9af67"
+    "c8e5adcee2781f5b13fef7c45186e4a0797355c6"
   ],
   ".github/workflows/sprint32-authentication-recovery-proof-regression.yml": [
     "M",
@@ -62,6 +62,14 @@
   ".github/workflows/sprint37-first-party-all-session-termination-regression.yml": [
     "M",
     "722eb07858bb1f547881d5c898acf4f2e9d44f4c"
+  ],
+  ".github/workflows/sprint38-first-party-session-absolute-lifetime-regression.yml": [
+    "M",
+    "86640aeb2fb0f99ab4f9e87022277b23428430d6"
+  ],
+  ".github/workflows/sprint39-first-party-session-organizational-access-revalidation-regression.yml": [
+    "M",
+    "3c506ee11a8a23fad08facc073d21aa99c5f055e"
   ],
   "CHANGELOG.md": [
     "M",

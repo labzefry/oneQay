@@ -16,7 +16,7 @@ BRANCH = 'agent/onboarding-mail-totp-20261204'
 SELF = 'tools/ci/verify-onboarding-mail-successor.py'
 MANIFEST = 'tools/ci/onboarding-mail-successor-files.json'
 WORKFLOW_PREFIXES = ('sprint30-', 'sprint31-', 'sprint32-', 'sprint33-', 'sprint34-',
-                     'sprint35-', 'sprint36-', 'sprint37-',
+                     'sprint35-', 'sprint36-', 'sprint37-', 'sprint38-', 'sprint39-',
                      'sprint211-', 'sprint212-', 'sprint213-', 'sprint214-',
                      'sprint218-', 'sprint222-', 'sprint223-', 'sprint253-', 'sprint268-')
 WORKFLOW_ROOT = '.github/workflows/'
