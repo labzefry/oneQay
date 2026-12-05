@@ -1,4 +1,24 @@
 {
+  ".github/workflows/cpanel-onboarding-recovery.yml": [
+    "M",
+    "34d9bbaf551e476f8c8e4c248f6131fc7feddf69"
+  ],
+  ".github/workflows/cpanel-pos-enterprise.yml": [
+    "M",
+    "5e00714042360dfea4b0a4d3cd9fe5d959877a01"
+  ],
+  ".github/workflows/cpanel-pos-routing.yml": [
+    "M",
+    "08b99553ba4fe4780f90b72e81019dc03ac82ed3"
+  ],
+  ".github/workflows/cpanel-shift-close.yml": [
+    "M",
+    "dc3d9a6b52b0699f0d27dec2eaa7fbe46037862e"
+  ],
+  ".github/workflows/oneqay-ci-archive-validation.yml": [
+    "A",
+    "3ba4c5c0fc8bd32868ca7fbaf658441b8b8ed0ad"
+  ],
   ".github/workflows/sprint211-durable-staging-operator-artifact-publication-regression.yml": [
     "M",
     "b956b431c21c62cf0f0d1eade47baa3cdad28cbf"

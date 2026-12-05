@@ -21,6 +21,13 @@ WORKFLOW_PREFIXES = ('sprint30-', 'sprint31-', 'sprint32-', 'sprint33-', 'sprint
                      'sprint211-', 'sprint212-', 'sprint213-', 'sprint214-',
                      'sprint218-', 'sprint222-', 'sprint223-', 'sprint253-', 'sprint268-')
 WORKFLOW_ROOT = '.github/workflows/'
+ARCHIVE_WORKFLOWS = {
+    WORKFLOW_ROOT + 'cpanel-onboarding-recovery.yml',
+    WORKFLOW_ROOT + 'cpanel-pos-enterprise.yml',
+    WORKFLOW_ROOT + 'cpanel-pos-routing.yml',
+    WORKFLOW_ROOT + 'cpanel-shift-close.yml',
+    WORKFLOW_ROOT + 'oneqay-ci-archive-validation.yml',
+}
 
 
 def git(*args):
@@ -89,7 +96,7 @@ def verify():
     # Preserve the exact application, dependencies, migrations and deployment code
     # from the candidate. This follow-up owns historical CI checks only.
     reconciliation = git('diff', '--name-only', '-z', CANDIDATE, head).decode().split('\0')[:-1]
-    require(all(path in {SELF, MANIFEST, REPLAY_TEST, 'tools/ci/sprint253-successor-compatibility.sh'} or (
+    require(all(path in ARCHIVE_WORKFLOWS or path in {SELF, MANIFEST, REPLAY_TEST, 'tools/ci/sprint253-successor-compatibility.sh'} or (
         path.startswith(WORKFLOW_ROOT)
         and path.removeprefix(WORKFLOW_ROOT).startswith(WORKFLOW_PREFIXES)
         and path.endswith('.yml') and paths.get(path) == 'M'

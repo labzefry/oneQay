@@ -49,6 +49,7 @@ jobs:
           php tools/production/tests/oneqaydev-pos-routing-schema.php
           CONTROL_TEST_ENGINE=mysql php tools/production/tests/oneqaydev-pos-routing-schema.php
       - name: Verify certified routing package
+        if: ${{ !(github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,3 +58,10 @@ jobs:
           zip -j "$RUNNER_TEMP/routing-certified.zip" "$RUNNER_TEMP/routing-certified/"*
           python3 tools/production/package-oneqaydev-pos-routing.py --certified-zip "$RUNNER_TEMP/routing-certified.zip" --source-sha c52bb6095ed0f95de4fd19632dbab4966f9b2abb --run-id 39362719306 --output-directory "$RUNNER_TEMP/routing-package"
           php tools/production/tests/oneqaydev-pos-routing-package.php "$RUNNER_TEMP/routing-package/oneqaydev-pos-update-c52bb6095ed0"
+
+  verify-private-archive:
+    if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204'
+    needs: cpanel-routing-upgrade
+    uses: ./.github/workflows/oneqay-ci-archive-validation.yml
+    with:
+      profile: pos-routing

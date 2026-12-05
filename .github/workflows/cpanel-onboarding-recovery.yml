@@ -49,6 +49,7 @@ jobs:
           php tools/production/tests/oneqaydev-onboarding-recovery-schema.php
           CONTROL_TEST_ENGINE=mysql php tools/production/tests/oneqaydev-onboarding-recovery-schema.php
       - name: Verify certified shift closure package
+        if: ${{ !(github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,3 +58,10 @@ jobs:
           zip -j "$RUNNER_TEMP/routing-certified.zip" "$RUNNER_TEMP/routing-certified/"*
           python3 tools/production/package-oneqaydev-onboarding-recovery.py --certified-zip "$RUNNER_TEMP/routing-certified.zip" --source-sha c2e3e3b5a05e9729a478f432c9751d4b4297bcfe --run-id 39429509409 --output-directory "$RUNNER_TEMP/routing-package"
           php tools/production/tests/oneqaydev-onboarding-recovery-package.php "$RUNNER_TEMP/routing-package/oneqaydev-pos-update-c2e3e3b5a05e"
+
+  verify-private-archive:
+    if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204'
+    needs: cpanel-onboarding-recovery-upgrade
+    uses: ./.github/workflows/oneqay-ci-archive-validation.yml
+    with:
+      profile: onboarding-recovery

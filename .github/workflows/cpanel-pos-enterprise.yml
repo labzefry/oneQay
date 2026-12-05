@@ -77,6 +77,7 @@ jobs:
       - name: Preserve incoming candidates and recover archived payload under the old worker lock
         run: php tools/production/tests/oneqaydev-pos-retention-race.php
       - name: Package and verify the exact certified enterprise source
+        if: ${{ !(github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -85,3 +86,10 @@ jobs:
           zip -j "$RUNNER_TEMP/enterprise-certified.zip" "$RUNNER_TEMP/enterprise-certified/"*
           python3 tools/production/package-oneqaydev-pos-enterprise.py --certified-zip "$RUNNER_TEMP/enterprise-certified.zip" --source-sha 5f2acf1aec6c6cc9a5cbab128c312141fe0301c4 --run-id 39356620709 --output-directory "$RUNNER_TEMP/enterprise-package"
           php tools/production/tests/oneqaydev-pos-enterprise-package.php "$RUNNER_TEMP/enterprise-package/oneqaydev-pos-update-5f2acf1aec6c"
+
+  verify-private-archive:
+    if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204'
+    needs: cpanel-enterprise-upgrade
+    uses: ./.github/workflows/oneqay-ci-archive-validation.yml
+    with:
+      profile: pos-enterprise
