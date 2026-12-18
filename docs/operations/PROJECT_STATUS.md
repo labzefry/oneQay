@@ -8,6 +8,8 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
+MOB-ANDROID · UI-01 · [Draft #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #16](https://github.com/labzefry/oneQay/actions/runs/50374148313) · b2759117de1419244d52d0c1a965577d336e37d9. Office menampilkan tren garis atau batang, rincian per hari dan diagram donat jumlah produk terjual. Katalog adaptif memakai ilustrasi lokal saat foto tidak tersedia. Konfirmasi 2FA diringkas untuk font besar. Lulus testDebugUnitTest (36 pemeriksaan), assembleDebug, assembleDebugAndroidTest, lintDebug dan enam tes UI. [APK debug, laporan dan PNG asli](https://github.com/labzefry/oneQay/actions/runs/50374148313/artifacts/17261777225). Data sintetis. Belum terhubung API atau pembayaran. Menunggu koordinasi ADR-008 dan uji perangkat fisik.
+
 MOB-ANDROID · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) masih draft. [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) pada bf7dbeea3b599479cb8818cfa67f306838e307ef lulus testDebugUnitTest (36 check), assembleDebug, assembleDebugAndroidTest dan lintDebug. [APK debug dan laporan](https://github.com/labzefry/oneQay/actions/runs/50357749068/artifacts/17253348273), SHA-256 oneqay-pilot-debug.apk 4c7c529a762e5682387ee6bf82b69d784392aea8086b06c13dbd9dd812c653d8. Enam uji UI emulator lulus. Tersisa host bersama, API nyata dan perangkat fisik. Belum ada otorisasi distribusi. [Catatan dan tes](mob-android/README.md)
 
 Mulai [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md), lalu [MOB-01](MOBILE.md). Lacak [perangkat dan versi](DEVICE_MATRIX.md). Catatan audit dan prioritas 4 Desember di bawah adalah riwayat. Gunakan hasil terbaru jika tersedia.
