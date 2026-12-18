@@ -1,5 +1,7 @@
 # oneQay
 
+Prompt pengembangan mobile per platform — [Android](docs/operations/CODEX_ANDROID.md) · [iOS dan iPadOS](docs/operations/CODEX_IOS.md) · [Huawei](docs/operations/CODEX_HUAWEI.md)
+
 [Prompt akun baru](docs/operations/CODEX_NEXT.md) · [Redesign dan foto menu](docs/design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Mobile](docs/operations/MOBILE.md) · [Matriks perangkat](docs/operations/DEVICE_MATRIX.md)
 
 Mulai dari [status dan progres proyek](docs/operations/PROJECT_STATUS.md), [standar pengembangan dan handoff](docs/operations/DEVELOPMENT_CONTINUITY.md), atau [register masalah dan patch](docs/operations/INCIDENT_REGISTER.md).

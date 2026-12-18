@@ -1,3 +1,7 @@
+## 2026-12-06 — Prompt mobile per platform (Unreleased)
+
+Menambahkan tiga prompt mandiri untuk tim mobile tanpa perubahan aplikasi atau API. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
+
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
 Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).

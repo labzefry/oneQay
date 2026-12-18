@@ -1,5 +1,7 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
+Pilih satu prompt untuk setiap chat — [Android](CODEX_ANDROID.md) · [iOS dan iPadOS](CODEX_IOS.md) · [Huawei](CODEX_HUAWEI.md). MOB-01 mengoordinasikan kontrak bersama. Gunakan satu ID per platform dan tautkan PR lintas tim yang saling bergantung.
+
 Status 6 Desember 2026 • Perencanaan MOB-01. Pada baseline [PR #999](https://github.com/labzefry/oneQay/pull/999) folder apps berisi web dan pos-desktop. Belum ada build mobile native yang dinyatakan siap. [Status proyek](PROJECT_STATUS.md) · [Brief UI dan foto](../design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Standar perubahan](DEVELOPMENT_CONTINUITY.md).
 
 ## Sebelum memilih framework
