@@ -10,7 +10,7 @@ Dengan Kotlin/JVM 2.3.20 dan JDK kompatibel di PowerShell, dari root jalankan la
     kotlinc Pilot.kt PilotTest.kt -include-runtime -d "$env:TEMP/oneqay-pilot.jar"
     java -jar "$env:TEMP/oneqay-pilot.jar"
 
-Perintah JAR merupakan resep untuk checkout yang dapat ditulis. Sesi ini menjalankan 20 check dalam memori dengan JBR 25.0.3 bawaan Android Studio di Windows. Untuk mengulang dari direktori yang sama, arahkan STUDIO_HOME ke instalasi Android Studio yang berisi plugin Kotlin 2.3.20.
+Perintah JAR merupakan resep untuk checkout yang dapat ditulis. Sesi ini menjalankan 33 check dalam memori dengan JBR 25.0.3 bawaan Android Studio di Windows. Untuk mengulang dari direktori yang sama, arahkan STUDIO_HOME ke instalasi Android Studio yang berisi plugin Kotlin 2.3.20.
 
     $k = Join-Path $env:STUDIO_HOME 'plugins/Kotlin/kotlinc'
     $src = (Get-Content Pilot.kt -Raw) + "`n" + (Get-Content PilotTest.kt -Raw) + "`nmain()"
@@ -23,10 +23,18 @@ Hasil MOB-ANDROID OK pada 19 Desember 2026. Varian script melepas package dan in
 
 Setelah tim menyepakati satu host, tempatkan Pilot.kt dan AndroidPilot.kt di source set debug dengan Material 3, Foundation dan activity-compose. Panggil AndroidPilot() di setContent. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Kode tidak mengakses jaringan atau menerima tautan.
 
-1. Pilih Pemilik, coba kode salah, lalu 123456. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
+1. Pilih Pemilik. Semua profil berizin langsung masuk tanpa OTP secara bawaan. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
 2. Beralih ke Office, ubah periode, kembali ke Operasional. Pastikan keranjang tetap ada. Pindah ke Sora Senayan, gunakan ID produk 1 yang sama dan periksa IDR 12.000. Keluar lalu uji kasir, manajer dan profil tanpa izin.
-3. Setelah rekreasi, masuk ulang dengan profil sama. Saved state hanya berisi hitungan dan ordinal sintetis dengan urutan katalog tetap. Jangan pakai format ini pada data nyata. Perlu Keystore, penyimpanan terenkripsi, lock saat background dan invalidasi saat revoke. Pending hanya guard simulasi.
+3. Setelah rekreasi, masuk ulang dengan profil sama. Saved state hanya berisi nama profil dengan 2FA simulasi, hitungan dan ordinal sintetis dengan urutan katalog tetap. Jangan pakai format ini pada data nyata. Perlu Keystore, penyimpanan terenkripsi, lock saat background dan invalidasi saat revoke. Pending hanya guard simulasi.
 4. Callback foto menerima scope dan item. Gunakan bitmap dari cache terisolasi dengan kunci akun, tenant, outlet, hak, produk dan revisi. Uji fallback inisial, foto berubah/dihapus, jaringan lambat dan sinkron Office ke POS. Kamera belum terhubung. Minta izin saat scan saja. Pertahankan input manual dan uji HID.
+
+## Keamanan akun · 2FA opsional
+
+Pada pemilih bisnis dan outlet, buka Keamanan akun. Dari ruang aktif, sentuh nama outlet untuk kembali ke pemilih. Aktifkan 2FA, uji kode salah lalu konfirmasi dengan 123456. Masuk ulang dengan profil sama dan pastikan tantangan muncul sebelum daftar outlet. Profil lain tidak ikut berubah. Nonaktifkan dari menu yang sama dengan konfirmasi lalu periksa login tanpa OTP. Keranjang berisi atau pembayaran belum pasti menghalangi perubahan. Pengaturan sintetis bertahan saat logout dan selama pemulihan saved state, bukan penyimpanan akun permanen.
+
+Kode tetap hanya simulasi, tanpa QR, secret, password asli atau verifikasi TOTP nyata. Jangan daftarkan akun nyata. Untuk produksi, usulkan default nonaktif bagi akun baru yang memenuhi kebijakan. Pertahankan faktor akun lama dan tantangan wajib dari server. Status tidak diketahui harus memblokir sesi sampai server menjawab. Jangan menonaktifkan faktor otomatis setelah instal ulang, ganti perangkat atau logout.
+
+Di main, GET dan POST /pos/business/security adalah alur web khusus pemilik dengan authorization.policy.manage. LaravelBusinessOwnerSecurity memakai fallback owner_totp_required=true. Tidak ada izin menggunakan sesi tersebut dari mobile. Tim backend perlu menyepakati kebijakan per identitas lintas ruang, autentikasi ulang, pendaftaran aman melalui QR untuk Google Authenticator atau aplikasi TOTP kompatibel, konfirmasi sebelum aktif, pembatasan percobaan, pemulihan, audit, notifikasi dan pencabutan sesi saat perubahan. Jangan menyimpan secret atau kode di log maupun saved state.
 
 ## Kontrak untuk satu PR backend bersama
 
