@@ -1,6 +1,6 @@
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-Pilot Kotlin dan Compose untuk ponsel serta tablet. Model lulus 20 pemeriksaan sintetis. Terbuka untuk tim Android dan platform sampai ada host bersama, otorisasi API mobile, build dan bukti perangkat. [Catatan dan tes](docs/operations/mob-android/README.md)
+Pilot Kotlin dan Compose dengan 2FA opsional per akun. Model lulus 33 pemeriksaan sintetis. Terbuka sampai ada host, kontrak mobile dan bukti perangkat. [Catatan dan tes](docs/operations/mob-android/README.md)
 
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
