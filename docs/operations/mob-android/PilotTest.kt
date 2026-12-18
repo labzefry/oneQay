@@ -47,5 +47,8 @@ fun main() {
     check(pos.confirmFactor(false, "123456") == pos)
     check(pos.revoke().login(Demo.Owner).challenge)
     check(!start.login(Demo.Analyst).challenge)
+    check(start.restoreCounts(pos.counts()) == start)
+    check(owner.restoreCounts(pos.counts().dropLast(1)) == owner)
+    check(owner.restoreCounts(pos.counts().toMutableList().apply { this[1] = -1 }) == owner)
     println("MOB-ANDROID OK")
 }
