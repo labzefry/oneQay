@@ -1,6 +1,10 @@
-## 2026-12-18 � Unreleased � UI-01, PHOTO-01, MOB-01
+## 2026-12-18 · Unreleased · UI-01, PHOTO-01, MOB-01
 
 Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada kedua kasir. Pengelola dapat menetapkan foto galeri per produk. Publikasi menu membawa thumbnail ke menu pelanggan dan katalog kasir. Peta API perangkat seluler diperbarui. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
+## 2026-12-06 — Prompt mobile per platform (Unreleased)
+
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 

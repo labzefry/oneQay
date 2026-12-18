@@ -1,8 +1,10 @@
 # Status dan progres oneQay
 
-## 18 Desember 2026 WIB · Unreleased
+## 18 Desember 2026 WIB Â· Unreleased
 
 [UI-01, PHOTO-01 dan MOB-01](REGISTER_2026-12-18.md) dalam pengembangan dari #998. Build antarmuka web dan Windows serta simulasi Chrome lulus. Validasi native Windows, MySQL dan pilot tersisa. Bukti hosting terakhir mengacu pada serah terima 5 Desember di bawah.
+
+Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
 ## Checkpoint 6 Desember 2026 WIB
 

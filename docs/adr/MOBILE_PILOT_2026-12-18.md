@@ -1,4 +1,4 @@
-# MOB-01 · Pilot katalog mobile
+# MOB-01 Â· Pilot katalog mobile
 
 Usulan 18 Desember 2026, menunggu konfirmasi perangkat dan pemilik. Mulai dari [fixture offline baca](../operations/MOBILE.md) dengan scan atau input manual, katalog, keranjang lokal dan pemulihan setelah proses ditutup. Bandingkan satu klien lintas platform dengan implementasi native pada perangkat sasaran. Ukur latensi scan, keterbacaan, akses kamera dan printer, ukuran build, biaya pemeliharaan, kemampuan tim serta lisensi dependensi sebelum memilih framework dan OS minimum.
 

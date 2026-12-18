@@ -1,6 +1,6 @@
 ## 2026-11-05 — Windows POS 0.2.8 candidate: persistent cashier login and lock controls
 
-## PHOTO-01 � Migrasi modul bisnis yang diusulkan
+## PHOTO-01 · Migrasi modul bisnis yang diusulkan
 
 [2026_12_18_000005_add_menu_product_photo.php](apps/web/database/module-migrations/business/2026_12_18_000005_add_menu_product_photo.php) menambah thumbnail TEXT nullable pada media dan photo_id CHAR(32) nullable pada item menu. Terapkan setelah skema media dan katalog. Verifikasi kedua kolom pada rehearsal, termasuk kegagalan parsial DDL MySQL. Sebelum rollout perlukan backup dan pemeriksaan predecessor. Pertahankan data saat rollback. Gunakan forward repair untuk skema parsial. Hanya diuji pada SQLite sintetis.
 

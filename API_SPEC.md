@@ -1,6 +1,6 @@
 ## 2026-11-05 — Windows POS 0.2.8 candidate: persistent cashier login and lock controls
 
-## PHOTO-01 � Kandidat 18 Desember 2026
+## PHOTO-01 · Kandidat 18 Desember 2026
 
 POST /pos/business/menu-book/items menerima data.photo_id opsional berupa ID media 32 digit heksadesimal kecil atau null untuk melepas. Field yang absen mempertahankan foto. Otorisasi pos.catalog.prepare, scope tenant/organisasi/outlet, operation_id dan version mengikuti assignment. Publikasi membekukan ID foto. GET /menu/photos/{id} melayani thumbnail JPEG no-store pada host bisnis aktif dengan produk aktif dalam snapshot terbit. URL lama yang kehilangan seluruh referensi publik menghasilkan 404.
 

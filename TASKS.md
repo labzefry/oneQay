@@ -1,6 +1,10 @@
-## 2026-12-18 � UI-01, PHOTO-01, MOB-01 � Unreleased
+## 2026-12-18 · UI-01, PHOTO-01, MOB-01 · Unreleased
 
 Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa pengujian MySQL, Rust, WebView2, verifikasi cache dan pilot. Lanjutkan menu pelanggan, dashboard owner, petugas, supervisor dan platform sesuai otorisasi. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
+## 2026-12-06 — Prompt mobile per platform (Unreleased)
+
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
