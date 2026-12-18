@@ -1,6 +1,6 @@
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-Pilot Office dan Operasional memakai login tanpa OTP secara bawaan. Keamanan akun menyediakan simulasi aktivasi dan penonaktifan 2FA dengan konfirmasi. Belum ada APK atau perubahan backend. [Catatan dan tes](docs/operations/mob-android/README.md)
+Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) menambahkan [APK debug sintetis](https://github.com/labzefry/oneQay/actions/runs/50353317156/artifacts/17253115069) untuk Office dan Operasional, login tanpa OTP secara bawaan dan simulasi 2FA mandiri. Tanpa penerbitan toko, migrasi atau perubahan backend. [Catatan dan tes](docs/operations/mob-android/README.md)
 
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
