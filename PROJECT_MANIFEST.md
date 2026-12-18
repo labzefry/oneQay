@@ -1,3 +1,7 @@
+## 2026-12-06 — Pengembangan lintas perangkat
+
+6 Desember 2026 • [Rencana lintas perangkat](docs/operations/DEVICE_MATRIX.md) setelah PR #999. Implementasi redesign, foto per produk dan klien mobile belum diklaim selesai.
+
 ## 2026-12-04 — Rekonsiliasi status dan handoff proyek
 
 [Status proyek](docs/operations/PROJECT_STATUS.md) menghimpun bukti source, CI, rilis Windows dan pekerjaan operasional tersisa. [Standar pengembangan dan handoff](docs/operations/DEVELOPMENT_CONTINUITY.md) menetapkan cara mencatat progres, patch, dan error di repository.

@@ -1,5 +1,13 @@
 # Status dan progres oneQay
 
+## Checkpoint 6 Desember 2026 WIB
+
+[PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.
+
+Mulai [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md), lalu [MOB-01](MOBILE.md). Lacak [perangkat dan versi](DEVICE_MATRIX.md). Catatan audit dan prioritas 4 Desember di bawah adalah riwayat. Gunakan hasil terbaru jika tersedia.
+
+## Audit historis 4 Desember 2026
+
 Audit 4 Desember 2026 (WIB). Baseline `origin/main` [`b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9`](https://github.com/labzefry/oneQay/commit/b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9). Gunakan [standar pemeliharaan dan prompt handoff](DEVELOPMENT_CONTINUITY.md) untuk melanjutkan pekerjaan.
 
 ## Ringkasan pekerjaan

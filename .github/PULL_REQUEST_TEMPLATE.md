@@ -1,5 +1,10 @@
 # Pull Request
 
+## Dampak lintas perangkat
+
+- [ ] Tautkan ID dan entri docs/operations/DEVICE_MATRIX.md. Jelaskan dampak atau alasan tidak terdampak untuk API, web, Windows, Android, Huawei, iPhone, iPad dan TV.
+- [ ] Catat versi, kompatibilitas, hasil uji per perangkat, bukti UI/kontras bila relevan, error, rollback dan pemilik tindak lanjut.
+
 ## Summary
 
 <!-- What changed and why? -->

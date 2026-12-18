@@ -1,5 +1,7 @@
 # AI Next Task
 
+Prioritas 6 Desember 2026 mengikuti [prompt Web, Windows dan mobile](../operations/CODEX_NEXT.md).
+
 Untuk sesi baru, mulai dari [status proyek](../operations/PROJECT_STATUS.md#urutan-tindak-lanjut) dan [prompt handoff](../operations/DEVELOPMENT_CONTINUITY.md#prompt-untuk-chatgpt-di-akun-lain). Bagian Sprint di bawah menyimpan checkpoint historis.
 
 ## Canonical post-Sprint48 JRN-005 source publication reconciliation — 2026-09-01

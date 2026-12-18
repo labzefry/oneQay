@@ -1,3 +1,11 @@
+## 2026-12-06 — Web, Windows dan mobile (Unreleased)
+
+Mulai UI-01 di kasir web dan Windows, lanjut PHOTO-01 dari sumber foto ke menu publik dan kedua POS. Siapkan MOB-01 melalui inventaris API dan perangkat. Pilot fisik Windows tetap terbuka. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).
+
+## 2026-12-04 — Rekonsiliasi hosting oneQayDev dan tindak lanjut onboarding
+
+Source aktif `f628b946`, receipt migrasi sesi, dan worker berkala telah diperiksa pada oneQayDev. Rekonsiliasi email menemukan satu pengajuan historis `pending` tanpa email verifikasi awal. Berikutnya cocokkan permintaan terbaru dengan referensi HTTP dan selesaikan pilot inbox/TOTP serta pilot Windows. [Bukti dan kriteria penerimaan](docs/operations/ONEQAYDEV_ONBOARDING_MAIL_TOTP_2026-12-04.md).
+
 ## 2026-12-04 — Status terkini dan acceptance operasional
 
 PR #995, #996 dan #997 telah menyatu. Windows POS 0.2.8 terbit di GitHub dan tercatat di manifest stable. Lanjutkan dari rekonsiliasi hosting read-only, lalu pilot perangkat dan acceptance bisnis sesuai akses yang diberikan. Lihat [status proyek dan kriteria selesai](docs/operations/PROJECT_STATUS.md#urutan-tindak-lanjut). Entri bertanggal di bawah menyimpan kondisi saat masing-masing catatan ditulis.

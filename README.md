@@ -1,5 +1,7 @@
 # oneQay
 
+[Prompt akun baru](docs/operations/CODEX_NEXT.md) · [Redesign dan foto menu](docs/design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Mobile](docs/operations/MOBILE.md) · [Matriks perangkat](docs/operations/DEVICE_MATRIX.md)
+
 Mulai dari [status dan progres proyek](docs/operations/PROJECT_STATUS.md), [standar pengembangan dan handoff](docs/operations/DEVELOPMENT_CONTINUITY.md), atau [register masalah dan patch](docs/operations/INCIDENT_REGISTER.md).
 
 > **Historical oneQayDev incident — 22 October 2026:** [UI source7e hosting, blank-page and worker recovery](docs/operations/ONEQAYDEV_UI_RECOVERY_2026-10-22.md). Public build traversal and in-process console output fixed; application/schema unchanged.
