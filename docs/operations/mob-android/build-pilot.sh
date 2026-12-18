@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# MOB-ANDROID. Isolated debug fixture, not a release project.
+set -euo pipefail
+: "${ANDROID_HOME:?Set ANDROID_HOME to an SDK with platform 35 and build-tools 35.0.0}"
+src=$(cd "$(dirname "$0")" && pwd)
+host=$(mktemp -d)
+echo "Temporary Android pilot: $host"
+if [[ -n "${GITHUB_ENV:-}" ]]; then echo "PILOT_DIR=$host" >> "$GITHUB_ENV"; fi
+cd "$host"
+mkdir -p src/main/java/oneqay/pilot src/test/java/oneqay/pilot src/androidTest/java/oneqay/pilot
+cp "$src/Pilot.kt" "$src/AndroidPilot.kt" src/main/java/oneqay/pilot/
+cp "$src/PilotTest.kt" src/test/java/oneqay/pilot/
+cat > settings.gradle <<'EOF'
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = 'oneqay-pilot'
+EOF
+cat > gradle.properties <<'EOF'
+android.useAndroidX=true
+org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
+org.gradle.workers.max=2
+kotlin.compiler.execution.strategy=in-process
+EOF
+cat > build.gradle <<'EOF'
+plugins {
+    id 'com.android.application' version '8.9.2'
+    id 'org.jetbrains.kotlin.android' version '2.1.20'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.20'
+}
+android {
+    namespace 'oneqay.pilot'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'id.oneqay.mobile.dev'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-debug'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+kotlin { jvmToolchain(17) }
+androidComponents { beforeVariants(selector().withBuildType('release')) { it.enable = false } }
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.04.01')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.foundation:foundation'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation platform('androidx.compose:compose-bom:2025.04.01')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+EOF
+cat > src/main/AndroidManifest.xml <<'EOF'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="oneQay Uji" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
+        <activity android:name=".PilotActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+EOF
+cat > src/main/java/oneqay/pilot/PilotActivity.kt <<'EOF'
+package oneqay.pilot
+
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+
+class PilotActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        setContent { AndroidPilot() }
+    }
+}
+EOF
+cat > src/test/java/oneqay/pilot/RegressionTest.kt <<'EOF'
+package oneqay.pilot
+
+class RegressionTest {
+    @org.junit.Test fun pilotChecks() { main() }
+}
+EOF
+cat > src/androidTest/java/oneqay/pilot/FlowTest.kt <<'EOF'
+package oneqay.pilot
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import org.junit.Rule
+import org.junit.Test
+
+class FlowTest {
+    @get:Rule val app = createAndroidComposeRule<PilotActivity>()
+    private fun tap(text: String) = app.onNodeWithText(text).performClick()
+
+    @Test fun defaultLoginAndCart() {
+        tap("Pemilik")
+        app.onNodeWithText("Verifikasi dua langkah").assertDoesNotExist()
+        tap("Aruna · Menteng")
+        tap("Operasional")
+        app.onNodeWithText("Kopi susu").performClick()
+        app.onNodeWithText("Office").performClick()
+        app.onNodeWithText("Penjualan").assertIsDisplayed()
+        tap("Operasional")
+        app.onAllNodesWithText("IDR 18.500", substring = true).fetchSemanticsNodes().let { check(it.size >= 2) }
+        tap("Keluar")
+        app.onNodeWithText("Kopi susu").assertDoesNotExist()
+    }
+
+    @Test fun deniedAndOptionalFactor() {
+        tap("Tanpa izin")
+        app.onNodeWithText("Akses ditolak. Tidak ada izin.").assertExists()
+        tap("Kasir")
+        tap("Keamanan akun · 2FA nonaktif")
+        tap("Aktifkan 2FA")
+        app.onNode(hasSetTextAction()).performTextInput("123456")
+        app.onNodeWithText("Konfirmasi aktivasi").performScrollTo().performClick()
+        tap("Kasir")
+        app.onNodeWithText("Verifikasi dua langkah").assertIsDisplayed()
+        app.onNodeWithText("Aruna · Menteng").assertDoesNotExist()
+    }
+}
+EOF
+curl --fail --silent --show-error --location --retry 2 --proto '=https' https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o gradle.zip
+echo 'f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6  gradle.zip' | sha256sum -c -
+unzip -q gradle.zip
+./gradle-8.11.1/bin/gradle --no-daemon wrapper --gradle-version 8.11.1 --gradle-distribution-sha256-sum f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+./gradlew --no-daemon --continue testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug
+sha256sum build/outputs/apk/debug/*.apk
+if [[ "${1:-}" == '--connected' ]]; then ./gradlew --no-daemon connectedDebugAndroidTest; fi
