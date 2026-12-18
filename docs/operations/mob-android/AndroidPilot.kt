@@ -41,11 +41,16 @@ private fun Heading(title: String) {
 // Debug fixture only. No network, deep links, real sessions or payment entry points.
 @Composable
 internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _, _ -> null }) {
-    var model by remember { mutableStateOf(Pilot()) }
+    // Synthetic profile flags only. Production must obtain challenge state from the server.
+    var flags by rememberSaveable { mutableStateOf(arrayOf<String>()) }
+    var model by remember { mutableStateOf(Pilot(enrolled = Demo.entries.filter { it.name in flags }.toSet())) }
+    var security by remember { mutableStateOf(false) }
     var saved by rememberSaveable { mutableStateOf(intArrayOf()) }
     var note by remember { mutableStateOf("") }
     fun update(next: Pilot) {
         note = ""
+        security = false
+        flags = next.enrolled.map { it.name }.toTypedArray()
         model = when {
             next.account == null -> {
                 saved = intArrayOf()
@@ -72,7 +77,12 @@ internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _
                 }
                 val s = model.scope
                 val current = model.space
-                key(model.account, s, current) {
+                if (security && model.account != null && !model.challenge) {
+                    AccountSecurity(model, { security = false }) { next ->
+                        update(next)
+                        note = "Pengaturan 2FA diperbarui. Silakan masuk kembali."
+                    }
+                } else key(model.account, s, current) {
                     BackHandler(enabled = model.account != null) {
                         update(if (s == null) model.logout() else model.chooseOutlet())
                     }
@@ -100,6 +110,9 @@ internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _
                                     }
                                 }
                                 s == null -> {
+                                    OutlinedButton(onClick = { security = true }, modifier = Modifier.fillMaxWidth()) {
+                                        Text("Keamanan akun · 2FA " + if (model.account?.let { it in model.enrolled } == true) "aktif" else "nonaktif")
+                                    }
                                     Heading("Bisnis dan outlet")
                                     model.contexts.forEach { ctx ->
                                         Action(ctx.tenant + " · " + ctx.outlet) { update(model.select(ctx)) }
@@ -129,6 +142,47 @@ internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccountSecurity(model: Pilot, close: () -> Unit, changed: (Pilot) -> Unit) {
+    val user = model.account ?: return
+    val enabled = user in model.enrolled
+    var confirming by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
+    var failed by remember { mutableStateOf(false) }
+    BackHandler { close() }
+    Column(Modifier.verticalScroll(rememberScrollState()), gap) {
+        Heading("Keamanan akun")
+        Text(user.label + " · Berlaku untuk semua ruang kerja akun ini")
+        Surface(shape = rounded, color = Color.White, contentColor = ink) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), gap) {
+                Text("Verifikasi dua langkah (2FA)", fontWeight = FontWeight.Bold)
+                Text(if (enabled) "Aktif" else "Nonaktif · Opsional", color = teal)
+                Text(if (enabled) "Kode autentikator diminta saat masuk."
+                    else "Masuk tanpa OTP. Aktifkan untuk menambahkan verifikasi saat masuk.")
+                Text("Simulasi Google Authenticator atau aplikasi TOTP lain. Belum terhubung ke akun nyata.")
+            }
+        }
+        when {
+            model.pending || model.carts.values.any { it.isNotEmpty() } ->
+                Text("Selesaikan pembayaran dan kosongkan keranjang di semua outlet sebelum mengubah 2FA.")
+            !confirming -> Action(if (enabled) "Nonaktifkan 2FA" else "Aktifkan 2FA") { confirming = true }
+            else -> {
+                Text("Gunakan kode uji 123456. Setelah perubahan, silakan masuk kembali.")
+                OutlinedTextField(code, { code = it.filter { ch -> ch in '0'..'9' }.take(6); failed = false },
+                    Modifier.fillMaxWidth(), singleLine = true, isError = failed,
+                    label = { Text("Kode uji 6 digit") })
+                if (failed) Text("Kode salah. Pengaturan belum berubah.",
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Action(if (enabled) "Konfirmasi penonaktifan" else "Konfirmasi aktivasi") {
+                    val next = model.confirmFactor(!enabled, code)
+                    if (next == model) failed = true else changed(next)
+                }
+            }
+        }
+        OutlinedButton(onClick = close, modifier = Modifier.fillMaxWidth()) { Text("Kembali") }
     }
 }
 
