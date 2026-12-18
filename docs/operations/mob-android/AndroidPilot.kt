@@ -313,6 +313,7 @@ private fun RowScope.Nav(label: String, icon: String, active: Boolean, click: ()
 private fun AccountSecurity(model: Pilot, close: () -> Unit, changed: (Pilot) -> Unit) {
     val user = model.account ?: return
     val enabled = user in model.enrolled
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var confirming by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
@@ -320,8 +321,8 @@ private fun AccountSecurity(model: Pilot, close: () -> Unit, changed: (Pilot) ->
     Column(Modifier.verticalScroll(rememberScrollState()), gap) {
         Badge("lock", ink, white)
         Heading("Keamanan akun")
-        Text(user.label + " · Berlaku untuk semua ruang kerja akun ini")
-        Surface(shape = rounded, color = Color.White, contentColor = ink) {
+        if (!confirming) Text(user.label + " · Berlaku untuk semua ruang kerja akun ini")
+        if (!confirming) Surface(shape = rounded, color = Color.White, contentColor = ink) {
             Column(Modifier.fillMaxWidth().padding(18.dp), gap) {
                 Copy("Verifikasi dua langkah (2FA)", 17, ink, bold)
                 Tag(if (enabled) "Aktif" else "Nonaktif · Opsional")
@@ -335,9 +336,11 @@ private fun AccountSecurity(model: Pilot, close: () -> Unit, changed: (Pilot) ->
                 Text("Selesaikan pembayaran dan kosongkan keranjang di semua outlet sebelum mengubah 2FA.")
             !confirming -> Action(if (enabled) "Nonaktifkan 2FA" else "Aktifkan 2FA") { confirming = true }
             else -> {
-                Text("Gunakan kode uji 123456. Setelah perubahan, silakan masuk kembali.")
+                Text(user.label + " · Simulasi 2FA · Kode uji 123456. Masuk kembali setelah konfirmasi.")
                 OutlinedTextField(code, { code = it.filter { ch -> ch in '0'..'9' }.take(6); failed = false },
                     Modifier.fillMaxWidth(), singleLine = true, isError = failed,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                     label = { Text("Kode uji 6 digit") })
                 if (failed) Text("Kode salah. Pengaturan belum berubah.",
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite })
