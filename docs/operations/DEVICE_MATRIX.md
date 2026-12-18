@@ -2,7 +2,7 @@
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-JVM Windows dengan Kotlin 2.3.20 dan JBR 25.0.3 lulus 20 pemeriksaan sintetis. Ponsel Android belum diuji untuk kamera, TalkBack, rotasi atau pemulihan proses. Tablet Android belum diuji untuk dua panel, split-screen, HID atau printer. SDK dan host Gradle belum tersedia di sesi ini. [Catatan dan tes](mob-android/README.md)
+JVM Windows dengan Kotlin 2.3.20 dan JBR 25.0.3 lulus 33 pemeriksaan sintetis. Ponsel Android belum diuji untuk 2FA opsional, kamera, TalkBack, rotasi atau pemulihan proses. Tablet Android belum diuji untuk dua panel, split-screen, HID atau printer. SDK dan host Gradle belum tersedia di sesi ini. [Catatan dan tes](mob-android/README.md)
 
 ## Pembagian MOB-01 per tim
 
