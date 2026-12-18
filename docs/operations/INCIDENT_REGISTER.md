@@ -1,5 +1,9 @@
 # Register masalah dan patch oneQay
 
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+Fetch tertahan proxy lokal. Verifikasi main melalui GitHub dan simpan pada branch terpisah. Compiler awal gagal dengan classpath wildcard. Penyebab internal belum terkonfirmasi. Ulangi dengan kotlin-compiler.jar tanpa opsi versi, 20 pemeriksaan lulus. Belum ada build Android. Rollback melalui penutupan draft atau revert pilot. [Catatan dan tes](mob-android/README.md)
+
 Riwayat awal ini merangkum kasus yang memengaruhi kelanjutan proyek. Untuk rilis dan perubahan lain, gunakan [CHANGELOG](../../CHANGELOG.md), [riwayat commit](https://github.com/labzefry/oneQay/commits/main/), dan [GitHub Releases](https://github.com/labzefry/oneQay/releases). Perbarui status insiden setelah bukti baru tersedia.
 
 ## Kasus yang sudah tercatat
