@@ -1,3 +1,9 @@
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · UI-01 · Dashboard penjualan dapat beralih grafik garis/batang, memilih tanggal dan melihat komposisi unit produk. Katalog memakai filter lokal dan kontrol jumlah. Tim Android perlu menguji TalkBack, ukuran teks ekstrem, perangkat fisik dan foto tersinkron sebelum penerimaan.
+
+Host debug terisolasi lulus build, unit dan lint di [CI Android](https://github.com/labzefry/oneQay/actions/runs/50353317156). Tersisa integrasi host bersama, autentikasi mobile, foto, periferal, pengujian aksesibilitas serta bukti perangkat fisik. Transaksi tetap terkunci. [Catatan dan tes](docs/operations/mob-android/README.md)
+
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
