@@ -4,7 +4,7 @@
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-Login biasa tanpa OTP untuk profil uji baru. Aktivasi TOTP mandiri disimulasikan di Keamanan akun. Backend web pemilik dapat mewajibkan TOTP. Koordinasikan kontrak mobile melalui satu PR bersama dan pertahankan faktor yang sudah aktif. ADR-008 berlaku. Foto mengikuti #1001. [Catatan dan tes](mob-android/README.md)
+Host Android sementara memakai id.oneqay.mobile.dev dan SDK minimum 26 untuk uji. [Build debug](https://github.com/labzefry/oneQay/actions/runs/50353317156) mencakup dua tes instrumentasi. ADR-008 dan koordinasi fondasi lintas platform tetap berlaku. Gunakan data sintetis sampai kontrak mobile disepakati. OTP opt-in untuk profil uji, tantangan server tetap wajib jika diminta. Foto terkait #1001. [Catatan dan tes](mob-android/README.md)
 
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
 
