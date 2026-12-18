@@ -2,7 +2,7 @@
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-JVM Windows dengan Kotlin 2.3.20 dan JBR 25.0.3 lulus 33 pemeriksaan sintetis. Ponsel Android belum diuji untuk 2FA opsional, kamera, TalkBack, rotasi atau pemulihan proses. Tablet Android belum diuji untuk dua panel, split-screen, HID atau printer. SDK dan host Gradle belum tersedia di sesi ini. [Catatan dan tes](mob-android/README.md)
+MOB-ANDROID · Android · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) · bf7dbeea3b599479cb8818cfa67f306838e307ef. Emulator Android 11 API 30 x86_64, 320 dpi. Ponsel 720×1440 2/2 lulus, tablet 1920×1200 2/2 lulus dengan keranjang dua panel, ponsel 900×1800 font 130% 2/2 lulus. Masing-masing menguji login tanpa OTP, keranjang, perpindahan Office, pemulihan setelah Activity dibuat ulang dan login ulang, logout, penolakan akses dan aktivasi 2FA simulasi. Belum membuktikan proses mati, rotasi fisik, TalkBack, split-screen atau perangkat nyata. Tanpa dampak runtime pada web, Windows, Huawei, iOS, iPadOS dan TV. [Catatan dan tes](mob-android/README.md)
 
 ## Pembagian MOB-01 per tim
 
