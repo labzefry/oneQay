@@ -1,5 +1,7 @@
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
+MOB-ANDROID · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002). Navigasi ruang sesuai izin, grafik penjualan interaktif, ringkasan produk, filter kategori, ilustrasi menu lokal dan kontrol jumlah baru untuk pilot Android. Data sintetis. Tanpa perubahan kontrak, migrasi atau rilis.
+
 Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) menambahkan [APK debug sintetis](https://github.com/labzefry/oneQay/actions/runs/50353317156/artifacts/17253115069) untuk Office dan Operasional, login tanpa OTP secara bawaan dan simulasi 2FA mandiri. Tanpa penerbitan toko, migrasi atau perubahan backend. [Catatan dan tes](docs/operations/mob-android/README.md)
 
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
