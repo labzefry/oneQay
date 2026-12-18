@@ -46,7 +46,8 @@ jobs:
           emulator -list-avds | grep -Fx oneqay
           adb start-server
           # Run only the emulator in the runner's existing kvm group. No chmod or persistent membership changes.
-          vm=(sudo -n -u "$(id -un)" -g kvm -- env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_USER_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_AVD_HOME" "$ANDROID_HOME/emulator/emulator")
+          vm=(sudo -n /usr/sbin/runuser -u "$(id -un)" -g kvm -- env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_USER_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_AVD_HOME" "$ANDROID_HOME/emulator/emulator")
+          if [[ -w /dev/kvm ]]; then vm=("$ANDROID_HOME/emulator/emulator"); fi
           "${vm[@]}" -accel-check
           "${vm[@]}" -avd oneqay -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel auto -memory 2048 > emulator.log 2>&1 &
           pid=$!
@@ -60,6 +61,7 @@ jobs:
           adb shell getprop ro.build.version.sdk
           adb shell input keyevent 82
           adb shell wm dismiss-keyguard
+          adb shell input keyevent KEYCODE_HOME
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
