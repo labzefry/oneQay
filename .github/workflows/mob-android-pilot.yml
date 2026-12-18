@@ -88,6 +88,22 @@ jobs:
             adb shell am instrument -w -e layout "$layout" id.oneqay.mobile.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "build/reports/device-$size.txt"
             grep -Fq 'OK (2 tests)' "build/reports/device-$size.txt" || result=1
           done
+          shots=build/reports/screenshots
+          mkdir -p "$shots"
+          for screen in phone-masuk phone-kasir phone-keranjang phone-office phone-keamanan tablet-kasir; do
+            adb exec-out run-as id.oneqay.mobile.dev cat "files/$screen.png" > "$shots/$screen.png"
+            file "$shots/$screen.png" | grep -F 'PNG image data'
+            # Keep each synthetic PNG readable from the run summary as well as the ZIP.
+            {
+              echo "<details><summary>$screen.png (Base64)</summary>"
+              echo
+              echo '<pre>'
+              base64 -w 100 "$shots/$screen.png"
+              echo '</pre>'
+              echo
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
           exit "$result"
       - name: Save debug-only evidence
         if: always() && env.PILOT_DIR != ''
