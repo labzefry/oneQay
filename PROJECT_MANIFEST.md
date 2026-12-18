@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+POS 0.2.8 kandidat, patch frontend, spooler dan tes. API, skema dan versi distribusi tidak berubah.
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 Patch presentasi Web dan POS Windows 0.2.8 (unreleased). Tanpa perubahan skema, kontrak, izin, versi distribusi atau data transaksi.

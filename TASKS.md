@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Hasil di docs/operations/WINDOWS_QA_2026-12-19.md. Pilot printer fisik, WebView2 dengan backend native pada perangkat kasir dan konfigurasi khusus pelanggan tetap terbuka.
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 Implementasi tema lintas modul pada PR #1001. Validasi visual per peran, data produksi simulasi panjang, WebView2, printer dan perangkat sentuh masih terbuka. Lihat docs/operations/WORKSPACE_2026-12-19.md.

@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Tes manajer masih menghitung delapan modul dan kegagalan PHP berstatus 0. Kunci sembilan nama termasuk menu-book dan tangani pengecualian dengan exit 1. Perbaiki tab kedaluwarsa, pesan printer dan kegagalan EndPagePrinter. PowerShell Windows menolak skrip lokal sehingga uji memakai pwsh 7 tanpa mengubah kebijakan. Driver PDF memilih A4, ukuran struk diuji terpisah. [Jurnal](WINDOWS_QA_2026-12-19.md).
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 Patch setelah 7fe318cc memperbaiki lebar fieldset unggah logo 426 px pada layar 360 px dan warna bawaan tombol konteks teknis. Tambahkan pemeriksaan halaman pada dua lebar, termasuk menu QR, perangkat, kontrol, laporan dan layanan. Uji ulang lulus. Fixture awal Inertia gagal membaca component dari data-page lama. Gunakan script JSON Inertia 3 di web-report.cjs. Logo menyempit dan kepala tabel terbelah pada 1366. Lebar logo dikunci dan tabel digulir di dalam panel. Uji ulang lulus pada 1366 dan 360. Peringatan ukuran bundel dan impor QR ganda masih ada.

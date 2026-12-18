@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+PR #1001 setelah 2c02609d. Uji WebView2, spooler virtual dan matriks peran selesai lokal. [Bukti](WINDOWS_QA_2026-12-19.md).
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 PR #1001, UI-02 sesudah 238ca6bc. Pengujian lokal lulus. Status GitHub Checks mengikuti head PR. [Catatan](WORKSPACE_2026-12-19.md).

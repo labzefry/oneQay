@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Windows WebView2 159.0.4402.55 dengan IPC sintetis, PDF 58/80 mm dan spooler PDF A4. Web SQLite 256 kombinasi. Belum ada perangkat termal. Android, Huawei, iPhone, iPad dan TV tidak diubah.
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 Web Chrome 1366/360 pada 41 halaman (82 render, contoh sintetis) dan POS Chrome simulasi 1366/1024 lulus. Windows native, sentuh fisik dan cetak belum diuji manual. Tidak ada build Android, Huawei, iOS, iPadOS atau TV baru.

@@ -1,3 +1,7 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+POS menutup fitur yang dicabut saat refresh, membedakan kegagalan printer dan memeriksa EndPagePrinter. Matriks peran Web dan uji Windows ditambahkan.
+
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
 Uji render 41 halaman, perbaikan unggah logo, konteks teknis, panel QR dan halaman kesalahan. Tema ruang kerja Web dan POS Windows, navigasi yang bisa disembunyikan, fokus keyboard, tabel dan kartu laporan responsif. Lihat docs/operations/WORKSPACE_2026-12-19.md.
