@@ -121,6 +121,11 @@ class FlowTest {
         activity.openFileOutput("$layout-$name.png", android.content.Context.MODE_PRIVATE).use {
             check(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
         }
+        val preview = android.graphics.Bitmap.createScaledBitmap(image, image.width / 2, image.height / 2, true)
+        activity.openFileOutput("$layout-$name-preview.png", android.content.Context.MODE_PRIVATE).use {
+            check(preview.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+        }
+        preview.recycle()
         image.recycle()
     }
 
@@ -138,6 +143,12 @@ class FlowTest {
         app.onNodeWithText("Kopi susu").performClick()
         record("kasir")
         if (layout == "phone") {
+            tap("Roti")
+            app.onNodeWithText("Kopi susu").assertDoesNotExist()
+            app.onNodeWithText("Roti pandan").assertExists()
+            tap("Semua")
+        }
+        if (layout == "phone") {
             app.onNodeWithText("Keranjang (", substring = true).performClick()
             record("keranjang")
             tap("Kembali ke katalog")
@@ -146,7 +157,12 @@ class FlowTest {
         app.onNodeWithText("Penjualan").assertIsDisplayed()
         if (layout == "phone") {
             tap("Lihat 7 hari")
+            app.onNodeWithText("Rp1.095.000").assertIsDisplayed()
             record("office")
+            app.onNodeWithContentDescription("Grafik batang").performClick()
+            app.onNodeWithText("15").performClick()
+            app.onNodeWithText("15 Des 2026  ·  IDR").assertExists()
+            app.onNodeWithContentDescription("Grafik garis").performClick()
         }
         tap("Operasional")
         app.onAllNodesWithText("IDR 18.500", substring = true).fetchSemanticsNodes().let { check(it.size >= 2) }
