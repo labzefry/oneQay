@@ -352,3 +352,30 @@
     .oneqay-site a.feature-card:hover, .oq-page a:is(.workspace-card,.report-card):hover { transform: none; }
     .oneqay-site .feature-card, .oq-page :is(.workspace-card,.report-card), .workspace .bar-track i { transition: none; }
 }
+
+@media screen {
+    .oq-page .operations-shell .context-toggle {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid var(--desk-ink);
+        border-radius: 10px;
+        background: var(--desk-paper);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .oq-page .operations-shell .context-toggle:hover { background: var(--desk-ink); }
+    .desktop-settings .ds-card fieldset, .desktop-settings .ds-upload > * {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
+    }
+    .desktop-settings .ds-upload { flex-wrap: wrap; }
+    .desktop-settings .ds-upload input[type=file] { width: 100%; }
+    .workspace .qr-inbox .panel, .workspace .member-panel, .oq-localized-shell .friendly-error main {
+        border: 1px solid var(--desk-edge);
+        border-radius: var(--desk-radius);
+        box-shadow: var(--desk-depth);
+    }
+    .oq-localized-shell .friendly-error main { padding: clamp(16px,3vw,32px); }
+}

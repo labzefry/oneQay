@@ -1,6 +1,6 @@
 ## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
 
-Web Chrome 1366/360 pada tujuh halaman dan POS Chrome simulasi 1366/1024 lulus. Windows native, sentuh fisik dan cetak belum diuji manual. Tidak ada build Android, Huawei, iOS, iPadOS atau TV baru.
+Web Chrome 1366/360 pada 41 halaman (82 render, contoh sintetis) dan POS Chrome simulasi 1366/1024 lulus. Windows native, sentuh fisik dan cetak belum diuji manual. Tidak ada build Android, Huawei, iOS, iPadOS atau TV baru.
 
 ## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
 
