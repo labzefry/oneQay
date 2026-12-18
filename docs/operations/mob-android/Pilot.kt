@@ -36,14 +36,15 @@ internal data class Pilot(
     val scope: Scope? = null,
     val space: Space? = null,
     val carts: Map<Scope, Map<String, Int>> = emptyMap(),
-    val pending: Boolean = false
+    val pending: Boolean = false,
+    val enrolled: Set<Demo> = emptySet()
 ) {
     val contexts get() = if (account == null || challenge || account.rights.isEmpty())
         emptyList() else listOf("Aruna" to "Menteng", "Aruna" to "Kemang", "Sora" to "Senayan")
             .map { (t, o) -> Scope(account, t, o, "Pagi", account.rights) }
 
     fun login(user: Demo) = if (account == null && !pending && user.rights.isNotEmpty())
-        Pilot(user, user == Demo.Owner) else this
+        Pilot(user, user in enrolled, enrolled = enrolled) else this
 
     fun verify(code: String) = if (challenge && code == "123456") copy(challenge = false) else this
 
@@ -54,8 +55,16 @@ internal data class Pilot(
         copy(space = next) else this
 
     fun chooseOutlet() = if (pending) this else copy(scope = null, space = null)
-    fun revoke() = Pilot(pending = pending)
-    fun logout() = if (pending) this else Pilot()
+    fun revoke() = Pilot(pending = pending, enrolled = enrolled)
+    fun logout() = if (pending) this else revoke()
+
+    // Synthetic server response only. Never verify a real factor locally.
+    fun confirmFactor(enable: Boolean, code: String): Pilot {
+        val user = account ?: return this
+        if (pending || challenge || contexts.isEmpty() || carts.values.any { it.isNotEmpty() }) return this
+        if (code != "123456" || enable == (user in enrolled)) return this
+        return Pilot(enrolled = if (enable) enrolled + user else enrolled - user)
+    }
 
     val catalog: List<Item> get() {
         if (space != Space.Operasional || scope == null || scope !in contexts) return emptyList()
