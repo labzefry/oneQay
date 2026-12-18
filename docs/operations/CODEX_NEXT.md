@@ -1,6 +1,6 @@
 # Prompt untuk akun Codex berikutnya
 
-Untuk sesi khusus mobile, pilih salah satu prompt berikut — [Android](CODEX_ANDROID.md) · [iOS dan iPadOS](CODEX_IOS.md) · [Huawei](CODEX_HUAWEI.md). Prompt umum di bawah memprioritaskan Web dan Windows.
+Pilih [prompt oneQay Office atau oneQay Operasional](MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
 
 Salin isi blok berikut ke sesi baru. Jika dokumen belum ada di main, baca dari [PR #998](https://github.com/labzefry/oneQay/pull/998/files). Jangan memakai cabang dokumentasi sebagai basis kode aplikasi.
 

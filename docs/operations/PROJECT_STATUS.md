@@ -1,6 +1,6 @@
 # Status dan progres oneQay
 
-6 Desember 2026 • Prompt mobile terpisah tersedia untuk [Android](CODEX_ANDROID.md) · [iOS dan iPadOS](CODEX_IOS.md) · [Huawei](CODEX_HUAWEI.md). Status implementasi tetap perencanaan.
+Pilih [prompt oneQay Office atau oneQay Operasional](MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
 
 ## Checkpoint 6 Desember 2026 WIB
 

@@ -1,6 +1,6 @@
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
-Menambahkan tiga prompt mandiri untuk tim mobile tanpa perubahan aplikasi atau API. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
+Enam prompt mandiri menggantikan tiga prompt per platform. Perubahan dokumentasi tanpa build aplikasi atau perubahan API. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 

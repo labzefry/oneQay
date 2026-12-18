@@ -1,6 +1,6 @@
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
-Saat sesi mobile dimulai, cocokkan kontrak API dan bagi pekerjaan ke MOB-ANDROID, MOB-IOS dan MOB-HUAWEI. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
+Pisahkan pekerjaan Office dan Operasional per platform. Uji isolasi sesi dan sinkronisasi katalog serta laporan antar-aplikasi. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 

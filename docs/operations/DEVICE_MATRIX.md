@@ -4,9 +4,12 @@
 
 | ID | Prompt | Status dan target awal |
 | --- | --- | --- |
-| MOB-ANDROID | [Android](CODEX_ANDROID.md) | Rencana. Uji alur katalog dan keranjang pada ponsel dan tablet. Koordinasikan inti bersama dengan tim Huawei. |
-| MOB-IOS | [iOS dan iPadOS](CODEX_IOS.md) | Rencana. Catat hasil iPhone dan iPad secara terpisah. |
-| MOB-HUAWEI | [Huawei](CODEX_HUAWEI.md) | Rencana. Bedakan bukti APK tanpa GMS dan kelayakan HarmonyOS NEXT. |
+| MOB-ANDROID-OFFICE | [Android · Office](CODEX_ANDROID_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
+| MOB-ANDROID-OPS | [Android · Operasional](CODEX_ANDROID_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
+| MOB-IOS-OFFICE | [iOS dan iPadOS · Office](CODEX_IOS_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
+| MOB-IOS-OPS | [iOS dan iPadOS · Operasional](CODEX_IOS_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
+| MOB-HUAWEI-OFFICE | [Huawei · Office](CODEX_HUAWEI_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
+| MOB-HUAWEI-OPS | [Huawei · Operasional](CODEX_HUAWEI_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
 
 6 Desember 2026 • Dokumentasi saja. Belum ada perubahan API, build atau distribusi. Tautkan PR masing-masing tim dan versi kontrak yang sama saat pekerjaan dimulai.
 

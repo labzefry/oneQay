@@ -1,6 +1,6 @@
 # oneQay
 
-Prompt pengembangan mobile per platform — [Android](docs/operations/CODEX_ANDROID.md) · [iOS dan iPadOS](docs/operations/CODEX_IOS.md) · [Huawei](docs/operations/CODEX_HUAWEI.md)
+Pilih [prompt oneQay Office atau oneQay Operasional](docs/operations/MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
 
 [Prompt akun baru](docs/operations/CODEX_NEXT.md) · [Redesign dan foto menu](docs/design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Mobile](docs/operations/MOBILE.md) · [Matriks perangkat](docs/operations/DEVICE_MATRIX.md)
 
