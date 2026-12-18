@@ -1,0 +1,38 @@
+name: MOB-ANDROID debug pilot
+on:
+  push:
+    branches: [codex/android-mobile]
+    paths:
+      - '.github/workflows/mob-android-pilot.yml'
+      - 'docs/operations/mob-android/*.kt'
+      - 'docs/operations/mob-android/*.sh'
+permissions:
+  contents: read
+concurrency:
+  group: oneqay-android-debug
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/operations/mob-android
+      - name: Compile fixture, run unit checks and lint
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash docs/operations/mob-android/build-pilot.sh
+      - name: Save debug-only evidence
+        if: always() && env.PILOT_DIR != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oneQay-android-debug
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ env.PILOT_DIR }}/build/outputs/apk/debug/*.apk
+            ${{ env.PILOT_DIR }}/build/outputs/apk/androidTest/debug/*.apk
+            ${{ env.PILOT_DIR }}/build/reports/
