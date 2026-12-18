@@ -1,8 +1,20 @@
+## 2026-12-06 — Web, Windows dan mobile (Unreleased)
+
+Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).
+
 ## 2026-12-04 — Umpan balik pendaftaran dan pengingat TOTP (Unreleased)
 
 Halaman pendaftaran menampilkan alasan penolakan yang aman, membuka kirim ulang untuk email yang sudah terdaftar, dan menampilkan kegagalan kirim ulang di tempatnya. Workspace menyediakan pengingat TOTP bagi pemilik bisnis dengan enrollment opsional. Alur opt-in untuk pendaftaran baru menggunakan flag host dengan default nonaktif. [Bukti host, batas rollout dan skenario penerimaan](docs/operations/ONEQAYDEV_ONBOARDING_MAIL_TOTP_2026-12-04.md).
 
 Memperbarui Laravel Framework `12.69.0` → `12.74.0`, OTPHP `11.5.0` → `11.5.1`, dan empat paket Symfony HTTP Foundation, HTTP Kernel, Mailer, Routing ke `7.4.24` untuk menutup advisory Composer yang terdeteksi di baseline.
+
+## 2026-12-04 — Dokumentasi kontinuitas proyek (Unreleased)
+
+Menambahkan [status dan progres](docs/operations/PROJECT_STATUS.md), [standar pengembangan/handoff](docs/operations/DEVELOPMENT_CONTINUITY.md), dan [register masalah](docs/operations/INCIDENT_REGISTER.md). Template PR dan bug report kini meminta evidence dan tautan catatan terkait.
+
+## 2026-11-08 — Windows POS 0.2.8 terbit
+
+[Rilis 0.2.8](https://github.com/labzefry/oneQay/releases/tag/pos-windows-v0.2.8) dari `f628b946` membawa remembered sign-in, PIN lock lokal dan pengaturan auto-lock kasir. Percobaan keempat [workflow rilis](https://github.com/labzefry/oneQay/actions/runs/42165181390/attempts/4) lulus gate API dan publikasi manifest stable. PR #997 telah menyatu di `b4fa7975` pada 6 November dan memperbaiki CI historis. Status host terkini dan acceptance perangkat tercantum di [status proyek](docs/operations/PROJECT_STATUS.md).
 
 ## 2026-11-06 — PR996 merged; deployment handoff
 

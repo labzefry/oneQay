@@ -85,6 +85,8 @@ Independent review wajib untuk auth, tenant isolation, payment/finance, migratio
 
 Minimal PROJECT_MANIFEST, TASKS, CHANGELOG diperiksa setiap perubahan. Perbarui ARCHITECTURE/ADR, API_SPEC, DATABASE, SECURITY, DEPLOYMENT, TESTING, UI_GUIDELINE, INSTALLER, UPDATER, atau RELEASE sesuai dampak.
 
+Gunakan [standar pengembangan dan handoff](docs/operations/DEVELOPMENT_CONTINUITY.md) untuk mencatat perubahan versi, patch, error, bukti pemeriksaan, dan langkah berikutnya. Perbarui [status proyek](docs/operations/PROJECT_STATUS.md) saat milestone atau blocker berubah dan tautkan insiden terkait dari [register masalah](docs/operations/INCIDENT_REGISTER.md).
+
 ## Quality checks
 
 Jalankan formatter, lint, type/architecture checks, unit/integration/contract/security/tenant/migration tests sesuai scope, docs link/format check, secret/dependency scan, dan build. Laporkan check yang tidak dapat dijalankan; jangan mengklaim lulus.
