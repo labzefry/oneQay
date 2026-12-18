@@ -1,3 +1,7 @@
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+Pilot Kotlin dan Compose untuk ponsel serta tablet. Model lulus 20 pemeriksaan sintetis. Terbuka untuk tim Android dan platform sampai ada host bersama, otorisasi API mobile, build dan bukti perangkat. [Catatan dan tes](docs/operations/mob-android/README.md)
+
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
