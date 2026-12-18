@@ -35,7 +35,10 @@ require(git('diff', '--name-status', BASE, head, '--', 'apps/web/database/module
 manifest = 'tools/ci/register-workflows.json'
 expected = json.loads(Path(manifest).read_text())
 changes = set(git('diff', '--no-renames', '--name-only', APP, head).decode().splitlines())
-allowed = {manifest, 'tools/ci/verify-register-successor.py',
+policy = 'tools/ci/sprint253-successor-compatibility.sh'
+require(hashlib.sha256(git('show', 'HEAD:' + policy)).hexdigest() ==
+        '1ee5adbc49cd931730ac6a7a15af6634b810782da97f30488ba89ae170126a2a', policy)
+allowed = {manifest, policy, 'tools/ci/verify-register-successor.py',
            'docs/operations/REGISTER_2026-12-18.md', 'docs/operations/INCIDENT_REGISTER.md'}
 require(changes - allowed == set(expected), 'Unexpected changes after register snapshot')
 for path, digest in expected.items():

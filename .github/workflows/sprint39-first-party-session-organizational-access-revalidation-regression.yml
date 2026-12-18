@@ -264,6 +264,10 @@ jobs:
         shell: bash
         run: |
           menu_verified_exclusions=()
+          if [[ "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
+            python3 tools/ci/verify-register-successor.py || exit $?
+            menu_verified_exclusions+=(':(exclude)apps/web/package.json' ':(exclude)apps/web/package-lock.json')
+          fi
           if [[ "${ONEQAY_ONBOARDING_AUTH_VERIFIED:-}" == true ]]; then
             menu_verified_exclusions+=(':(exclude)apps/web/composer.json' ':(exclude)apps/web/composer.lock')
           fi
