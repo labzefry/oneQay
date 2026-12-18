@@ -2,6 +2,19 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
+## Build debug terisolasi · MOB-ANDROID
+
+Jalankan dari root dengan Bash di Linux, JDK 17, Android SDK 35 dan build-tools 35.0.0. Set ANDROID_HOME dan JAVA_HOME. Siapkan curl, unzip, sha256sum dan akses repositori Google, Maven Central serta Gradle. Host sementara terbentuk di direktori yang dicetak skrip. Tidak perlu menyalin kode ke modul tim lain.
+
+    bash docs/operations/mob-android/build-pilot.sh
+    bash docs/operations/mob-android/build-pilot.sh --connected
+
+Perintah kedua memerlukan perangkat uji terhubung dengan adb. Skrip memverifikasi SHA-256 distribusi Gradle 8.11.1, membuat Wrapper dalam direktori sementara, lalu menjalankan testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Opsi --connected menambahkan connectedDebugAndroidTest. Paket debug berada di build/outputs/apk/debug/ dan APK instrumentasi di build/outputs/apk/androidTest/debug/. Jangan instal di perangkat produksi.
+
+Host uji memakai id.oneqay.mobile.dev, minSdk 26, targetSdk 35, AGP 8.9.2, Kotlin dan plugin Compose 2.1.20, Compose BOM 2025.04.01, Activity Compose 1.10.1, JUnit 4.13.2 dan AndroidX Test Runner 1.6.2. Dependensi AndroidX, Kotlin dan Gradle untuk build serta antarmuka uji, JUnit untuk regresi. Tinjau ulang lisensi, kerentanan dan versi sebelum adopsi di host bersama. Varian release dimatikan, tanpa layanan GMS, tanpa izin INTERNET atau kamera. Jangan gunakan kunci debug sementara untuk rilis. Kunci debug berbeda antar-run, sehingga uji peningkatan versi memerlukan penandatanganan sandbox yang stabil. Artefak uji GitHub Actions tersedia selama tujuh hari.
+
+[Build #1](https://github.com/labzefry/oneQay/actions/runs/50353317156) dari 020613031514f5b82f351d12548895411cd0b15e lulus pada Ubuntu 24.04. APK utama build/outputs/apk/debug/oneqay-pilot-debug.apk, SHA-256 3e04b5145a84145ffcedd3a8dd0edec9df636b339182c43d46fb71bfcc1e3c24. [Unduh ZIP uji](https://github.com/labzefry/oneQay/actions/runs/50353317156/artifacts/17253115069). Ekstrak lalu pilih APK utama, bukan APK instrumentasi. Uji hanya profil sintetis. Jangan gunakan kata sandi, QR, token atau data toko nyata.
+
 ## Menjalankan logika dari checkout bersih
 
 Dengan Kotlin/JVM 2.3.20 dan JDK kompatibel di PowerShell, dari root jalankan langkah berikut.
@@ -21,7 +34,7 @@ Hasil MOB-ANDROID OK pada 19 Desember 2026. Varian script melepas package dan in
 
 ## Layar uji
 
-Setelah tim menyepakati satu host, tempatkan Pilot.kt dan AndroidPilot.kt di source set debug dengan Material 3, Foundation dan activity-compose. Panggil AndroidPilot() di setContent. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Kode tidak mengakses jaringan atau menerima tautan.
+Host sementara memanggil AndroidPilot() dari PilotActivity. Integrasi ke proyek bersama menunggu keputusan tim platform. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Kode tidak mengakses jaringan atau menerima tautan.
 
 1. Pilih Pemilik. Semua profil berizin langsung masuk tanpa OTP secara bawaan. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
 2. Beralih ke Office, ubah periode, kembali ke Operasional. Pastikan keranjang tetap ada. Pindah ke Sora Senayan, gunakan ID produk 1 yang sama dan periksa IDR 12.000. Keluar lalu uji kasir, manajer dan profil tanpa izin.
@@ -47,4 +60,4 @@ Di main, GET dan POST /pos/business/security adalah alur web khusus pemilik deng
 
 Usulan minSdk 26 untuk membatasi matriks pengujian awal, tunggu inventaris OS dan uji pembanding PWA untuk kamera, printer, HID dan pemulihan. Kandidat ID id.oneqay.mobile.dev, id.oneqay.mobile.sandbox dan id.oneqay.mobile perlu validasi kepemilikan. Pisahkan GMS di adapter kamera, notifikasi dan printer. Satu jalur rilis per platform.
 
-JDK PATH 26.0.1. SDK, Wrapper, emulator dan perangkat belum terverifikasi tersedia. Setelah host siap, jalankan gradlew.bat tasks --all lalu catat task nyata untuk unit, lint, debug, instrumentasi dan bundle beserta lokasi APK dan SHA. Uji TalkBack, font besar, split-screen, rotasi, kembali, proses mati, logout bersama dan jaringan putus. Warna tinta dan hijau terhadap putih dan latar pucat dihitung 6,54–14,78 banding 1. Periksa fokus, ikon, placeholder dan tema aktual. Untuk AAB gunakan pemegang kunci organisasi, Play App Signing dan jalur internal setelah otorisasi. Rollback dengan menutup draft atau revert perubahan pilot.
+Lokal Windows hanya terdeteksi JDK PATH 26.0.1 dan Android Studio tanpa SDK pengguna. CI memakai SDK dan JDK sendiri. Uji TalkBack, font besar, split-screen, rotasi, kembali, proses mati, logout bersama dan jaringan putus. Warna tinta dan hijau terhadap putih dan latar pucat dihitung 6,54–14,78 banding 1. Periksa fokus, ikon, placeholder dan tema aktual. Untuk AAB gunakan pemegang kunci organisasi, Play App Signing dan jalur internal setelah otorisasi. Rollback dengan menutup draft atau revert perubahan pilot.
