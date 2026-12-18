@@ -106,7 +106,26 @@ class FlowTest {
     @get:Rule val app = createAndroidComposeRule<PilotActivity>()
     private fun tap(text: String) = app.onNodeWithText(text).performClick()
 
+    // Only the synthetic, network-free pilot. Render its content without changing FLAG_SECURE.
+    private fun record(name: String) {
+        val layout = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("layout")
+        if (layout != "phone" && !(layout == "tablet" && name == "kasir")) return
+        app.waitForIdle()
+        val activity = app.activity
+        val image = app.runOnIdle {
+            val view = activity.findViewById<android.view.View>(android.R.id.content)
+            val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            bitmap
+        }
+        activity.openFileOutput("$layout-$name.png", android.content.Context.MODE_PRIVATE).use {
+            check(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+        }
+        image.recycle()
+    }
+
     @Test fun defaultLoginAndCart() {
+        record("masuk")
         tap("Pemilik")
         app.onNodeWithText("Verifikasi dua langkah").assertDoesNotExist()
         tap("Aruna · Menteng")
@@ -117,8 +136,18 @@ class FlowTest {
             "phone", "large" -> app.onNodeWithText("Keranjang").assertDoesNotExist()
         }
         app.onNodeWithText("Kopi susu").performClick()
+        record("kasir")
+        if (layout == "phone") {
+            app.onNodeWithText("Keranjang (", substring = true).performClick()
+            record("keranjang")
+            tap("Kembali ke katalog")
+        }
         app.onNodeWithText("Office").performClick()
         app.onNodeWithText("Penjualan").assertIsDisplayed()
+        if (layout == "phone") {
+            tap("Lihat 7 hari")
+            record("office")
+        }
         tap("Operasional")
         app.onAllNodesWithText("IDR 18.500", substring = true).fetchSemanticsNodes().let { check(it.size >= 2) }
         app.activityRule.scenario.recreate()
@@ -137,6 +166,7 @@ class FlowTest {
         app.onNodeWithText("Akses ditolak. Tidak ada izin.").assertExists()
         tap("Kasir")
         tap("Keamanan akun · 2FA nonaktif")
+        record("keamanan")
         tap("Aktifkan 2FA")
         app.onNode(hasSetTextAction()).performTextInput("123456")
         app.onNodeWithText("Konfirmasi aktivasi").performScrollTo().performClick()
