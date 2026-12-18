@@ -32,6 +32,7 @@ const money = (amount:number) => view.value.snapshot?.currency_symbol ? `${view.
 const products = computed(()=>view.value.products.filter(p=>(!category.value||p.category===category.value)&&(!search.value||[p.name,p.barcode,p.id].some(x=>x.toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))).slice(0,160))
 const categories = computed(()=>[...new Set(view.value.products.map(p=>p.category).filter(Boolean))])
 const cartLines = computed(()=>cart.value.map(l=>({...l,product:view.value.products.find(p=>p.id===l.product_id)!})).filter(l=>l.product))
+const quantities = computed(() => new Map(cart.value.map(line => [line.product_id, line.quantity])))
 const total = computed(()=>cartLines.value.reduce((sum,l)=>sum+l.product.price*l.quantity,0))
 const quantity = computed(()=>cart.value.reduce((sum,l)=>sum+l.quantity,0))
 async function reconcileService(id:string){const result=await invoke<any>('service_reconcile',{operationId:id});if(result.workspace)result.workspace.can_configure=false;return result;}
@@ -135,7 +136,25 @@ onUnmounted(()=>{unlistenUpdate?.();window.removeEventListener('online',connecti
   <div class="search-box"><Icon name="search"/><input id="product-search" :aria-label="tr('Cari produk','Search products')" ref="barcodeInput" v-model="search" :placeholder="tr('Cari nama produk atau pindai barcode…','Search products or scan a barcode…')" @keydown.enter.prevent="scan" autocomplete="off"/><kbd>ENTER</kbd><Icon name="scan-line"/></div>
   <a class="register-jump" href="#current-order">{{tr('Keranjang','Cart')}} ({{quantity}}) <strong>{{money(total)}}</strong></a>
   <div class="categories"><button :aria-pressed="!category" :class="{selected:!category}" @click="category=''">{{tr('Semua produk','All products')}}</button><button v-for="c in categories" :key="c" :aria-pressed="category===c" :class="{selected:category===c}" @click="category=c">{{c}}</button></div>
-  <div class="product-grid"><button v-for="(p,index) in products" :key="p.id" class="product-card" @click="add(p)" :disabled="(p.tracks_stock!==false&&p.stock===0)||saving"><div class="product-art" :class="`tint-${index%5}`"><img v-if="p.photo?.startsWith('data:image/jpeg;base64,')" :key="p.photo" :src="p.photo" alt="" loading="lazy" decoding="async" @error="p.photo=undefined"/><Icon v-else :name="index%3===0?'package':index%3===1?'boxes':'store'" :size="40"/><span class="product-add"><Icon name="plus" :size="17"/></span></div><div class="product-copy"><small>{{p.category||tr('Produk','Product')}}</small><h3>{{p.name}}</h3><div><strong>{{money(p.price)}}</strong><span :class="{'low-stock':p.tracks_stock!==false&&p.stock<5}">{{p.tracks_stock===false?tr('∞ Unlimited','∞ Unlimited'):p.stock+' '+tr('stok','left')}}</span></div></div></button></div>
+  <div class="product-grid">
+    <button v-for="p in products" :key="p.id" class="product-card" :class="{'in-order': quantities.has(p.id)}"
+      @click="add(p)" :disabled="(p.tracks_stock!==false&&p.stock===0)||saving">
+      <div class="product-art">
+        <img v-if="p.photo?.startsWith('data:image/jpeg;base64,')" :key="p.photo" :src="p.photo"
+          alt="" loading="lazy" decoding="async" @error="p.photo=undefined"/>
+        <span v-else class="sku-mark" aria-hidden="true">{{p.name.trim().slice(0,2).toUpperCase()}}</span>
+        <span v-if="quantities.has(p.id)" class="ordered">{{quantities.get(p.id)}} ×</span>
+        <span class="product-add"><Icon name="plus" :size="17"/></span>
+      </div>
+      <div class="product-copy">
+        <small>{{p.category||tr('Produk','Product')}}</small>
+        <h3>{{p.name}}</h3>
+        <div><strong>{{money(p.price)}}</strong>
+          <span :class="{'low-stock':p.tracks_stock!==false&&p.stock<5}">{{p.tracks_stock===false?tr('∞ Unlimited','∞ Unlimited'):p.stock+' '+tr('stok','left')}}</span>
+        </div>
+      </div>
+    </button>
+  </div>
   <div v-if="!products.length" class="empty"><span class="empty-icon"><Icon name="package" :size="38"/></span><h3>{{tr('Rak ini masih kosong.','This shelf is waiting.')}}</h3><p>{{tr('Hubungkan akun dan siapkan katalog bisnis Anda melalui web.','Connect your account and prepare the business catalog on the web.')}}</p><button class="secondary" @click="showConnect=true">{{tr('Hubungkan perangkat','Connect device')}}</button></div>
   <div class="catalog-foot"><Icon name="shield-check" :size="15"/>{{tr('Harga dan mata uang mengikuti pengaturan bisnis.','Prices and currency follow business settings.')}}</div></section>
   <aside id="current-order" tabindex="-1" class="cart-panel">

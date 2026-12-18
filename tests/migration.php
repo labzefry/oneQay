@@ -568,7 +568,7 @@ $removeTree = static function (string $path) use (&$removeTree): void {
 $s17Composer = (string) file_get_contents(__DIR__ . '/../apps/web/composer.json');
 $assert(\OneQay\SchemaPlanning\LaravelMigrationGenerationArtifact::FRAMEWORK_VERSION === '12.64.0', 'Historical Sprint 16 generation identity changed.');
 $approvedRuntimeComposer = json_decode($s17Composer, true, 64, JSON_THROW_ON_ERROR);
-$assert(($approvedRuntimeComposer['require']['laravel/framework'] ?? null) === '12.74.0', 'Security-patched Laravel runtime target changed.');
+$assert(($approvedRuntimeComposer['require']['laravel/framework'] ?? null) === '12.77.0', 'Security-patched Laravel runtime target changed.');
 $assert(($approvedRuntimeComposer['require']['php'] ?? null) === '^8.2', 'Approved PHP runtime requirement changed.');
 $s17Parent = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'oneqay-s17-' . getmypid();
 $removeTree($s17Parent);
@@ -629,7 +629,7 @@ foreach (['12.64.0', '12.69.0', '^12.74', '13.0.0'] as $index => $disallowedLara
         \OneQay\SchemaPlanning\LaravelMigrationMaterializationException::FRAMEWORK_TARGET_MISMATCH,
     );
 }
-$wrongPhpComposer = json_encode(['require' => ['php' => '^8.1', 'laravel/framework' => '12.74.0']], JSON_THROW_ON_ERROR);
+$wrongPhpComposer = json_encode(['require' => ['php' => '^8.1', 'laravel/framework' => '12.77.0']], JSON_THROW_ON_ERROR);
 $throwsLaravelMaterialization(
     fn () => $s17Materializer->materialize($s16Generated, $wrongPhpComposer, $s17Parent, 'corr-materialization-s17-wrong-php'),
     \OneQay\SchemaPlanning\LaravelMigrationMaterializationException::FRAMEWORK_TARGET_MISMATCH,

@@ -1,3 +1,7 @@
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Pantau CI draft #1001. Verifikasi MySQL, WebView2 dan perangkat fisik sebelum rilis. Lihat docs/operations/REGISTER_2026-12-18.md.
+
 ## 2026-12-18 · UI-01, PHOTO-01, MOB-01 · Unreleased
 
 Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa pengujian MySQL, Rust, WebView2, verifikasi cache dan pilot. Lanjutkan menu pelanggan, dashboard owner, petugas, supervisor dan platform sesuai otorisasi. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)

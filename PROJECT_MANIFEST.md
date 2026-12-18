@@ -1,3 +1,7 @@
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Draft #1001 menggabungkan main a822b5db (#1000). Tidak ada rilis, migrasi live atau deployment.
+
 ## 2026-12-18 · Kandidat kasir dan foto produk
 
 Baseline #998. UI-01 dan PHOTO-01 memasuki validasi lokal. Ada satu migrasi modul bisnis aditif dan kontrak foto opsional. MOB-01 berada di tahap pemetaan API. Rilis Windows terakhir 0.2.8. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)

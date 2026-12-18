@@ -1,3 +1,7 @@
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Kasir web dan POS Windows memakai header shift, ringkasan pesanan dan fokus keyboard seragam. Kontras tombol bayar 4,76:1. Laravel 12.77.0, OTPHP 11.5.2 dan Vite 8.1.7.
+
 ## 2026-12-18 · Unreleased · UI-01, PHOTO-01, MOB-01
 
 Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada kedua kasir. Pengelola dapat menetapkan foto galeri per produk. Publikasi menu membawa thumbnail ke menu pelanggan dan katalog kasir. Peta API perangkat seluler diperbarui. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)

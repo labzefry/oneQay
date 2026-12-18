@@ -331,8 +331,10 @@ const checkout = async (): Promise<void> => {
                     <strong v-if="cartMoney">{{ formatAtomic(totalAtomic, cartMoney.currency, cartMoney.scale) }}</strong>
                 </a>
                 <div class="catalog-grid">
-                    <article v-for="item in visibleCatalog" :key="item.product_id" class="product-card">
-                        <div class="product-visual"><img v-if="item.photo" :src="item.photo" alt="" loading="lazy" decoding="async" @error="item.photo=undefined"><WorkspaceIcon v-else name="package" :size="30" /></div>
+                    <article v-for="item in visibleCatalog" :key="item.product_id" class="product-card" :class="{'in-order': cart[item.product_id] > 0}">
+                        <div class="product-visual"><img v-if="item.photo" :src="item.photo" alt="" loading="lazy" decoding="async" @error="item.photo=undefined"><span v-else class="sku-mark" aria-hidden="true">{{ item.display_name.trim().slice(0,2).toUpperCase() }}</span>
+                            <span v-if="cart[item.product_id]" class="ordered">{{ cart[item.product_id] }} ×</span>
+                        </div>
                         <div>
                             <p class="product-name">{{ item.display_name }}</p>
                             <details class="product-reference"><summary>{{ t("ID produk") }}</summary><small>{{ item.product_id }}</small></details>
@@ -471,5 +473,33 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     .cashier-shell .scope-strip > div:last-child { display: none; }
     .cashier-shell .workspace-grid { padding-inline: 0; }
     .cashier-shell .catalog-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
+}
+
+.cashier-shell .hero {
+    background: #1B1B39;
+    border-radius: 18px;
+    padding: 20px 24px;
+    gap: 16px;
+}
+.cashier-shell .hero .shift-card { background: #3965FA; border: 0; min-width: 0; }
+.cashier-shell .hero .shift-card[data-ready="false"] { background: #FFFFFF; }
+.cashier-shell .hero .eyebrow { letter-spacing: .14em; }
+.cashier-shell .scope-strip { box-shadow: none; border: 0; }
+.cashier-shell .cart-panel > .panel-heading { margin: -16px -16px 16px; }
+.cashier-shell .product-card .product-visual { position: relative; height: 76px; width: 100%; }
+.cashier-shell .catalog-grid .product-card { padding: 12px; gap: 8px; }
+.cashier-shell .product-card .product-meta strong { font-size: 1.05rem; }
+.cashier-shell .catalog-grid .product-card button:enabled {
+    background: #3965FA;
+    border-color: #3965FA;
+}
+.cashier-shell .catalog-grid .product-card.in-order button:enabled {
+    background: #1B1B39;
+    border-color: #1B1B39;
+}
+@media(max-width:560px) {
+    .cashier-shell .hero { padding: 16px; flex-wrap: wrap; }
+    .cashier-shell .hero .shift-card { width: 100%; }
+    .cashier-shell .cart-panel > .panel-heading { margin: 0 0 12px; }
 }
 </style>
