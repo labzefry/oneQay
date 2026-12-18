@@ -25,6 +25,44 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           bash docs/operations/mob-android/build-pilot.sh
+      - name: Exercise phone and tablet layouts on API 30
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          cd "$PILOT_DIR"
+          image='system-images;android-30;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$image" >/dev/null
+          echo no | avdmanager create avd -n OneQayTest -k "$image"
+          adb start-server
+          emulator -accel-check || true
+          emulator -avd OneQayTest -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel auto -memory 2048 > emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..180}; do
+            if ! kill -0 "$pid" 2>/dev/null; then tail -40 emulator.log; exit 1; fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]]; then tail -40 emulator.log; exit 1; fi
+          adb shell getprop ro.build.version.sdk
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install -t build/outputs/apk/debug/*.apk
+          adb install -t build/outputs/apk/androidTest/debug/*.apk
+          result=0
+          for size in 720x1440 1920x1200; do
+            adb shell wm size "$size"
+            adb shell wm density 320
+            adb shell wm size
+            adb shell wm density
+            adb shell am instrument -w id.oneqay.mobile.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "build/reports/device-$size.txt"
+            grep -Fq 'OK (2 tests)' "build/reports/device-$size.txt" || result=1
+          done
+          exit "$result"
       - name: Save debug-only evidence
         if: always() && env.PILOT_DIR != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
