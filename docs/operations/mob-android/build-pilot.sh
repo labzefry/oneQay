@@ -191,8 +191,9 @@ class FlowTest {
         record("keamanan")
         tap("Aktifkan 2FA")
         app.onNode(hasSetTextAction()).performTextInput("123456")
-        app.onNodeWithText("Konfirmasi aktivasi").performScrollTo().assertIsDisplayed()
-            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        app.onNode(hasSetTextAction()).performImeAction()
+        app.waitForIdle()
+        app.onNodeWithText("Konfirmasi aktivasi").performScrollTo().assertIsDisplayed().performClick()
         app.waitUntil(timeoutMillis = 5000) { app.onAllNodesWithText("Kasir").fetchSemanticsNodes().size == 1 }
         tap("Kasir")
         app.onNodeWithText("Verifikasi dua langkah").assertIsDisplayed()
