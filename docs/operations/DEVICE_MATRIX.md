@@ -1,3 +1,7 @@
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Web Chrome 1366/360 pada tujuh halaman dan POS Chrome simulasi 1366/1024 lulus. Windows native, sentuh fisik dan cetak belum diuji manual. Tidak ada build Android, Huawei, iOS, iPadOS atau TV baru.
+
 ## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
 
 Windows, Chrome 1366 x 768 dan 1024 px, simulasi Tauri lulus alur bayar, QR, PIN dan ganti akun. Belum ada bukti baru WebView2 atau perangkat mobile.

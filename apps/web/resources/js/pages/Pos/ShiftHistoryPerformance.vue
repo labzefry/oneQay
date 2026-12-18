@@ -68,7 +68,7 @@ const totalRefunded = computed(() => props.buckets.reduce((sum, row) => sum + Bi
 </script>
 
 <template>
-    <main class="min-h-screen bg-slate-950 px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <main class="oq-ledger min-h-screen bg-slate-950 px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-7xl space-y-6">
             <header class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
                 <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

@@ -1,3 +1,7 @@
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Tema ruang kerja Web dan POS Windows, navigasi yang bisa disembunyikan, fokus keyboard, tabel dan kartu laporan responsif. Lihat docs/operations/WORKSPACE_2026-12-19.md.
+
 ## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
 
 Kasir web dan POS Windows memakai header shift, ringkasan pesanan dan fokus keyboard seragam. Kontras tombol bayar 4,76:1. Laravel 12.77.0, OTPHP 11.5.2 dan Vite 8.1.7.

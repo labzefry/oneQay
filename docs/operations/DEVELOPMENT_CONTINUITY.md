@@ -1,3 +1,7 @@
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Baca [jurnal UI-02](WORKSPACE_2026-12-19.md) dan hasil PR #1001 sebelum melanjutkan. Pertahankan pengujian keyboard dan warna, periksa SHA main dan perbarui snapshot CI hanya untuk perubahan yang ditinjau.
+
 # Standar pengembangan dan handoff oneQay
 
 Untuk UI, foto dan mobile gunakan [prompt khusus](CODEX_NEXT.md). Setiap perubahan mencantumkan dampak lintas klien di [matriks perangkat](DEVICE_MATRIX.md) dan PR terkait.

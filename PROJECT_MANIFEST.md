@@ -1,3 +1,7 @@
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Patch presentasi Web dan POS Windows 0.2.8 (unreleased). Tanpa perubahan skema, kontrak, izin, versi distribusi atau data transaksi.
+
 ## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
 
 Draft #1001 menggabungkan main a822b5db (#1000). Tidak ada rilis, migrasi live atau deployment.

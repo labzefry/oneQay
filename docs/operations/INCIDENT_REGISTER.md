@@ -1,3 +1,7 @@
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Fixture awal Inertia gagal membaca component dari data-page lama. Gunakan script JSON Inertia 3 di web-report.cjs. Logo menyempit dan kepala tabel terbelah pada 1366. Lebar logo dikunci dan tabel digulir di dalam panel. Uji ulang lulus pada 1366 dan 360. Peringatan ukuran bundel dan impor QR ganda masih ada.
+
 ## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
 
 CI f616fbe9 gagal 32 job. Audit Composer melaporkan 49 advisory, Vite juga terdampak. Pembaruan lockfile menghasilkan audit bersih lokal. Validasi cakupan historis dan empat arsip kedaluwarsa ditangani terpisah.
