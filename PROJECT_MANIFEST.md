@@ -1,3 +1,19 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+POS 0.2.8 kandidat, patch frontend, spooler dan tes. API, skema dan versi distribusi tidak berubah.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Patch presentasi Web dan POS Windows 0.2.8 (unreleased). Tanpa perubahan skema, kontrak, izin, versi distribusi atau data transaksi.
+
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Draft #1001 menggabungkan main a822b5db (#1000). Tidak ada rilis, migrasi live atau deployment.
+
+## 2026-12-18 · Kandidat kasir dan foto produk
+
+Baseline #998. UI-01 dan PHOTO-01 memasuki validasi lokal. Ada satu migrasi modul bisnis aditif dan kontrak foto opsional. MOB-01 berada di tahap pemetaan API. Rilis Windows terakhir 0.2.8. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
 ## 2026-12-06 — Pengembangan lintas perangkat
 
 6 Desember 2026 • [Rencana lintas perangkat](docs/operations/DEVICE_MATRIX.md) setelah PR #999. Implementasi redesign, foto per produk dan klien mobile belum diklaim selesai.

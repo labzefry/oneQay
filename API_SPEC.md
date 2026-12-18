@@ -1,5 +1,11 @@
 ## 2026-11-05 — Windows POS 0.2.8 candidate: persistent cashier login and lock controls
 
+## PHOTO-01 · Kandidat 18 Desember 2026
+
+POST /pos/business/menu-book/items menerima data.photo_id opsional berupa ID media 32 digit heksadesimal kecil atau null untuk melepas. Field yang absen mempertahankan foto. Otorisasi pos.catalog.prepare, scope tenant/organisasi/outlet, operation_id dan version mengikuti assignment. Publikasi membekukan ID foto. GET /menu/photos/{id} melayani thumbnail JPEG no-store pada host bisnis aktif dengan produk aktif dalam snapshot terbit. URL lama yang kehilangan seluruh referensi publik menghasilkan 404.
+
+Item menu memakai photo opsional dengan id dan url sesuai izin preview/publik. Untuk kasir, catalog[].photo opsional berupa data URI JPEG di halaman kasir dan snapshot desktop enterprise v2. Batas sisi 128 px, base64 per gambar 24 KiB, anggaran total base64 512 KiB per proyeksi kasir. Item melebihi anggaran tampil tanpa gambar. ID media mengikuti konten, snapshot berikutnya menggantikan katalog lokal. Harga, stok, fingerprint otorisasi dan operasi pembayaran terpisah dari media.
+
 Adds a native-only persistent session kind, protected account restoration across app close, explicit durable logout/revocation, and per-cashier local automatic lock (off / 1 / 2 / 5 / 10 / 15 / 30 minutes). Packages the existing shared QR/member cashier UI in the next Windows version. Browser TTL, tenant/RBAC/TOTP revocation and bounded offline transaction leases remain enforced. **Not yet merged/deployed/published; exact-head CI and independent implementation review pending.** [Contract, threat model, tests and rollout](docs/operations/WINDOWS_POS_PERSISTENT_SESSION_2026-11-05.md).
 
 # oneQay API Specification and Governance

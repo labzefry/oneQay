@@ -1,3 +1,15 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Windows WebView2 159.0.4402.55 dengan IPC sintetis, PDF 58/80 mm dan spooler PDF A4. Web SQLite 256 kombinasi. Belum ada perangkat termal. Android, Huawei, iPhone, iPad dan TV tidak diubah.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Web Chrome 1366/360 pada 41 halaman (82 render, contoh sintetis) dan POS Chrome simulasi 1366/1024 lulus. Windows native, sentuh fisik dan cetak belum diuji manual. Tidak ada build Android, Huawei, iOS, iPadOS atau TV baru.
+
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Windows, Chrome 1366 x 768 dan 1024 px, simulasi Tauri lulus alur bayar, QR, PIN dan ganti akun. Belum ada bukti baru WebView2 atau perangkat mobile.
+
 # Matriks perubahan lintas perangkat
 
 ## Pembagian MOB-01 per tim
@@ -16,12 +28,13 @@ Perbarui dalam PR yang sama untuk fitur, patch, perubahan kontrak, konfigurasi d
 
 | ID | API/data | Web | Windows | Android | Huawei | iPhone | iPad | TV |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UI-01 | Tidak ada perubahan kontrak yang direncanakan | Rencana | Rencana | Rencana | Rencana | Rencana | Rencana | Audit jarak baca nanti |
-| PHOTO-01 | Audit relasi dan versi media | Rencana menu/QR dan kasir | Rencana cache | Rencana | Rencana | Rencana | Rencana | Evaluasi menu publik |
-| MOB-01 | Audit kemampuan API | Acuan | Acuan offline | Rencana | Rencana per OS | Rencana | Rencana | Di luar pilot mobile |
+| UI-01 | Alur transaksi dipertahankan | Chrome sintetis lulus | Chrome sintetis lulus, WebView2 tertunda | Rencana | Rencana | Rencana | Rencana | Audit jarak baca tertunda |
+| PHOTO-01 | SQLite lulus, MySQL tertunda | Editor, menu, katalog dan keranjang dibuat | DTO, cache dan UI dibuat, Rust tertunda | Kontrak awal | Kontrak awal | Kontrak awal | Kontrak awal | Proyeksi antrean di luar scope |
+| MOB-01 | [Peta API](MOBILE.md) | Acuan | Acuan desktop | Pilot ponsel/tablet tertunda | GMS, non-GMS dan NEXT dipisah | Pilot tertunda | Pilot tertunda | Di luar pilot |
 
 ## Jurnal
 
+- 2026-12-18 WIB · Codex · [UI-01 / PHOTO-01 / MOB-01](REGISTER_2026-12-18.md) · Unreleased. Versi publik Windows 0.2.8. Seluruh build mobile dan perubahan TV belum dimulai.
 - 2026-12-06 WIB · [PR #998](https://github.com/labzefry/oneQay/pull/998) · baseline `cd9946e657e5619b10aa5c620019d12216ba6e6c` · dokumentasi saja. [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md) menunggu implementasi web/Windows. [MOB-01](MOBILE.md) menunggu pemetaan kemampuan dan perangkat pilot. Penanggung jawab implementasi belum ditetapkan.
 
 ## Format entri berikutnya

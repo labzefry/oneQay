@@ -67,11 +67,40 @@ final readonly class LaravelMenuBookMedia
     private function references(array $scope): array
     {
         $row=$this->db->table('oneqay_menu_book_publication')->where($scope)->first(['cover_id','published_snapshot']);
-        if (!$row) return [];
+        $draft = $this->db->getSchemaBuilder()->hasColumn('oneqay_menu_book_items','photo_id')
+            ? $this->db->table('oneqay_menu_book_items')->where($scope)->whereNotNull('photo_id')
+                ->distinct()->pluck('photo_id')->all()
+            : [];
+        if (!$row) return $draft;
         try { $snapshot=$row->published_snapshot===null?[]:json_decode($row->published_snapshot,true,32,JSON_THROW_ON_ERROR); }
         catch (\JsonException) { throw new BusinessViolation('MENU_SNAPSHOT_INVALID',503); }
         if (!is_array($snapshot)) throw new BusinessViolation('MENU_SNAPSHOT_INVALID',503);
-        return array_values(array_filter([$row->cover_id,$snapshot['cover_id']??null],fn($v)=>is_string($v)));
+        return array_values(array_filter([...$draft,$row->cover_id,$snapshot['cover_id']??null,...array_column($snapshot['items']??[], 'photo_id')],fn($v)=>is_string($v)));
+    }
+
+    /** Called after manager authorization under the same lock as media deletion. */
+    public function prepareThumbnail(array $scope, string $id): void
+    {
+        $row = $this->db->table('oneqay_menu_book_media')->where($scope)->where('id',$id);
+        if ($row->value('thumbnail') !== null) return;
+        $image = $this->readScoped($scope,$id);
+        if (!$image || !function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
+            throw new BusinessViolation('MENU_IMAGE_PROCESSING_UNAVAILABLE',503);
+        }
+        $source = @imagecreatefromstring($image['bytes']);
+        if (!$source) throw new BusinessViolation('MENU_IMAGE_INVALID',422);
+        $ratio = min(1, 128 / max(imagesx($source), imagesy($source)));
+        $thumb = imagescale($source,max(1,(int)(imagesx($source)*$ratio)),max(1,(int)(imagesy($source)*$ratio)));
+        if (!$thumb) throw new BusinessViolation('MENU_IMAGE_INVALID',422);
+        ob_start();
+        try {
+            if (!imagejpeg($thumb,null,75)) throw new BusinessViolation('MENU_IMAGE_INVALID',422);
+            $encoded = base64_encode(ob_get_contents());
+        } finally {
+            ob_end_clean();
+        }
+        if (strlen($encoded)>24576) throw new BusinessViolation('MENU_IMAGE_SIZE_INVALID',422);
+        $row->update(['thumbnail'=>$encoded]);
     }
 
     public function listing(): array

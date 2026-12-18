@@ -25,3 +25,27 @@ button{font-size:14px;min-height:44px}
 
 /* Industry identity uses the approved oneQay palette and server-provided type. */
 .app-shell[data-business-type="laundry"] .rail{border-inline-start:6px solid #3965FA}.app-shell[data-business-type="boarding"] .rail{border-inline-start:6px solid #E9EBFF}.app-shell[data-business-type="homestay"] .rail{border-inline-start:6px solid #99B7FC}
+
+@media(max-width: 700px) {
+    .app-shell:has(.checkout-layout) { display: block; min-width: 0; }
+    .app-shell:has(.checkout-layout) .rail {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 8px;
+    }
+    .app-shell:has(.checkout-layout) .rail nav {
+        display: flex;
+        overflow-x: auto;
+        flex-direction: row;
+    }
+    .app-shell:has(.checkout-layout) .rail nav button { flex-shrink: 0; width: auto; }
+    .app-shell:has(.checkout-layout) .rail-bottom { margin-top: 0; }
+    .app-shell:has(.checkout-layout) .rail :is(.local-safe, .rail-bottom p) { display: none; }
+    .workspace:has(.checkout-layout) :is(.topbar,.summary-strip,.catalog-heading) {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+    .checkout-layout .search-box kbd { display: none; }
+}

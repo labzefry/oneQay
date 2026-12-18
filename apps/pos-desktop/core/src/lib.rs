@@ -42,6 +42,8 @@ pub struct Product {
     pub barcode: String,
     #[serde(default)]
     pub category: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Snapshot {
@@ -167,6 +169,26 @@ impl Store {
             .map(|v| serde_json::from_str(&v).map_err(Error::from))
             .transpose()
     }
+    /// Remove only media from both catalog projections. Preserve prices, stock and pending sales.
+    pub fn clear_product_photos(&self) -> Result<()> {
+        let Some(mut snapshot) = self.snapshot()? else { return Ok(()) };
+        let tx = self.db.unchecked_transaction()?;
+        for product in &mut snapshot.catalog {
+            if product.photo.take().is_some() {
+                tx.execute(
+                    "UPDATE catalog SET payload = json_remove(payload, '$.photo') WHERE id = ?",
+                    params![product.id],
+                )?;
+            }
+        }
+        tx.execute(
+            "UPDATE metadata SET value = ? WHERE key = 'snapshot'",
+            params![serde_json::to_string(&snapshot)?],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn apply_snapshot(&mut self, snapshot: &Snapshot, local_now: i64) -> Result<()> {
         let service = matches!(snapshot.settings["business_type"].as_str(), Some("laundry" | "boarding" | "homestay"));
         if (snapshot.catalog.is_empty() && !service)

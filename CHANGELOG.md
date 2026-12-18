@@ -1,3 +1,19 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+POS menutup fitur yang dicabut saat refresh, membedakan kegagalan printer dan memeriksa EndPagePrinter. Matriks peran Web dan uji Windows ditambahkan.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Uji render 41 halaman, perbaikan unggah logo, konteks teknis, panel QR dan halaman kesalahan. Tema ruang kerja Web dan POS Windows, navigasi yang bisa disembunyikan, fokus keyboard, tabel dan kartu laporan responsif. Lihat docs/operations/WORKSPACE_2026-12-19.md.
+
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Kasir web dan POS Windows memakai header shift, ringkasan pesanan dan fokus keyboard seragam. Kontras tombol bayar 4,76:1. Laravel 12.77.0, OTPHP 11.5.2 dan Vite 8.1.7.
+
+## 2026-12-18 · Unreleased · UI-01, PHOTO-01, MOB-01
+
+Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada kedua kasir. Pengelola dapat menetapkan foto galeri per produk. Publikasi menu membawa thumbnail ke menu pelanggan dan katalog kasir. Peta API perangkat seluler diperbarui. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.

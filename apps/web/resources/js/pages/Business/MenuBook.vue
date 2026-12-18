@@ -8,8 +8,8 @@ import { useBusinessMutation } from '../../use-business-mutation';
 import WorkspaceIcon from '../../components/WorkspaceIcon.vue';
 import MenuQrCard from '../../components/MenuQrCard.vue';
 type Product = { product_id:string; display_name:string; unit_price_atomic:string; currency:string; currency_scale:number; active:boolean };
-type Item = { category_id:string; visible:boolean; spotlight:boolean; version:number };
-const props=defineProps<{products:{data:Product[];page:number;has_more:boolean;total:number};categories:{id:string;name:string}[];items:Record<string,Item>;filters:{q:string};preferences:CurrencyPreferences;media:{items:{id:string;bytes:number;in_use:boolean}[];used_bytes:number;quota_bytes:number};publication:{title:string;description:string;cover_id:string|null;published:boolean;version:number};guest_ordering_enabled?:boolean}>();
+type Item = { photo_id?:string|null; category_id:string; visible:boolean; spotlight:boolean; version:number };
+const props=defineProps<{photos_enabled?:boolean;products:{data:Product[];page:number;has_more:boolean;total:number};categories:{id:string;name:string}[];items:Record<string,Item>;filters:{q:string};preferences:CurrencyPreferences;media:{items:{id:string;bytes:number;in_use:boolean}[];used_bytes:number;quota_bytes:number};publication:{title:string;description:string;cover_id:string|null;published:boolean;version:number};guest_ordering_enabled?:boolean}>();
 const page=usePage<{business_profile?:{url?:string|null}|null}>();
 const menuUrl=computed(()=>page.props.business_profile?.url ? page.props.business_profile.url.replace(/\/$/,'')+'/menu' : null);
 const id=computed(()=>locale.value==='id');
@@ -24,16 +24,16 @@ let uploadController:AbortController|null=null;let uploadTimer:ReturnType<typeof
 onBeforeUnmount(()=>{disposed=true;uploadController?.abort();if(uploadTimer)clearTimeout(uploadTimer);});
 const coverUrl=computed(()=>publication.cover_id?`/pos/business/menu-book/media/${publication.cover_id}`:null);
 watch(()=>props.publication,(value)=>Object.assign(publication,value),{deep:true});
-const form=reactive({category_id:'',visible:true,spotlight:false,version:0});const notice=ref('');
+const form=reactive({photo_id:undefined as string|null|undefined,category_id:'',visible:true,spotlight:false,version:0});const notice=ref('');
 const {busy,uncertain,error,submit,clear}=useBusinessMutation();
 function search(page=1){router.get('/pos/business/menu-book',{q:q.value,page},{preserveScroll:true});}
 async function addCategory(){if(!categoryName.value.trim())return;const v=await submit('/pos/business/menu-book/categories',{name:categoryName.value});if(v){categoryName.value='';notice.value=label('Kategori buku menu tersimpan.','Menu category saved.');clear();router.reload();}}
-function edit(p:Product){if(busy.value||uncertain.value)return;clear();selected.value=p;const old=props.items[p.product_id];Object.assign(form,{category_id:old?.category_id??props.categories[0]?.id??'',visible:old?.visible??true,spotlight:old?.spotlight??false,version:old?.version??0});dialog.value?.showModal();}
+function edit(p:Product){if(busy.value||uncertain.value)return;clear();selected.value=p;const old=props.items[p.product_id];Object.assign(form,{photo_id:props.photos_enabled?(old?.photo_id??null):undefined,category_id:old?.category_id??props.categories[0]?.id??'',visible:old?.visible??true,spotlight:old?.spotlight??false,version:old?.version??0});dialog.value?.showModal();}
 const publicationAction=ref<'draft'|'publish'|'unpublish'|null>(null);
 async function savePublication(action:'draft'|'publish'|'unpublish'){if(uploadBusy.value)return;if(uncertain.value&&publicationAction.value!==action)return;publicationAction.value=action;const v=await submit('/pos/business/menu-book/publication',{title:publication.title,description:publication.description,version:publication.version,cover_id:publication.cover_id,action});if(v){notice.value=label('Pengaturan buku menu tersimpan.','Menu settings saved.');publicationAction.value=null;clear();router.reload();}}
 async function save(){if(!selected.value)return;const v=await submit('/pos/business/menu-book/items',{product_id:selected.value.product_id,...form});if(v){dialog.value?.close();notice.value=label('Pengaturan produk tersimpan.','Product settings saved.');clear();router.reload();}}
 
-async function uploadCover(event:Event){
+async function uploadCover(event:Event,forProduct=false){
  const input=event.target as HTMLInputElement;const file=input.files?.[0];input.value='';
  if(!file||busy.value||uncertain.value||uploadBusy.value)return;
  uploadError.value='';uploadNotice.value='';
@@ -61,6 +61,11 @@ async function uploadCover(event:Event){
    const message=messages[code];uploadError.value=(message?label(...message):label('Gambar belum tersimpan. Silakan coba lagi.','Image was not saved. Please try again.'))+' ('+code+')';return;
   }
   if(typeof data?.record?.id!=='string'||!/^[a-f0-9]{32}$/.test(data.record.id))throw new Error('invalid response');
+  if(forProduct){
+   uploadNotice.value=label('Foto tersimpan. Pilih produk lalu Atur.','Photo saved. Choose a product and select Configure.');
+   router.reload({only:['media']});
+   return;
+  }
   publication.cover_id=data.record.id;uploadNotice.value=label('Cover siap dipilih. Simpan draft untuk pratinjau, lalu terbitkan agar terlihat oleh pelanggan.','Cover selected. Save the draft to preview it, then publish to show it to customers.');
  }catch{
   if(!disposed)uploadError.value=label('Hasil unggah belum terkonfirmasi. Pilih ulang gambar yang sama untuk mencoba lagi; gambar tidak akan digandakan.','Upload result is unconfirmed. Select the same image to retry; it will not be duplicated.');
@@ -86,6 +91,9 @@ async function removeImage(imageId:string){
   <section class="menu-card cover-editor" :aria-busy="uploadBusy">
    <div><p class="menu-eyebrow">{{label('IDENTITAS MENU','MENU IDENTITY')}}</p><h2>{{label('Cover buku menu','Menu book cover')}}</h2><p>{{label('Pilih foto milik bisnis Anda. Gambar hanya terlihat oleh pelanggan setelah menu diterbitkan.','Choose your business photo. Customers see it only after you publish the menu.')}}</p>
     <label class="cover-upload">{{label('Unggah cover','Upload cover')}}<input type="file" accept="image/jpeg,image/png,image/webp" :disabled="uploadBusy||busy||uncertain" @change="uploadCover"/></label>
+    <label v-if="photos_enabled" class="cover-upload">{{label('Unggah foto produk','Upload product photo')}}
+        <input type="file" accept="image/jpeg,image/png,image/webp" :disabled="uploadBusy||busy||uncertain" @change="uploadCover($event,true)"/>
+    </label>
     <p class="cover-hint">JPG / PNG / WebP · {{label('maks. 3 MB, 4.000 piksel per sisi, 8 megapiksel','max. 3 MB, 4,000 pixels per side, 8 megapixels')}}</p>
     <button v-if="publication.cover_id" type="button" :disabled="uploadBusy||busy||uncertain" @click="publication.cover_id=null;uploadNotice='';uploadError=''">{{label('Hapus pilihan cover','Remove cover selection')}}</button>
     <p v-if="uploadNotice" role="status">{{uploadNotice}}</p><p v-if="uploadError" class="merch-error" role="alert">{{uploadError}}</p>
@@ -103,10 +111,17 @@ async function removeImage(imageId:string){
   <section class="menu-card"><h2>{{label('Kategori buku menu','Menu categories')}}</h2><p>{{label('Kategori ini terpisah dari kategori inventori.','These categories are separate from inventory categories.')}}</p><form class="menu-controls" @submit.prevent="addCategory"><label class="menu-grow">{{label('Nama kategori','Category name')}}<input v-model="categoryName" maxlength="120" required :disabled="uploadBusy||busy||uncertain" :placeholder="label('Contoh: Kopi','Example: Coffee')"/></label><button :disabled="uploadBusy||busy">{{uncertain?label('Coba permintaan yang sama','Retry same request'):label('Tambah kategori','Add category')}}</button></form><div class="menu-chips"><span v-for="c in categories" :key="c.id">{{c.name}}</span><span v-if="!categories.length">{{label('Belum ada kategori.','No categories yet.')}}</span></div></section>
   <section class="menu-card"><div class="menu-row"><div><h2>{{label('Produk dalam buku menu','Menu products')}}</h2><p>{{label('Harga mengikuti katalog produk.','Prices come from the product catalog.')}}</p></div><form class="menu-controls" @submit.prevent="search()"><label>{{label('Cari produk','Search products')}}<input v-model="q" maxlength="120"/></label><button>{{label('Cari','Search')}}</button></form></div>
    <p v-if="notice" class="merch-success" role="status">{{notice}}</p><p v-if="error" class="merch-error" role="alert">{{error}}</p>
-   <div class="merch-table-wrap"><table class="merch-table"><thead><tr><th>{{label('Produk','Product')}}</th><th>{{label('Harga','Price')}}</th><th>{{label('Kategori menu','Menu category')}}</th><th>{{label('Tampilan','Display')}}</th><th>{{label('Aksi','Action')}}</th></tr></thead><tbody><tr v-for="p in products.data" :key="p.product_id"><td><strong>{{p.display_name}}</strong><br/><small>{{p.product_id}}</small></td><td>{{formatMoney(p.unit_price_atomic,p.currency,p.currency_scale)}}</td><td>{{categories.find(c=>c.id===items[p.product_id]?.category_id)?.name??'—'}}</td><td>{{items[p.product_id]?(items[p.product_id].visible?label('Ditampilkan','Visible'):label('Disembunyikan','Hidden')):label('Belum diatur','Not configured')}}<span v-if="items[p.product_id]?.spotlight"> · {{label('Sorotan','Featured')}}</span></td><td><button type="button" :disabled="!categories.length||busy||uncertain" @click="edit(p)">{{label('Atur','Configure')}}</button></td></tr></tbody></table><p v-if="!products.data.length">{{label('Tidak ada produk yang ditemukan.','No products found.')}}</p></div>
+   <div class="merch-table-wrap"><table class="merch-table"><thead><tr><th>{{label('Produk','Product')}}</th><th>{{label('Harga','Price')}}</th><th>{{label('Kategori menu','Menu category')}}</th><th>{{label('Tampilan','Display')}}</th><th>{{label('Aksi','Action')}}</th></tr></thead><tbody><tr v-for="p in products.data" :key="p.product_id"><td><img v-if="items[p.product_id]?.photo_id" :src="`/pos/business/menu-book/media/${items[p.product_id].photo_id}`" width="48" height="48" alt="" loading="lazy"/><strong>{{p.display_name}}</strong><br/><small>{{p.product_id}}</small></td><td>{{formatMoney(p.unit_price_atomic,p.currency,p.currency_scale)}}</td><td>{{categories.find(c=>c.id===items[p.product_id]?.category_id)?.name??'—'}}</td><td>{{items[p.product_id]?(items[p.product_id].visible?label('Ditampilkan','Visible'):label('Disembunyikan','Hidden')):label('Belum diatur','Not configured')}}<span v-if="items[p.product_id]?.spotlight"> · {{label('Sorotan','Featured')}}</span></td><td><button type="button" :disabled="!categories.length||busy||uncertain" @click="edit(p)">{{label('Atur','Configure')}}</button></td></tr></tbody></table><p v-if="!products.data.length">{{label('Tidak ada produk yang ditemukan.','No products found.')}}</p></div>
    <div class="menu-controls"><button type="button" :disabled="products.page<=1" @click="search(products.page-1)">{{label('Sebelumnya','Previous')}}</button><span>{{label('Halaman','Page')}} {{products.page}}</span><button type="button" :disabled="!products.has_more" @click="search(products.page+1)">{{label('Berikutnya','Next')}}</button></div>
   </section>
-  <dialog ref="dialog" class="merch-dialog" @cancel.prevent="!busy&&!uncertain&&dialog?.close()"><form @submit.prevent="save"><header><div><h2>{{label('Atur buku menu','Configure menu item')}}</h2><p>{{selected?.display_name}}</p></div></header><fieldset :disabled="uploadBusy||busy||uncertain"><label>{{label('Kategori buku menu','Menu category')}}<select v-model="form.category_id" required><option v-for="c in categories" :key="c.id" :value="c.id">{{c.name}}</option></select></label><label><input v-model="form.visible" type="checkbox"/> {{label('Tampilkan produk','Show product')}}</label><label><input v-model="form.spotlight" type="checkbox"/> {{label('Jadikan sorotan','Feature as spotlight')}}</label></fieldset><p v-if="error" class="merch-error" role="alert">{{error}}</p><footer><button type="button" class="secondary" :disabled="uploadBusy||busy||uncertain" @click="dialog?.close()">{{label('Batal','Cancel')}}</button><button :disabled="uploadBusy||busy">{{busy?label('Menyimpan…','Saving…'):uncertain?label('Coba permintaan yang sama','Retry same request'):label('Simpan','Save')}}</button></footer></form></dialog>
+  <dialog ref="dialog" class="merch-dialog" @cancel.prevent="!busy&&!uncertain&&dialog?.close()"><form @submit.prevent="save"><header><div><h2>{{label('Atur buku menu','Configure menu item')}}</h2><p>{{selected?.display_name}}</p></div></header><fieldset :disabled="uploadBusy||busy||uncertain"><label>{{label('Kategori buku menu','Menu category')}}<select v-model="form.category_id" required><option v-for="c in categories" :key="c.id" :value="c.id">{{c.name}}</option></select></label><fieldset v-if="photos_enabled">
+    <legend>{{label('Foto produk','Product photo')}}</legend>
+    <label><input type="radio" v-model="form.photo_id" :value="null"/>{{label('Tanpa foto','No photo')}}</label>
+    <label v-for="(image,i) in media.items" :key="image.id" style="display:inline-flex">
+      <input type="radio" v-model="form.photo_id" :value="image.id" :aria-label="label('Foto ','Photo ')+(i+1)"/>
+      <img :src="`/pos/business/menu-book/media/${image.id}`" loading="lazy" alt="" width="56" height="56"/>
+    </label>
+  </fieldset><label><input v-model="form.visible"  type="checkbox"/> {{label('Tampilkan produk','Show product')}}</label><label><input v-model="form.spotlight" type="checkbox"/> {{label('Jadikan sorotan','Feature as spotlight')}}</label></fieldset><p v-if="error" class="merch-error" role="alert">{{error}}</p><footer><button type="button" class="secondary" :disabled="uploadBusy||busy||uncertain" @click="dialog?.close()">{{label('Batal','Cancel')}}</button><button :disabled="uploadBusy||busy">{{busy?label('Menyimpan…','Saving…'):uncertain?label('Coba permintaan yang sama','Retry same request'):label('Simpan','Save')}}</button></footer></form></dialog>
  </main>
 </template>
 <style scoped>

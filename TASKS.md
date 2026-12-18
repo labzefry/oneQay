@@ -1,3 +1,19 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Hasil di docs/operations/WINDOWS_QA_2026-12-19.md. Pilot printer fisik, WebView2 dengan backend native pada perangkat kasir dan konfigurasi khusus pelanggan tetap terbuka.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Implementasi tema lintas modul pada PR #1001. Validasi visual per peran, data produksi simulasi panjang, WebView2, printer dan perangkat sentuh masih terbuka. Lihat docs/operations/WORKSPACE_2026-12-19.md.
+
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Pantau CI draft #1001. Verifikasi MySQL, WebView2 dan perangkat fisik sebelum rilis. Lihat docs/operations/REGISTER_2026-12-18.md.
+
+## 2026-12-18 · UI-01, PHOTO-01, MOB-01 · Unreleased
+
+Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa pengujian MySQL, Rust, WebView2, verifikasi cache dan pilot. Lanjutkan menu pelanggan, dashboard owner, petugas, supervisor dan platform sesuai otorisasi. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.

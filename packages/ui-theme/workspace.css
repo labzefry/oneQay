@@ -1,0 +1,381 @@
+/* Shared interactive surfaces. Keep print receipts and public content layouts independent. */
+:root {
+    --desk-ink: #1B1B39;
+    --desk-blue: #3965FA;
+    --desk-paper: #FFFFFF;
+    --desk-edge: #E9EBFF;
+    --desk-radius: 16px;
+    --desk-depth: 0 2px 4px #1B1B3908, 0 10px 28px #1B1B390C;
+}
+.oq-nav-toggle { display: none; }
+@media screen {
+    :is(.oq-app,.app-shell,.platform,.oq-localized-shell,.site-editor,.service-workspace) {
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+    }
+    :is(.oq-app,.app-shell,.platform,.oq-localized-shell,.oneqay-site,.site-editor,.public-menu,.service-workspace)
+    :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+        outline: 3px solid var(--desk-blue);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px var(--desk-paper);
+    }
+    :is(.oq-app,.app-shell,.platform,.oq-localized-shell,.site-editor,.service-workspace)
+    :is(input,textarea)::placeholder { opacity: 1; }
+    :is(.oq-app,.app-shell,.platform,.oq-localized-shell,.site-editor,.service-workspace)
+    :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):not([readonly]):focus-visible {
+        border-color: var(--desk-blue);
+    }
+
+    /* One navigation hierarchy across merchant, platform and register. */
+    .oq-app .oq-sidebar, .platform .control-sidebar, .app-shell .rail {
+        background: var(--desk-ink);
+        box-shadow: 4px 0 22px #1B1B3914;
+        border-right: 0;
+    }
+    .oq-sidebar .oq-brand, .platform .control-logo, .rail .brand {
+        letter-spacing: -.04em;
+        background: none;
+    }
+    .oq-app .oq-sidebar .oq-brand { height: auto; min-height: 78px; padding: 14px; }
+    .oq-sidebar .oq-brand .oq-brand-mark { flex: 0 0 34px; }
+    .oq-sidebar .oq-brand small { line-height: 1.25; font-size: .75rem; }
+    .oq-sidebar .oq-brand img { background: var(--desk-paper); padding: 4px; border-radius: 10px; }
+    .oq-sidebar .oq-workspace, .rail .local-safe {
+        border: 1px solid #99B7FC;
+        background: none;
+        border-radius: 12px;
+    }
+    .oq-sidebar .oq-nav-search { border-radius: 10px; min-height: 42px; }
+    .oq-sidebar .oq-nav, .app-shell .rail nav, .platform .control-sidebar {
+        scrollbar-width: thin;
+        scrollbar-color: #99B7FC transparent;
+        overscroll-behavior: contain;
+    }
+    .app-shell .rail { padding-block: 20px 12px; height: 100dvh; overflow-y: auto; }
+    .app-shell .rail .brand { margin: 0 10px 16px; }
+    .app-shell .rail nav { gap: 3px; overflow-y: auto; min-height: 120px; padding: 5px; margin: 0 -5px; }
+    .rail .rail-bottom { padding-top: 12px; }
+    .rail .profile { width: 100%; min-height: 48px; }
+    .rail .profile strong { display: block; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rail .avatar, .oq-sidebar .oq-workspace-icon { background: var(--desk-blue); border-radius: 10px; }
+    .rail .rail-group, .oq-sidebar .oq-nav-group summary, .platform .sidebar-label {
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        font-size: .75rem;
+        line-height: 1.5;
+        font-weight: 700;
+        padding: 14px 10px 6px;
+    }
+    .oq-sidebar .oq-nav-link, .app-shell .rail nav button, .platform .control-sidebar nav :is(a,button) {
+        min-height: 44px;
+        padding: 10px 12px;
+        gap: 10px;
+        border-radius: 10px;
+        border-left: 0;
+        background: none;
+        font-weight: 550;
+        line-height: 1.35;
+    }
+    .oq-sidebar .oq-nav-link:hover, .app-shell .rail nav button:hover, .platform .control-sidebar nav :is(a,button):hover {
+        box-shadow: inset 0 0 0 1px #99B7FC;
+        background: none;
+    }
+    .oq-app .oq-sidebar .oq-nav-link[aria-current=page], .app-shell .rail nav button.active,
+    .platform .control-sidebar nav button.selected {
+        background: var(--desk-blue);
+        box-shadow: inset 3px 0 var(--desk-paper);
+        font-weight: 700;
+    }
+    .app-shell .rail nav button b { min-width: 22px; text-align: center; border-radius: 20px; }
+    .oq-app .oq-topbar, .workspace .topbar, .platform .control-topbar {
+        background: var(--desk-paper);
+        box-shadow: 0 1px 0 var(--desk-edge), 0 4px 14px #1B1B3908;
+        gap: 14px;
+        border: 0;
+    }
+    .workspace .topbar { min-height: 80px; padding-block: 14px; flex-wrap: wrap; }
+    .workspace .header-actions { flex-wrap: wrap; }
+    .workspace .topbar > div:first-of-type, .platform .control-topbar > span { margin-right: auto; }
+    .oq-app .oq-topbar-leading > a, .oq-app .oq-topbar-leading > strong { background: none; }
+    .oq-app .oq-topbar .oq-session, .workspace .connection {
+        border-radius: 30px;
+        padding: 6px 10px;
+        border: 1px solid var(--desk-edge);
+    }
+
+    /* Section titles, dashboard band and KPI hierarchy. */
+    .oq-page :is(.merch-heading,.overview-header,.biz-heading,.menu-header),
+    .workspace .page-intro, .service-workspace .service-head, .platform .control-content > .hero,
+    .oq-page .oq-ledger > div > header, .update-shell > .hero {
+        gap: 18px;
+        padding-block: 12px 20px;
+        border-bottom: 1px solid var(--desk-edge);
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+    :is(.oq-page,.workspace,.platform,.service-workspace,.oq-localized-shell) :is(h1,h2,h3) {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        letter-spacing: -.025em;
+        line-height: 1.26;
+    }
+    .oq-page :is(.eyebrow,.menu-eyebrow), .workspace :is(.eyebrow,.breadcrumb),
+    .platform .eyebrow, .preview-shell .preview-eyebrow, .service-workspace .service-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 650;
+        font-size: .875rem;
+        letter-spacing: .035em;
+    }
+    .oq-page :is(.eyebrow,.menu-eyebrow)::before, .workspace .breadcrumb::before,
+    .platform .eyebrow::before, .preview-shell .preview-eyebrow::before, .service-workspace .service-eyebrow::before {
+        content: "";
+        width: 4px;
+        height: 1em;
+        flex-shrink: 0;
+        background: var(--desk-blue);
+        border-radius: 4px;
+    }
+    .workspace .dashboard-welcome, .oq-page .operations-shell .overview-header,
+    .workspace .update-hero, .oq-page .oq-ledger > div > header {
+        background: linear-gradient(112deg,#1B1B39 48%,#3965FA 135%);
+        padding: clamp(20px, 3vw, 36px);
+        border: 0;
+        border-radius: 20px;
+        box-shadow: var(--desk-depth);
+    }
+    .workspace .dashboard-welcome .welcome-emblem {
+        border: 1px solid #99B7FC;
+        box-shadow: 0 0 0 12px #FFFFFF14,0 0 0 24px #FFFFFF0C;
+        border-radius: 28px;
+    }
+    .workspace .dashboard-welcome h2, .oq-page .operations-shell .overview-header h1 {
+        font-size: clamp(1.5rem,2.3vw,2rem);
+        margin-block: 8px;
+    }
+    .workspace .metric-grid article, .oq-page .operations-shell :is(.metric-card,.os-stat),
+    .platform .metrics > article, .service-workspace .service-kpis > *, .workspace .sync-cards article {
+        border: 1px solid var(--desk-edge);
+        border-radius: var(--desk-radius);
+        box-shadow: var(--desk-depth);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .workspace .metric-grid .metric-icon, .oq-page .metric-card .metric-icon,
+    .workspace .section-icon, .oq-page .workspace-symbol, .merch-page .report-icon,
+    .workspace .summary-icon, .oneqay-site .feature-card .feature-icon {
+        background: var(--desk-ink);
+        border-radius: 12px;
+        box-shadow: 0 3px 8px #1B1B3914;
+    }
+    .workspace .metric-grid article:first-child .metric-icon, .oq-page .metric-card:first-child .metric-icon,
+    .workspace .bar-track i, .workspace .summary-strip > :first-child .summary-icon {
+        background: var(--desk-blue);
+    }
+    .workspace .bar-value { height: 26px; max-width: 100%; text-overflow: ellipsis; overflow: hidden; }
+    .workspace .bar-track i { min-height: 0; }
+    .workspace .bar-track { box-shadow: inset 0 0 0 1px var(--desk-edge); }
+    .workspace .metric-grid strong, .oq-page .metric-card strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+    /* Data, administration, service and account surfaces. */
+    .oq-page :is(.biz-panel,.merch-panel,.panel,.ds-card,.sc-card,.access-grid .card,.menu-card,
+        .workspace-panel,.os-pane,.security-card,.workspace-card,.report-card,.member-page,.oq-ledger .rounded-2xl),
+    .workspace :is(.table-card,.settings-card,.chart-card,.shift-status,.summary-strip,.security-primary),
+    .platform .control-content :is(.card,.owner,.health),
+    .service-workspace :is(.service-panel,.service-dialog), .app-shell .modal,
+    .oq-localized-shell :is(.preview-card,.foundation-card,.reconciliation-card,.receipt-card,.preview-shell .panel,
+        .entry .card,.login > section,.activation,.preferences,.status-card),
+    .site-editor .editor-sidebar,.oneqay-site :is(.feature-card,.registration-card), .public-menu .menu-sheet {
+        border-radius: var(--desk-radius);
+        border: 1px solid var(--desk-edge);
+        box-shadow: var(--desk-depth);
+        min-width: 0;
+    }
+    :is(.oq-page,.platform,.workspace,.service-workspace,.oq-localized-shell,.site-editor)
+    :is(.table-wrap,.merch-table-wrap,.table-card,.service-table,.overflow-x-auto) {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        scroll-padding-inline: 12px;
+    }
+    :is(.oq-page,.workspace,.control-content,.service-workspace,.preview-shell,.update-shell) table {
+        width: 100%;
+        border-spacing: 0;
+        font-variant-numeric: tabular-nums;
+    }
+    :is(.oq-page,.workspace,.control-content,.service-workspace,.preview-shell,.update-shell) table thead th {
+        background: var(--desk-ink);
+        padding: 13px 16px;
+        font-size: .875rem;
+        letter-spacing: .015em;
+        font-weight: 650;
+    }
+    :is(.oq-page,.workspace,.control-content,.service-workspace,.preview-shell,.update-shell) table tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--desk-edge);
+        vertical-align: middle;
+    }
+    :is(.oq-page,.workspace,.control-content,.service-workspace,.preview-shell,.update-shell) tbody tr:is(:hover,:focus-within) td:first-child {
+        box-shadow: inset 3px 0 var(--desk-blue);
+    }
+    :is(.oq-page,.workspace,.control-content,.service-workspace,.preview-shell,.update-shell,.site-editor,.login-form)
+    :is(button.primary,.primary-action,.service-primary,.site-btn):enabled {
+        background: var(--desk-blue);
+        border-color: var(--desk-blue);
+        min-height: 44px;
+        font-weight: 650;
+        border-radius: 10px;
+    }
+    .oq-page :is(.merch-tabs,.biz-tabs,.ds-tabs), .service-workspace .service-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 6px;
+        border: 1px solid var(--desk-edge);
+        border-radius: 14px;
+        max-width: 100%;
+    }
+    .oq-page :is(.merch-tabs,.biz-tabs,.ds-tabs) :is(a,button), .service-workspace .service-tabs button {
+        border-radius: 9px;
+        min-height: 44px;
+        flex-shrink: 0;
+    }
+    .oq-page > main :is(.merch-tabs,.biz-tabs,.ds-tabs) :is(a,button):not(.active,[aria-selected=true],[aria-current=page]),
+    .service-workspace .service-tabs button:not(.active,[aria-selected=true]) {
+        background: var(--desk-paper);
+        border: 1px solid var(--desk-edge);
+    }
+    .oq-page > main :is(.merch-tabs,.biz-tabs,.ds-tabs) :is(a,button):is(.active,[aria-selected=true],[aria-current=page]),
+    .service-workspace .service-tabs button.active {
+        background: var(--desk-ink);
+        box-shadow: inset 0 -3px var(--desk-blue);
+    }
+
+    /* Legacy performance reports are rendered without a utility CSS runtime. */
+    .oq-page .oq-ledger { padding: clamp(16px,3vw,36px); overflow-wrap: anywhere; }
+    .oq-ledger > div { max-width: 1500px; margin: auto; }
+    .oq-ledger .space-y-6 > * + * { margin-top: 20px; }
+    .oq-ledger .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+    .oq-ledger .grid > .rounded-xl { padding: 12px; border-inline-start: 3px solid var(--desk-blue); }
+    .oq-ledger .text-3xl { font-size: 1.65rem; font-weight: 700; letter-spacing: -.025em; }
+    .oq-ledger .grid > * { min-width: 0; }
+    .oq-ledger .rounded-2xl, .oq-ledger .p-5, .oq-ledger .px-5 { padding: 20px; }
+    .oq-ledger .overflow-hidden { padding: 0; overflow: hidden; }
+    .oq-ledger .overflow-y-auto { max-height: 42rem; overflow-y: auto; }
+    .oq-ledger .overflow-x-auto table { min-width: 680px; text-align: left; overflow-wrap: normal; white-space: nowrap; }
+    .oq-ledger .text-right { text-align: right; }
+    .oq-ledger .flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .oq-ledger :is(p,h1,h2,h3) { margin: 0 0 6px; }
+    .oq-ledger :is(.text-2xl,.text-xl) { font-size: 1.375rem; font-weight: 700; }
+    .oq-ledger .text-xs { font-size: .875rem; }
+    .oq-ledger .text-sm { font-size: .9375rem; }
+    .oq-ledger a.rounded-xl, .oq-ledger .overflow-y-auto a {
+        padding: 12px 16px;
+        display: block;
+        border-radius: 10px;
+        background: var(--desk-paper);
+        border: 1px solid var(--desk-blue);
+        text-decoration: none;
+        margin-block: 6px;
+    }
+    .oq-ledger a:hover { text-decoration: underline; }
+
+    .app-shell .login-main .login-form, .oq-localized-shell .login > section,
+    .oq-localized-shell .foundation-card, .oneqay-site .registration-card {
+        padding: clamp(20px,3vw,36px);
+        border: 1px solid var(--desk-edge);
+        border-top: 4px solid var(--desk-blue);
+        border-radius: 20px;
+        box-shadow: var(--desk-depth);
+    }
+    .app-shell .login-main .login-form { max-width: 440px; }
+    .oneqay-site .site-header, .site-editor .editor-top, .public-menu .public-brand {
+        box-shadow: 0 1px 0 var(--desk-edge), 0 5px 20px #1B1B390C;
+    }
+    .oneqay-site :is(.section-image,.section-visual,.product-window), .public-menu .cover-photo {
+        border-radius: 20px;
+    }
+    .oneqay-site .feature-card, .oq-page :is(.workspace-card,.report-card) {
+        transition: box-shadow .16s ease, transform .16s ease;
+    }
+    .oneqay-site a.feature-card:hover, .oq-page a:is(.workspace-card,.report-card):hover {
+        box-shadow: 0 0 0 2px var(--desk-blue), var(--desk-depth);
+        transform: translateY(-2px);
+    }
+}
+@media screen and (min-width:801px) {
+    .oq-app .oq-nav-toggle, .app-shell .oq-nav-toggle, .platform .oq-nav-toggle {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--desk-edge);
+        border-radius: 12px;
+        background: var(--desk-paper);
+        cursor: pointer;
+    }
+    :is(.oq-app,.app-shell,.platform) .oq-nav-toggle:hover { border-color: var(--desk-blue); }
+    .oq-app[data-nav-hidden=true] .oq-sidebar, .platform[data-nav-hidden=true] .control-sidebar,
+    .app-shell[data-nav-hidden=true] .rail { display: none; }
+    .oq-app[data-nav-hidden=true] .oq-content { margin-left: 0; }
+    main.platform[data-nav-hidden=true] { padding-left: 0; }
+}
+@media screen and (max-width:1200px) {
+    .workspace .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .workspace .topbar { gap: 10px; }
+    .workspace .topbar .header-actions { gap: 8px; }
+}
+@media screen and (max-width:800px) {
+    .oq-app .oq-topbar { gap: 6px; }
+    .oq-page .oq-ledger section.grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .oq-page .oq-ledger section.grid > div { padding: 12px; }
+    .oq-page .oq-ledger .grid, .workspace .dashboard-lower, .workspace .settings-grid,
+    .workspace .security-layout, .workspace .kitchen-grid { grid-template-columns: minmax(0,1fr); }
+    .workspace .page-intro, .workspace .header-actions { flex-wrap: wrap; gap: 10px; }
+}
+@media screen and (max-width:700px) {
+    .app-shell:not(.sign-in-mode) { display: block; min-width: 0; }
+    .app-shell .rail { width: 100%; height: auto; position: static; padding: 10px; }
+    .app-shell .rail nav { display: flex; flex-wrap: nowrap; min-height: 0; overflow-x: auto; margin: 0; }
+    .app-shell .rail nav button { flex: 0 0 auto; width: auto; }
+    .app-shell .rail :is(.rail-group,.local-safe,.rail-bottom p) { display: none; }
+    .workspace .dashboard-welcome .welcome-emblem { display: none; }
+    .workspace .page-content { padding: 14px; }
+    .workspace .metric-grid { grid-template-columns: minmax(0,1fr); }
+    .workspace .chart-card { overflow-x: auto; }
+    .workspace .bar-chart { min-width: 520px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .oneqay-site a.feature-card:hover, .oq-page a:is(.workspace-card,.report-card):hover { transform: none; }
+    .oneqay-site .feature-card, .oq-page :is(.workspace-card,.report-card), .workspace .bar-track i { transition: none; }
+}
+
+@media screen {
+    .oq-page .operations-shell .context-toggle {
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid var(--desk-ink);
+        border-radius: 10px;
+        background: var(--desk-paper);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .oq-page .operations-shell .context-toggle:hover { background: var(--desk-ink); }
+    .desktop-settings .ds-card fieldset, .desktop-settings .ds-upload > * {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
+    }
+    .desktop-settings .ds-upload { flex-wrap: wrap; }
+    .desktop-settings .ds-upload input[type=file] { width: 100%; }
+    .workspace .qr-inbox .panel, .workspace .member-panel, .oq-localized-shell .friendly-error main {
+        border: 1px solid var(--desk-edge);
+        border-radius: var(--desk-radius);
+        box-shadow: var(--desk-depth);
+    }
+    .oq-localized-shell .friendly-error main { padding: clamp(16px,3vw,32px); }
+}

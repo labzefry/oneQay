@@ -1,3 +1,11 @@
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Periksa head PR #1001 dan [jurnal uji](WINDOWS_QA_2026-12-19.md) sebelum pilot. Bedakan WebView2 dengan IPC sintetis dari installer dan cetak fisik.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Baca [jurnal UI-02](WORKSPACE_2026-12-19.md) dan hasil PR #1001 sebelum melanjutkan. Pertahankan pengujian keyboard dan warna, periksa SHA main dan perbarui snapshot CI hanya untuk perubahan yang ditinjau.
+
 # Standar pengembangan dan handoff oneQay
 
 Untuk UI, foto dan mobile gunakan [prompt khusus](CODEX_NEXT.md). Setiap perubahan mencantumkan dampak lintas klien di [matriks perangkat](DEVICE_MATRIX.md) dan PR terkait.
