@@ -1,6 +1,6 @@
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-Tambahkan simulasi Office dan Operasional dalam satu alur, katalog, keranjang lokal dan pengujian isolasi. Belum ada APK atau perubahan server. [Catatan dan tes](docs/operations/mob-android/README.md)
+Pilot Office dan Operasional memakai login tanpa OTP secara bawaan. Keamanan akun menyediakan simulasi aktivasi dan penonaktifan 2FA dengan konfirmasi. Belum ada APK atau perubahan backend. [Catatan dan tes](docs/operations/mob-android/README.md)
 
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
