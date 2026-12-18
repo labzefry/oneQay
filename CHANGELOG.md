@@ -1,3 +1,7 @@
+## 2026-12-06 — Prompt mobile per platform (Unreleased)
+
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
+
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
 Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).

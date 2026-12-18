@@ -1,10 +1,31 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
+## Satu aplikasi untuk seluruh peran
+
+Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
+
+| Target | Prompt | Bukti khusus |
+| --- | --- | --- |
+| Android | [MOB-ANDROID](CODEX_ANDROID.md) | Ponsel dan tablet |
+| iOS dan iPadOS | [MOB-IOS](CODEX_IOS.md) | iPhone dan iPad |
+| Huawei | [MOB-HUAWEI](CODEX_HUAWEI.md) | Bedakan APK tanpa GMS dan HarmonyOS NEXT |
+
+Office mencakup dashboard, laporan, pengelolaan cabang, tim, katalog dan persetujuan. Operasional mencakup penjualan, layanan, dapur dan gudang. Petakan tugas ke izin server. Super admin platform di luar lingkup ini. Kelola modul secara mandiri dengan kontrak bersama untuk identitas, katalog, sinkronisasi dan desain. Evaluasi pemisahan produk kelak melalui ADR yang membahas kebutuhan pengguna, biaya, migrasi data lokal dan kompatibilitas. Saat ini tidak ada distribusi terpisah per ruang kerja.
+
+### Uji integrasi wajib
+
+- Buka langsung satu ruang jika hanya satu yang diizinkan. Pengguna dengan dua izin dapat beralih dalam satu sesi. Tolak akses tanpa izin termasuk melalui tombol kembali, tautan, notifikasi, API atau sesi yang dicabut.
+- Ubah foto dan harga di Office. Pastikan POS menerima revisi setelah sinkronisasi, menu publik mengikuti publikasi dan transaksi lampau tetap utuh.
+- Uji perpindahan ruang di tengah keranjang, shift aktif, pembayaran belum pasti dan reconnect. Pastikan transaksi tetap terikat pengguna dan outlet asal, tidak terjadi penagihan ganda dan satu transaksi tercatat satu kali di laporan.
+- Uji logout pada perangkat bersama, isolasi cache dan upgrade dengan antrean tertunda. Catat satu versi aplikasi, versi API dan hasil per peran di [matriks perangkat](DEVICE_MATRIX.md).
+
+## Baseline
+
 Status 6 Desember 2026 • Perencanaan MOB-01. Pada baseline [PR #999](https://github.com/labzefry/oneQay/pull/999) folder apps berisi web dan pos-desktop. Belum ada build mobile native yang dinyatakan siap. [Status proyek](PROJECT_STATUS.md) · [Brief UI dan foto](../design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Standar perubahan](DEVELOPMENT_CONTINUITY.md).
 
 ## Sebelum memilih framework
 
-- Catat dalam ADR perangkat pilot, OS minimum, kebutuhan offline, periferal, biaya pemeliharaan, aksesibilitas, lisensi dependensi dan kemampuan tim. Bandingkan pendekatan native dan lintas platform melalui percobaan scan → katalog bergambar → keranjang → pulihkan setelah aplikasi dihentikan. Jangan memutuskan stack dari kemiripan tampilan.
+- Catat dalam ADR perangkat pilot, OS minimum, kebutuhan offline, periferal, biaya pemeliharaan, aksesibilitas, lisensi dependensi dan kemampuan tim. Bandingkan pendekatan native dan lintas platform melalui percobaan filter laporan di Office serta alur Operasional dari scan → katalog bergambar → keranjang → pulihkan setelah aplikasi dihentikan. Jangan memutuskan stack dari kemiripan tampilan.
 - Siapkan identitas aplikasi per environment, akun organisasi, runner, perangkat nyata, sandbox API, tenant uji sintetis, pemegang kunci, rotasi dan pemulihan. Di Git simpan nama referensi secret dan tanggung jawab saja.
 - Konfirmasi persyaratan distribusi terbaru sebelum rilis. Catat versi toolchain, lockfile, perintah build/test bersih dan jalur artefak untuk setiap target.
 
@@ -19,9 +40,9 @@ Status 6 Desember 2026 • Perencanaan MOB-01. Pada baseline [PR #999](https://g
 
 1. Petakan [API](../../API_SPEC.md), [keamanan](../../SECURITY.md) dan [arsitektur](../../ARCHITECTURE.md) ke operasi aktual. Catat rute, metode, versi, izin, capability, payload sintetis, kode error, kompatibilitas dan kontrak yang belum tersedia. Gunakan API backend, tanpa akses DB langsung. Jangan menyalin aturan bisnis dari UI.
 2. Verifikasi login, challenge TOTP saat aktif, pemilihan tenant/outlet, role, registrasi perangkat, kedaluwarsa, lock, pencabutan dan logout. Simpan kredensial dengan fasilitas aman OS. Isolasi database lokal dan cache foto. Jangan memakai sesi Windows sebagai izin mobile.
-3. Mulai read-only dengan katalog, kategori, harga atomik, skala mata uang, stok dan PHOTO-01. Ponsel memakai alur bertahap dengan total tetap terlihat. Tablet menampilkan produk dan keranjang berdampingan jika cukup ruang. Jaga isi saat rotasi. Terapkan UI-01, pembaca layar dan ukuran teks sistem.
-4. Tambah shift, QR/member, CASH, struk dan penutupan sesuai izin. Server memvalidasi ulang harga, stok dan hak akses. Uji duplikasi, konflik, timeout setelah commit dan rekonsiliasi. Jangan mengulang pembayaran otomatis saat hasil belum diketahui.
-5. Aktifkan transaksi offline hanya setelah kontrak otorisasi terbatas dan sinkronisasi diuji. Simpan ID operasi stabil, antrean persisten terisolasi, status pending/ditolak/selesai dan rekonsiliasi setelah reconnect. Uji restart, lease habis, pencabutan akses dan satu transaksi tetap satu struk.
+3. Untuk Office mulai dari dashboard dan laporan per outlet sesuai izin. Untuk Operasional mulai read-only dengan katalog, kategori, harga atomik, skala mata uang, stok dan PHOTO-01. Ponsel memakai alur bertahap dengan total tetap terlihat. Tablet menampilkan produk dan keranjang berdampingan jika cukup ruang. Jaga isi saat rotasi. Terapkan UI-01, pembaca layar dan ukuran teks sistem.
+4. Khusus Operasional, tambah shift, QR/member, CASH, struk dan penutupan sesuai izin. Server memvalidasi ulang harga, stok dan hak akses. Uji duplikasi, konflik, timeout setelah commit dan rekonsiliasi. Jangan mengulang pembayaran otomatis saat hasil belum diketahui.
+5. Khusus Operasional, aktifkan transaksi offline hanya setelah kontrak otorisasi terbatas dan sinkronisasi diuji. Simpan ID operasi stabil, antrean persisten terisolasi, status pending/ditolak/selesai dan rekonsiliasi setelah reconnect. Uji restart, lease habis, pencabutan akses dan satu transaksi tetap satu struk.
 6. Pisahkan kamera, barcode, printer, notifikasi dan deep link per kemampuan perangkat. Tetap sediakan input manual dan refresh saat layanan opsional gagal. Jangan sertakan data sensitif di notifikasi. TV memakai proyeksi antrean yang diizinkan tanpa detail pelanggan.
 
 ## Serah terima tiap versi
