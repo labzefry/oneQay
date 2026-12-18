@@ -1,6 +1,6 @@
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
-Pilot Kotlin dan Compose dengan 2FA opsional per akun. Model lulus 33 pemeriksaan sintetis. Terbuka sampai ada host, kontrak mobile dan bukti perangkat. [Catatan dan tes](docs/operations/mob-android/README.md)
+Host debug terisolasi lulus build, unit dan lint di [CI Android](https://github.com/labzefry/oneQay/actions/runs/50353317156). Tersisa integrasi host bersama, autentikasi mobile, foto, periferal, pengujian aksesibilitas serta bukti perangkat fisik. Transaksi tetap terkunci. [Catatan dan tes](docs/operations/mob-android/README.md)
 
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
