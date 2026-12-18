@@ -111,9 +111,21 @@ class FlowTest {
         app.onNodeWithText("Verifikasi dua langkah").assertDoesNotExist()
         tap("Aruna · Menteng")
         tap("Operasional")
+        val layout = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("layout")
+        when (layout) {
+            "tablet" -> app.onNodeWithText("Keranjang").assertIsDisplayed()
+            "phone", "large" -> app.onNodeWithText("Keranjang").assertDoesNotExist()
+        }
         app.onNodeWithText("Kopi susu").performClick()
         app.onNodeWithText("Office").performClick()
         app.onNodeWithText("Penjualan").assertIsDisplayed()
+        tap("Operasional")
+        app.onAllNodesWithText("IDR 18.500", substring = true).fetchSemanticsNodes().let { check(it.size >= 2) }
+        app.activityRule.scenario.recreate()
+        app.waitForIdle()
+        app.onNodeWithText("Kopi susu").assertDoesNotExist()
+        tap("Pemilik")
+        tap("Aruna · Menteng")
         tap("Operasional")
         app.onAllNodesWithText("IDR 18.500", substring = true).fetchSemanticsNodes().let { check(it.size >= 2) }
         tap("Keluar")
