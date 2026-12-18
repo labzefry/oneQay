@@ -93,12 +93,14 @@ jobs:
           for screen in phone-masuk phone-kasir phone-keranjang phone-office phone-keamanan tablet-kasir; do
             adb exec-out run-as id.oneqay.mobile.dev cat "files/$screen.png" > "$shots/$screen.png"
             file "$shots/$screen.png" | grep -F 'PNG image data'
-            # Keep each synthetic PNG readable from the run summary as well as the ZIP.
+            # Full resolution in the artifact. Use smaller previews to respect the job summary limit.
+            adb exec-out run-as id.oneqay.mobile.dev cat "files/$screen-preview.png" > "$screen-preview.png"
+            file "$screen-preview.png" | grep -F 'PNG image data'
             {
               echo "<details><summary>$screen.png (Base64)</summary>"
               echo
               echo '<pre>'
-              base64 -w 100 "$shots/$screen.png"
+              base64 -w 100 "$screen-preview.png"
               echo '</pre>'
               echo
               echo '</details>'
