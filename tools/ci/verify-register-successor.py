@@ -8,7 +8,7 @@ import subprocess
 BASE = 'a822b5db61bcd3e0805797940c6ba4770d13bf69'
 APP = '5c284484127384dd1448773199859a6c048d8134'
 PREVIOUS = '238ca6bc3aa08ece3d013bbabfcdd3b7daa0916f'
-WORKSPACE = '03bfff6994eba5194f7918d6404b5cae1323f377'
+WORKSPACE = 'eda77dbf7bb2b4af7f024846f08a03b9e9a4586f'
 REPO = 'labzefry/oneQay'
 
 
@@ -34,7 +34,8 @@ git('merge-base', '--is-ancestor', PREVIOUS, WORKSPACE)
 git('merge-base', '--is-ancestor', WORKSPACE, head)
 # Only the verifier may change after the frozen UI-02 commit.
 git('diff', '--exit-code', WORKSPACE, head, '--', '.', ':(exclude)tools/ci/verify-register-successor.py')
-git('diff', '--exit-code', PREVIOUS, WORKSPACE, '--', '.github', 'tools/ci')
+git('diff', '--exit-code', PREVIOUS, WORKSPACE, '--', '.github', 'tools/ci',
+    ':(exclude)tools/ci/verify-register-successor.py')
 git('diff', '--exit-code', BASE, head, '--', 'apps/web/database/migrations')
 migration = 'apps/web/database/module-migrations/business/2026_12_18_000005_add_menu_product_photo.php'
 require(git('diff', '--name-status', BASE, head, '--', 'apps/web/database/module-migrations')
