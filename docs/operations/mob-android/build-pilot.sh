@@ -163,7 +163,10 @@ class FlowTest {
             app.onNodeWithContentDescription("Grafik batang").performClick()
             app.onNodeWithText("15").performClick()
             app.onNodeWithText("15 Des 2026  ·  IDR").assertExists()
-            app.onNodeWithText("Rp214.000").assertIsDisplayed()
+            app.onNode(hasText("Rp214.000") and SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.LiveRegion,
+                androidx.compose.ui.semantics.LiveRegionMode.Polite
+            )).assertIsDisplayed()
             app.onNodeWithText("9").assertExists()
             app.onNodeWithContentDescription("Grafik garis").performClick()
         }
