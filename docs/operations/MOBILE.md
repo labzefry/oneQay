@@ -4,6 +4,8 @@
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
+MOB-ANDROID · UI-01 · Ganti grafik melalui ikon garis atau batang. Pilih tanggal untuk memperbarui penjualan, perubahan harian dan jumlah produk. Periode 12–18 Desember 2026 dan angka produk adalah fixture. Gunakan filter Semua, Minuman dan Roti di kasir. Bitmap produk per scope diutamakan, ilustrasi hanya untuk katalog uji. Jangan simpulkan ketersediaan API atau dukungan PHOTO-01 dari ilustrasi ini.
+
 Host Android sementara memakai id.oneqay.mobile.dev dan SDK minimum 26 untuk uji. [Build debug](https://github.com/labzefry/oneQay/actions/runs/50353317156) mencakup dua tes instrumentasi. ADR-008 dan koordinasi fondasi lintas platform tetap berlaku. Gunakan data sintetis sampai kontrak mobile disepakati. OTP opt-in untuk profil uji, tantangan server tetap wajib jika diminta. Foto terkait #1001. [Catatan dan tes](mob-android/README.md)
 
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
