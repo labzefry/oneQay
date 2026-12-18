@@ -1,25 +1,23 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
-## Dua aplikasi per platform
+## Satu aplikasi untuk seluruh peran
 
-Pilih satu prompt per chat. Enam prompt berikut menggantikan tiga prompt lama.
+Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
 
-| Platform | Pemilik dan tim kantor | Petugas outlet |
+| Target | Prompt | Bukti khusus |
 | --- | --- | --- |
-| Android | [Office](CODEX_ANDROID_OFFICE.md) | [Operasional](CODEX_ANDROID_OPS.md) |
-| iOS dan iPadOS | [Office](CODEX_IOS_OFFICE.md) | [Operasional](CODEX_IOS_OPS.md) |
-| Huawei | [Office](CODEX_HUAWEI_OFFICE.md) | [Operasional](CODEX_HUAWEI_OPS.md) |
+| Android | [MOB-ANDROID](CODEX_ANDROID.md) | Ponsel dan tablet |
+| iOS dan iPadOS | [MOB-IOS](CODEX_IOS.md) | iPhone dan iPad |
+| Huawei | [MOB-HUAWEI](CODEX_HUAWEI.md) | Bedakan APK tanpa GMS dan HarmonyOS NEXT |
 
-**oneQay Office** berfokus pada pengelolaan bisnis, laporan, cabang, katalog, foto, harga, tim dan persetujuan sesuai izin. **oneQay Operasional** berfokus pada pekerjaan per outlet. Kasir, pramusaji, dapur, gudang dan supervisor hanya mendapat tugas yang diizinkan. Pemetaan peran ini usulan awal untuk dicocokkan dengan kebijakan server. Super admin platform di luar kedua aplikasi.
-
-Keduanya harus bisa dipasang bersamaan dan diperbarui terpisah. Tetapkan identitas paket, navigasi, ikon, audience token, sesi, penyimpanan, izin perangkat, deep link, notifikasi dan kanal rilis sendiri. Orang yang merangkap dua peran masuk ke masing-masing aplikasi sesuai izin. Jangan menukar sesi atau mengandalkan nama paket sebagai otorisasi. Gunakan satu sumber data bisnis dan kontrak API berversi. Komponen UI, model dan adapter yang aman boleh dipakai bersama.
+Office mencakup dashboard, laporan, pengelolaan cabang, tim, katalog dan persetujuan. Operasional mencakup penjualan, layanan, dapur dan gudang. Petakan tugas ke izin server. Super admin platform di luar lingkup ini. Kelola modul secara mandiri dengan kontrak bersama untuk identitas, katalog, sinkronisasi dan desain. Evaluasi pemisahan produk kelak melalui ADR yang membahas kebutuhan pengguna, biaya, migrasi data lokal dan kompatibilitas. Saat ini tidak ada distribusi terpisah per ruang kerja.
 
 ### Uji integrasi wajib
 
-- Office mengganti foto dan harga produk uji. Pastikan kasir memperoleh revisi benar setelah sinkronisasi, menu publik mengikuti aturan publikasi dan transaksi lampau tetap utuh.
-- Operasional menyelesaikan satu transaksi sandbox. Setelah reconnect, pastikan transaksi dihitung satu kali pada laporan Office dengan periode dan outlet yang sama.
-- Uji penolakan token silang, deep link salah, outlet di luar izin, pencabutan akses dan cache setelah logout. Uji upgrade satu aplikasi tanpa mengubah sesi atau antrean aplikasi lain. Ikuti kebijakan pencabutan global jika berlaku.
-- Catat pasangan versi Office, Operasional dan backend di [matriks perangkat](DEVICE_MATRIX.md). Pisahkan bukti di ponsel dan tablet serta setiap jalur Huawei.
+- Buka langsung satu ruang jika hanya satu yang diizinkan. Pengguna dengan dua izin dapat beralih dalam satu sesi. Tolak akses tanpa izin termasuk melalui tombol kembali, tautan, notifikasi, API atau sesi yang dicabut.
+- Ubah foto dan harga di Office. Pastikan POS menerima revisi setelah sinkronisasi, menu publik mengikuti publikasi dan transaksi lampau tetap utuh.
+- Uji perpindahan ruang di tengah keranjang, shift aktif, pembayaran belum pasti dan reconnect. Pastikan transaksi tetap terikat pengguna dan outlet asal, tidak terjadi penagihan ganda dan satu transaksi tercatat satu kali di laporan.
+- Uji logout pada perangkat bersama, isolasi cache dan upgrade dengan antrean tertunda. Catat satu versi aplikasi, versi API dan hasil per peran di [matriks perangkat](DEVICE_MATRIX.md).
 
 ## Baseline
 

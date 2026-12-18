@@ -1,6 +1,6 @@
 # Prompt untuk akun Codex berikutnya
 
-Pilih [prompt oneQay Office atau oneQay Operasional](MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
+Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
 Salin isi blok berikut ke sesi baru. Jika dokumen belum ada di main, baca dari [PR #998](https://github.com/labzefry/oneQay/pull/998/files). Jangan memakai cabang dokumentasi sebagai basis kode aplikasi.
 

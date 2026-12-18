@@ -1,6 +1,6 @@
 # oneQay
 
-Pilih [prompt oneQay Office atau oneQay Operasional](docs/operations/MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
 [Prompt akun baru](docs/operations/CODEX_NEXT.md) · [Redesign dan foto menu](docs/design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Mobile](docs/operations/MOBILE.md) · [Matriks perangkat](docs/operations/DEVICE_MATRIX.md)
 

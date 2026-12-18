@@ -1,6 +1,6 @@
 # Status dan progres oneQay
 
-Pilih [prompt oneQay Office atau oneQay Operasional](MOBILE.md) untuk Android, iOS/iPadOS atau Huawei. Gunakan satu chat per aplikasi dan platform.
+Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
 ## Checkpoint 6 Desember 2026 WIB
 

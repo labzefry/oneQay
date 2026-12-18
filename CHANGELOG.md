@@ -1,6 +1,6 @@
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
-Enam prompt mandiri menggantikan tiga prompt per platform. Perubahan dokumentasi tanpa build aplikasi atau perubahan API. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 

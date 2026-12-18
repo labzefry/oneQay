@@ -4,12 +4,11 @@
 
 | ID | Prompt | Status dan target awal |
 | --- | --- | --- |
-| MOB-ANDROID-OFFICE | [Android · Office](CODEX_ANDROID_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
-| MOB-ANDROID-OPS | [Android · Operasional](CODEX_ANDROID_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
-| MOB-IOS-OFFICE | [iOS dan iPadOS · Office](CODEX_IOS_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
-| MOB-IOS-OPS | [iOS dan iPadOS · Operasional](CODEX_IOS_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
-| MOB-HUAWEI-OFFICE | [Huawei · Office](CODEX_HUAWEI_OFFICE.md) | Rencana. Dashboard dan laporan sesuai lingkup cabang. |
-| MOB-HUAWEI-OPS | [Huawei · Operasional](CODEX_HUAWEI_OPS.md) | Rencana. Katalog, keranjang dan tugas per petugas. |
+| MOB-ANDROID | [Android](CODEX_ANDROID.md) | Rencana. Uji kedua ruang pada ponsel dan tablet. |
+| MOB-IOS | [iOS dan iPadOS](CODEX_IOS.md) | Rencana. Uji kedua ruang pada iPhone dan iPad. |
+| MOB-HUAWEI | [Huawei](CODEX_HUAWEI.md) | Rencana. Uji kedua ruang per jalur OS yang didukung. |
+
+Gabungkan progres ID lama berakhiran OFFICE dan OPS ke ID platform masing-masing. Catat modul, peran, skenario perpindahan ruang, versi aplikasi dan API dalam setiap hasil uji.
 
 6 Desember 2026 • Dokumentasi saja. Belum ada perubahan API, build atau distribusi. Tautkan PR masing-masing tim dan versi kontrak yang sama saat pekerjaan dimulai.
 

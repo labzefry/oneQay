@@ -1,6 +1,6 @@
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
-Pisahkan pekerjaan Office dan Operasional per platform. Uji isolasi sesi dan sinkronisasi katalog serta laporan antar-aplikasi. [Pembagian pekerjaan](docs/operations/DEVICE_MATRIX.md).
+Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
