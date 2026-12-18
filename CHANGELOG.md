@@ -1,3 +1,7 @@
+## 2026-12-18 · Unreleased · UI-01, PHOTO-01, MOB-01
+
+Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada kedua kasir. Pengelola dapat menetapkan foto galeri per produk. Publikasi menu membawa thumbnail ke menu pelanggan dan katalog kasir. Peta API perangkat seluler diperbarui. [Jurnal UI-01, PHOTO-01 dan MOB-01](docs/operations/REGISTER_2026-12-18.md)
+
 ## 2026-12-06 â€” Web, Windows dan mobile (Unreleased)
 
 Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) Â· [PR #998](https://github.com/labzefry/oneQay/pull/998).

@@ -1,5 +1,9 @@
 # Status dan progres oneQay
 
+## 18 Desember 2026 WIB · Unreleased
+
+[UI-01, PHOTO-01 dan MOB-01](REGISTER_2026-12-18.md) dalam pengembangan dari #998. Build antarmuka web dan Windows serta simulasi Chrome lulus. Validasi native Windows, MySQL dan pilot tersisa. Bukti hosting terakhir mengacu pada serah terima 5 Desember di bawah.
+
 ## Checkpoint 6 Desember 2026 WIB
 
 [PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.

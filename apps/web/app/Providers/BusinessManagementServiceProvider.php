@@ -52,6 +52,7 @@ final class BusinessManagementServiceProvider extends ServiceProvider
             || (int) config('oneqay.session_control.absolute_ttl_seconds', 0) !== 43200) return;
 
         Route::get('/menu/media/{id}', [\App\Delivery\Http\Business\PublicMenuBookController::class, 'cover'])->where('id','[a-f0-9]{32}')->middleware(['web','throttle:60,1']);
+        Route::get('/menu/photos/{id}', [\App\Delivery\Http\Business\PublicMenuBookController::class, 'photo'])->where('id','[a-f0-9]{32}')->middleware(['web','throttle:180,1']);
         Route::get('/menu', [\App\Delivery\Http\Business\PublicMenuBookController::class, 'show'])->middleware(['web','throttle:60,1'])->name('menu.public');
         // Feature intentionally defaults OFF until the third additive migration and operator are qualified.
         if ((bool) config('oneqay.menu_guest_ordering.enabled', false)) {

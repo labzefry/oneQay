@@ -4,12 +4,13 @@ Perbarui dalam PR yang sama untuk fitur, patch, perubahan kontrak, konfigurasi d
 
 | ID | API/data | Web | Windows | Android | Huawei | iPhone | iPad | TV |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UI-01 | Tidak ada perubahan kontrak yang direncanakan | Rencana | Rencana | Rencana | Rencana | Rencana | Rencana | Audit jarak baca nanti |
-| PHOTO-01 | Audit relasi dan versi media | Rencana menu/QR dan kasir | Rencana cache | Rencana | Rencana | Rencana | Rencana | Evaluasi menu publik |
-| MOB-01 | Audit kemampuan API | Acuan | Acuan offline | Rencana | Rencana per OS | Rencana | Rencana | Di luar pilot mobile |
+| UI-01 | Alur transaksi dipertahankan | Chrome sintetis lulus | Chrome sintetis lulus, WebView2 tertunda | Rencana | Rencana | Rencana | Rencana | Audit jarak baca tertunda |
+| PHOTO-01 | SQLite lulus, MySQL tertunda | Editor, menu, katalog dan keranjang dibuat | DTO, cache dan UI dibuat, Rust tertunda | Kontrak awal | Kontrak awal | Kontrak awal | Kontrak awal | Proyeksi antrean di luar scope |
+| MOB-01 | [Peta API](MOBILE.md) | Acuan | Acuan desktop | Pilot ponsel/tablet tertunda | GMS, non-GMS dan NEXT dipisah | Pilot tertunda | Pilot tertunda | Di luar pilot |
 
 ## Jurnal
 
+- 2026-12-18 WIB · Codex · [UI-01 / PHOTO-01 / MOB-01](REGISTER_2026-12-18.md) · Unreleased. Versi publik Windows 0.2.8. Seluruh build mobile dan perubahan TV belum dimulai.
 - 2026-12-06 WIB Â· [PR #998](https://github.com/labzefry/oneQay/pull/998) Â· baseline `cd9946e657e5619b10aa5c620019d12216ba6e6c` Â· dokumentasi saja. [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md) menunggu implementasi web/Windows. [MOB-01](MOBILE.md) menunggu pemetaan kemampuan dan perangkat pilot. Penanggung jawab implementasi belum ditetapkan.
 
 ## Format entri berikutnya

@@ -1,5 +1,13 @@
 # Register masalah dan patch oneQay
 
+## OQ-2026-12-18-01 · UI-01 · Validasi lokal
+
+Pada baseline 708d6b21, opacity tombol bayar kosong menghasilkan 2,61:1 di web dan 2,00:1 di Windows pada latar putih. Layout desktop melampaui viewport 360 px hingga 594 px. Patch memakai permukaan opak, batas putus dan navigasi satu kolom. Hasil Chrome 16,29:1 dan lebar 360 px. Verifikasi WebView2 masih terbuka. [Bukti dan rollback](REGISTER_2026-12-18.md).
+
+## OQ-2026-12-18-02 · Lingkungan tes Windows
+
+Fixture heredoc CRLF di apps/web/tests/run.php memicu GENERATED_ARTIFACT_INVALID baris 276 meskipun proses keluar 0. Mengambil file migrasi saja dalam LF belum cukup. Pengulangan dengan runner dan migrasi LF menghasilkan penanda M7.1 application regression passed. Periksa penanda akhir pada checkout LF sebelum review. Berkas fixture lokal dikembalikan setelah tes.
+
 Riwayat awal ini merangkum kasus yang memengaruhi kelanjutan proyek. Untuk rilis dan perubahan lain, gunakan [CHANGELOG](../../CHANGELOG.md), [riwayat commit](https://github.com/labzefry/oneQay/commits/main/), dan [GitHub Releases](https://github.com/labzefry/oneQay/releases). Perbarui status insiden setelah bukti baru tersedia.
 
 ## Kasus yang sudah tercatat

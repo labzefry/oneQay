@@ -31,6 +31,7 @@ fn fixture() -> Snapshot {
             tracks_stock: true,
             barcode: "123".into(),
             category: "Minuman".into(),
+            photo: None,
         }],
     }
 }
@@ -439,4 +440,22 @@ fn retail_empty_catalog_stays_invalid() {
     snapshot.catalog.clear();
     assert!(s.apply_snapshot(&snapshot, 1000).is_err());
     assert!(s.snapshot().unwrap().is_none());
+}
+
+#[test]
+fn photo_replacement_and_logout_preserve_sale_state() {
+    let mut store = db();
+    let mut snapshot = fixture();
+    for version in ["a", "b"] {
+        snapshot.catalog[0].photo = Some(version.into());
+        store.apply_snapshot(&snapshot, 1000).unwrap();
+        assert_eq!(store.products().unwrap()[0].photo.as_deref(), Some(version));
+    }
+    store.commit(&id(), "sale", lines(2), 50000, 1001).unwrap();
+    store.clear_product_photos().unwrap();
+    assert!(store.snapshot().unwrap().unwrap().catalog[0].photo.is_none());
+    let products = store.products().unwrap();
+    assert!(products[0].photo.is_none());
+    assert_eq!(products[0].stock, 8);
+    assert_eq!(store.unresolved_sales().unwrap().len(), 1);
 }

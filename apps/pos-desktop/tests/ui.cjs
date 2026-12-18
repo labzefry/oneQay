@@ -43,7 +43,9 @@ const host=http.createServer((req,res)=>{let filename=path.resolve(base,'.'+new 
    throw 'UNEXPECTED_COMMAND';
   }};
  });
- await page.goto('http://127.0.0.1:4173');await page.getByRole('heading',{name:'Selamat datang kembali.'}).waitFor();if(await page.locator('input[type=url]').count())throw Error('Server URL input exposed');await page.screenshot({path:path.join(artifacts,'pos-login.png'),fullPage:true});await page.getByLabel('Email kasir').fill('maya@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-password');await page.getByRole('button',{name:'Masuk ke kasir'}).click();await page.getByRole('heading',{name:'Berapa kas awal hari ini?'}).waitFor();await page.getByLabel('Kas pembukaan').fill('1.5');if(await page.getByRole('button',{name:'Buka kas & mulai melayani'}).isEnabled())throw Error('Fractional opening cash accepted');await page.getByLabel('Kas pembukaan').fill('100000');await page.screenshot({path:path.join(artifacts,'pos-open-shift.png')});await page.getByRole('button',{name:'Buka kas & mulai melayani'}).click();await page.getByRole('button',{name:/Kopi susu gula aren/}).click();await page.getByRole('button',{name:/Croissant butter/}).click();await page.getByLabel('Nomor meja').fill('04');await page.getByLabel('Nomor order').fill('A-001');await page.screenshot({path:path.join(artifacts,'pos-checkout.png'),fullPage:true});
+ await page.goto('http://127.0.0.1:4173');await page.getByRole('heading',{name:'Selamat datang kembali.'}).waitFor();if(await page.locator('input[type=url]').count())throw Error('Server URL input exposed');await page.screenshot({path:path.join(artifacts,'pos-login.png'),fullPage:true});await page.getByLabel('Email kasir').fill('maya@example.test');await page.getByLabel('Password',{exact:true}).fill('synthetic-password');await page.getByRole('button',{name:'Masuk ke kasir'}).click();await page.getByRole('heading',{name:'Berapa kas awal hari ini?'}).waitFor();await page.getByLabel('Kas pembukaan').fill('1.5');if(await page.getByRole('button',{name:'Buka kas & mulai melayani'}).isEnabled())throw Error('Fractional opening cash accepted');await page.getByLabel('Kas pembukaan').fill('100000');await page.screenshot({path:path.join(artifacts,'pos-open-shift.png')});await page.getByRole('button',{name:'Buka kas & mulai melayani'}).click();await assertPayContrast(page);
+ await page.getByRole('button',{name:/Kopi susu gula aren/}).click();
+ await assertPayContrast(page);await page.getByRole('button',{name:/Croissant butter/}).click();await page.getByLabel('Nomor meja').fill('04');await page.getByLabel('Nomor order').fill('A-001');await page.screenshot({path:path.join(artifacts,'pos-checkout.png'),fullPage:true});
  await page.getByRole('button',{name:'Bayar tunai'}).click();await page.locator('.cash-input').fill('1.5');if(await page.getByRole('button',{name:'Konfirmasi & simpan'}).isEnabled())throw Error('Fractional IDR accepted');await page.locator('.cash-input').fill('50000');await page.getByRole('button',{name:'Konfirmasi & simpan'}).click();await page.getByRole('heading',{name:'Transaksi tersimpan'}).waitFor();await page.screenshot({path:path.join(artifacts,'pos-receipt.png')});await page.getByText('Maya Putri',{exact:true}).last().waitFor();await page.getByText('Terima kasih. Sampai jumpa!',{exact:true}).waitFor();await page.locator('.receipt-modal .modal-close').click();await page.getByRole('button',{name:'Kunci POS'}).click();await page.getByRole('heading',{name:'Kasir sedang dikunci.'}).waitFor();await page.getByLabel('Masukkan PIN 6 angka').fill('123456');await page.getByRole('button',{name:'Buka kunci',exact:true}).click();await page.locator('.lock-modal').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Perangkat',exact:true}).click();await page.locator('select').first().selectOption('network');await page.getByPlaceholder('192.168.1.100').fill('192.168.1.200');await page.getByRole('button',{name:'Simpan pengaturan'}).click();await page.getByText('Pengaturan perangkat tersimpan.',{exact:true}).waitFor();if(await page.locator('[role=alert]').count())throw Error('Unexpected UI error');await page.screenshot({path:path.join(artifacts,'pos-devices.png'),fullPage:true});
  await page.getByRole('button',{name:'Kunci & akun',exact:true}).click();
@@ -95,3 +97,20 @@ const host=http.createServer((req,res)=>{let filename=path.resolve(base,'.'+new 
  if(calls.length!==3||calls[0].member_id!=='fixture-member'||!calls.every(c=>JSON.stringify(c)===JSON.stringify(calls[0])))throw Error('Retry mutated member, operation ID or payment payload');
  if(errors.length)throw Error(errors.join('\n'));console.log('DESKTOP_UI_PASS: editable account switch, QR member lookup gate, exact payment replay, preserved pending receipt, reconnect sync, server errors, cashier login, mandatory opening, PIN lock, dashboards, kitchen routing and updater gate; cart, cash integer validation, provisional receipt, network printer settings, ID/ENG and 1024px viewport');await browser.close();host.close();
 })().catch(e=>{console.error(e);process.exit(1)});
+
+
+async function assertPayContrast(page) {
+ const ratio = await page.locator('.pay').evaluate(button => {
+  const style = getComputedStyle(button);
+  const luminance = color => {
+   const channels = color.match(/\d+/g).slice(0,3).map(value => Number(value)/255);
+   const [r,g,b] = channels.map(c => c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4);
+   return 0.2126*r + 0.7152*g + 0.0722*b;
+  };
+  if (Number(style.opacity) !== 1) return 0;
+  const ink = luminance(style.color);
+  const fill = luminance(style.backgroundColor);
+  return (Math.max(ink,fill)+0.05)/(Math.min(ink,fill)+0.05);
+ });
+ if (ratio < 4.5) throw Error('Pay button contrast '+ratio);
+}
