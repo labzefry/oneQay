@@ -2,6 +2,10 @@
 
 ## Satu aplikasi untuk seluruh peran
 
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+ADR-008 menetapkan Kotlin dan Compose. Usulan koordinasi host bersama sebelum scaffolding. Gunakan fixture saja sambil menunggu kontrak otorisasi mobile. Sinkronkan rencana foto dengan PR #1001. [Catatan dan tes](mob-android/README.md)
+
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
 
 | Target | Prompt | Bukti khusus |
