@@ -2,6 +2,8 @@
 
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
+MOB-ANDROID · UI-01 · [Draft #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #16](https://github.com/labzefry/oneQay/actions/runs/50374148313) · b2759117de1419244d52d0c1a965577d336e37d9. Android 11 API 30 x86_64 320 dpi. Ponsel 720×1440 lulus 2/2 termasuk grafik garis dan batang, 24 kopi susu selama tujuh hari dan 9 item senilai Rp214.000 pada 15 Desember. Tablet 1920×1200 lulus 2/2 dengan keranjang berdampingan. Ponsel 900×1800 font 130% lulus 2/2 termasuk tombol Selesai dan konfirmasi 2FA. Kontras sampel teks sekunder 5,95:1, putih pada biru 7,35:1 dan segmen jingga pada putih 4,48:1. TalkBack, split-screen dan perangkat fisik belum diuji. [Bukti](https://github.com/labzefry/oneQay/actions/runs/50374148313/artifacts/17261777225).
+
 MOB-ANDROID · Android · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) · bf7dbeea3b599479cb8818cfa67f306838e307ef. Emulator Android 11 API 30 x86_64, 320 dpi. Ponsel 720×1440 2/2 lulus, tablet 1920×1200 2/2 lulus dengan keranjang dua panel, ponsel 900×1800 font 130% 2/2 lulus. Masing-masing menguji login tanpa OTP, keranjang, perpindahan Office, pemulihan setelah Activity dibuat ulang dan login ulang, logout, penolakan akses dan aktivasi 2FA simulasi. Belum membuktikan proses mati, rotasi fisik, TalkBack, split-screen atau perangkat nyata. Tanpa dampak runtime pada web, Windows, Huawei, iOS, iPadOS dan TV. [Catatan dan tes](mob-android/README.md)
 
 ## Pembagian MOB-01 per tim
