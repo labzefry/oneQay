@@ -7,6 +7,8 @@ import subprocess
 
 BASE = 'a822b5db61bcd3e0805797940c6ba4770d13bf69'
 APP = '5c284484127384dd1448773199859a6c048d8134'
+PREVIOUS = '238ca6bc3aa08ece3d013bbabfcdd3b7daa0916f'
+WORKSPACE = '03bfff6994eba5194f7918d6404b5cae1323f377'
 REPO = 'labzefry/oneQay'
 
 
@@ -27,14 +29,19 @@ require(os.environ['GITHUB_EVENT_NAME'] == 'pull_request' and pr['number'] == 10
         and pr['head']['ref'] == 'agent/enterprise-photo-mobile-20261218'
         and pr['head']['sha'] == head, 'Unexpected register PR context')
 git('merge-base', '--is-ancestor', BASE, APP)
-git('merge-base', '--is-ancestor', APP, head)
+git('merge-base', '--is-ancestor', APP, PREVIOUS)
+git('merge-base', '--is-ancestor', PREVIOUS, WORKSPACE)
+git('merge-base', '--is-ancestor', WORKSPACE, head)
+# Only the verifier may change after the frozen UI-02 commit.
+git('diff', '--exit-code', WORKSPACE, head, '--', '.', ':(exclude)tools/ci/verify-register-successor.py')
+git('diff', '--exit-code', PREVIOUS, WORKSPACE, '--', '.github', 'tools/ci')
 git('diff', '--exit-code', BASE, head, '--', 'apps/web/database/migrations')
 migration = 'apps/web/database/module-migrations/business/2026_12_18_000005_add_menu_product_photo.php'
 require(git('diff', '--name-status', BASE, head, '--', 'apps/web/database/module-migrations')
         .decode().splitlines() == ['A\t' + migration], 'Unexpected module migrations')
 manifest = 'tools/ci/register-workflows.json'
 expected = json.loads(Path(manifest).read_text())
-changes = set(git('diff', '--no-renames', '--name-only', APP, head).decode().splitlines())
+changes = set(git('diff', '--no-renames', '--name-only', APP, PREVIOUS).decode().splitlines())
 policy = 'tools/ci/sprint253-successor-compatibility.sh'
 require(hashlib.sha256(git('show', 'HEAD:' + policy)).hexdigest() ==
         '1ee5adbc49cd931730ac6a7a15af6634b810782da97f30488ba89ae170126a2a', policy)
