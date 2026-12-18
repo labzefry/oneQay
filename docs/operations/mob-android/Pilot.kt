@@ -113,7 +113,8 @@ internal fun Pilot.counts(): List<Int> = listOf(account?.ordinal ?: -1) + contex
 }
 
 internal fun Pilot.restoreCounts(values: List<Int>): Pilot {
-    if (pending || values.size != 1 + contexts.size * 4 || values.first() != account?.ordinal || account == null || challenge) return this
+    val user = account ?: return this
+    if (pending || challenge || values.size != 1 + contexts.size * 4 || values.first() != user.ordinal) return this
     var restored = copy(carts = emptyMap())
     contexts.forEachIndexed { index, s ->
         val pos = restored.select(s).open(Space.Operasional)
