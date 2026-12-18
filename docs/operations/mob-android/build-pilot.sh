@@ -158,10 +158,13 @@ class FlowTest {
         if (layout == "phone") {
             tap("Lihat 7 hari")
             app.onNodeWithText("Rp1.095.000").assertIsDisplayed()
+            app.onNodeWithText("24").assertExists()
             record("office")
             app.onNodeWithContentDescription("Grafik batang").performClick()
             app.onNodeWithText("15").performClick()
             app.onNodeWithText("15 Des 2026  ·  IDR").assertExists()
+            app.onNodeWithText("Rp214.000").assertIsDisplayed()
+            app.onNodeWithText("9").assertExists()
             app.onNodeWithContentDescription("Grafik garis").performClick()
         }
         tap("Operasional")
