@@ -13,7 +13,11 @@ Perintah kedua memerlukan perangkat uji terhubung dengan adb. Skrip memverifikas
 
 Host uji memakai id.oneqay.mobile.dev, minSdk 26, targetSdk 35, AGP 8.9.2, Kotlin dan plugin Compose 2.1.20, Compose BOM 2025.04.01, Activity Compose 1.10.1, JUnit 4.13.2 dan AndroidX Test Runner 1.6.2. Dependensi AndroidX, Kotlin dan Gradle untuk build serta antarmuka uji, JUnit untuk regresi. Tinjau ulang lisensi, kerentanan dan versi sebelum adopsi di host bersama. Varian release dimatikan, tanpa layanan GMS, tanpa izin INTERNET atau kamera. Jangan gunakan kunci debug sementara untuk rilis. Kunci debug berbeda antar-run, sehingga uji peningkatan versi memerlukan penandatanganan sandbox yang stabil. Artefak uji GitHub Actions tersedia selama tujuh hari.
 
-[Build #1](https://github.com/labzefry/oneQay/actions/runs/50353317156) dari 020613031514f5b82f351d12548895411cd0b15e lulus pada Ubuntu 24.04. APK utama build/outputs/apk/debug/oneqay-pilot-debug.apk, SHA-256 3e04b5145a84145ffcedd3a8dd0edec9df636b339182c43d46fb71bfcc1e3c24. [Unduh ZIP uji](https://github.com/labzefry/oneQay/actions/runs/50353317156/artifacts/17253115069). Ekstrak lalu pilih APK utama, bukan APK instrumentasi. Uji hanya profil sintetis. Jangan gunakan kata sandi, QR, token atau data toko nyata.
+[Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) pada bf7dbeea3b599479cb8818cfa67f306838e307ef lulus testDebugUnitTest (36 check), assembleDebug, assembleDebugAndroidTest dan lintDebug. [APK debug dan laporan](https://github.com/labzefry/oneQay/actions/runs/50357749068/artifacts/17253348273), SHA-256 oneqay-pilot-debug.apk 4c7c529a762e5682387ee6bf82b69d784392aea8086b06c13dbd9dd812c653d8.
+
+Emulator Android 11 API 30 x86_64, 320 dpi. Ponsel 720×1440 2/2 lulus, tablet 1920×1200 2/2 lulus dengan keranjang dua panel, ponsel 900×1800 font 130% 2/2 lulus. Masing-masing menguji login tanpa OTP, keranjang, perpindahan Office, pemulihan setelah Activity dibuat ulang dan login ulang, logout, penolakan akses dan aktivasi 2FA simulasi. Belum membuktikan proses mati, rotasi fisik, TalkBack, split-screen atau perangkat nyata.
+
+Ekstrak ZIP dan gunakan outputs/apk/debug/oneqay-pilot-debug.apk. Jangan gunakan APK androidTest sebagai aplikasi. Gunakan profil simulasi saja. Workflow memasang kedua APK melalui adb dan menjalankan am instrument -w dengan argumen layout phone, tablet dan large. Opsi lokal --connected menjalankan tes fungsional pada ukuran perangkat aktif tanpa memaksa profil CI.
 
 ## Menjalankan logika dari checkout bersih
 
@@ -23,7 +27,7 @@ Dengan Kotlin/JVM 2.3.20 dan JDK kompatibel di PowerShell, dari root jalankan la
     kotlinc Pilot.kt PilotTest.kt -include-runtime -d "$env:TEMP/oneqay-pilot.jar"
     java -jar "$env:TEMP/oneqay-pilot.jar"
 
-Perintah JAR merupakan resep untuk checkout yang dapat ditulis. Sesi ini menjalankan 33 check dalam memori dengan JBR 25.0.3 bawaan Android Studio di Windows. Untuk mengulang dari direktori yang sama, arahkan STUDIO_HOME ke instalasi Android Studio yang berisi plugin Kotlin 2.3.20.
+Perintah JAR merupakan resep untuk checkout yang dapat ditulis. Sesi ini menjalankan 36 check dalam memori dengan JBR 25.0.3 bawaan Android Studio di Windows. Untuk mengulang dari direktori yang sama, arahkan STUDIO_HOME ke instalasi Android Studio yang berisi plugin Kotlin 2.3.20.
 
     $k = Join-Path $env:STUDIO_HOME 'plugins/Kotlin/kotlinc'
     $src = (Get-Content Pilot.kt -Raw) + "`n" + (Get-Content PilotTest.kt -Raw) + "`nmain()"
