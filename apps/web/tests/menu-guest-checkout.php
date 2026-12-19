@@ -47,6 +47,9 @@ $reprice=$checkout->quote($pending['order_id']);
 $assert($reprice['total_atomic']==='32000'&&$reprice['previous_total_atomic']==='30000','cashier must confirm newly priced basket');
 $settlement['expected_total_atomic']=32000;
 $paid=$checkout->settle($settlement,'qr-confirm-correlation-001');
+$assert($paid['print']['reference']===$paid['sale_id'] && $paid['print']['total']===32000
+    && $paid['print']['change']===3000 && array_sum(array_column($paid['print']['lines'],'amount'))===32000,
+    'print data uses canonical paid quantities and current prices');
 $assert($paid['status']==='paid'&&$paid['total_atomic']==='32000'&&$paid['replayed']===false,
     'canonical POS completion atomically marks guest order paid');
 $assert($db->table('oneqay_pos_sales')->where('tenant_id',$t)->count()===$before+1
@@ -54,6 +57,7 @@ $assert($db->table('oneqay_pos_sales')->where('tenant_id',$t)->count()===$before
     'single order references one existing POS receipt');
 $assert((int)$price->value('available_quantity')===8,'stock deducted once using canonical POS sale');
 $again=$checkout->settle($settlement,'qr-confirm-correlation-001');
+$assert(!isset($again['print']),'settlement replay must not issue a second kitchen ticket');
 $assert($again['replayed']===true&&$again['sale_id']===$paid['sale_id']&&
     $db->table('oneqay_pos_sales')->where('tenant_id',$t)->count()===$before+1&&
     (int)$price->value('available_quantity')===8,'payment replay cannot duplicate sale or stock movement');

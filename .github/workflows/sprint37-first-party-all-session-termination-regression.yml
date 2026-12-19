@@ -72,6 +72,14 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: Verify exact register and dependency successor
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/enterprise-photo-mobile-20261218'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/verify-register-successor.py
+          echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
+
       - name: Verify exact onboarding and dependency successor
         if: github.event_name == 'pull_request' && github.head_ref == 'agent/onboarding-mail-totp-20261204'
         shell: bash

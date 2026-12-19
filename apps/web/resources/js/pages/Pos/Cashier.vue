@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import OrderMode from '../../../../../../packages/ui-theme/OrderMode.vue'
+import PrintRoutes from '../../components/PrintRoutes.vue'
+import type { Kitchen, PaidOrder } from '../../paid-order'
 import NumericInput from "../../components/NumericInput.vue";
 import { formatMoney as displayMoney } from "../../business-money";
 import { t, locale } from "../../i18n";
@@ -9,6 +12,7 @@ import OperationFeedback from '../../components/OperationFeedback.vue';
 import type { MutationStatus } from '../../use-business-mutation';
 
 type CatalogItem = {
+    photo?: string;
     product_id: string;
     display_name: string;
     available_quantity: number;
@@ -44,6 +48,7 @@ type SaleReceipt = {
 const props = defineProps<{
     scope: { tenant_id: string; organization_id: string; outlet_id: string; device_id: string };
     active_shift_id: string | null;
+    printing?: { kitchens: Kitchen[]; categories: Record<string,string> };
     catalog: CatalogItem[];
     sale_endpoint: string;
     qr_orders_url?: string|null;
@@ -92,6 +97,9 @@ const totalAtomic = computed(() => cartLines.value.reduce(
 
 const totalUnits = computed(() => cartLines.value.reduce((total, line) => total + line.quantity, 0));
 
+const mode = ref<PaidOrder['mode']>('dine_in')
+const printedOrder = ref<PaidOrder|null>(null)
+const printer = ref<InstanceType<typeof PrintRoutes>|null>(null)
 const catalogNames = new Map(props.catalog.map((item) => [item.product_id, item.display_name]));
 
 const receiptUnitCount = computed(() => receipt.value?.lines.reduce(
@@ -103,7 +111,11 @@ const receiptProductName = (productId: string): string => catalogNames.get(produ
 
 const printReceipt = (): void => {
     if (!receipt.value) return;
-    window.print();
+    if (!printedOrder.value || !printer.value?.hasRegister()) {
+        window.print()
+        return
+    }
+    void printer.value.issue(printedOrder.value,true);
 };
 
 const startNextSale = (): void => {
@@ -135,6 +147,16 @@ const add = (item: CatalogItem): void => {
     }
     cart.value = { ...cart.value, [item.product_id]: current + 1 };
 };
+
+function addSearchResult(event: KeyboardEvent): void {
+    if (event.isComposing || event.repeat || !search.value.trim()) return;
+    const exact = visibleCatalog.value.find(item => item.product_id === search.value.trim());
+    const match = exact ?? (visibleCatalog.value.length === 1 ? visibleCatalog.value[0] : null);
+    if (!match) return;
+    const previous = totalUnits.value;
+    add(match);
+    if (totalUnits.value > previous) search.value = '';
+}
 
 const decrement = (item: CatalogItem): void => {
     if (submitting.value || unresolvedSale.value) return;
@@ -176,6 +198,7 @@ const checkout = async (): Promise<void> => {
     saleProgress.value = 'idle';
     message.value = '';
     receipt.value = null;
+    printedOrder.value = null;
 
     if (!props.active_shift_id) {
         message.value = 'Shift aktif pada device ini diperlukan sebelum transaksi dapat diproses.';
@@ -209,6 +232,7 @@ const checkout = async (): Promise<void> => {
     saleProgress.value = 'running';
     const controller = new AbortController(); checkoutController = controller;
     const timer = window.setTimeout(() => controller.abort(), 30000);
+    const paidMode=mode.value
     const submittedLines = cartLines.value.map((line) => ({
         product_id: line.item.product_id,
         quantity: line.quantity,
@@ -274,6 +298,22 @@ const checkout = async (): Promise<void> => {
         cart.value = {};
         tendered.value = '';
         message.value = 'Transaksi berhasil diselesaikan.';
+        mode.value='dine_in'
+        // Printing cannot change the successful payment outcome.
+        try {
+            const order:PaidOrder = {
+                id:payload.sale_id,mode:paidMode,tender:payload.tender_category,
+                total:formatAtomic(payload.total.atomic_units,payload.total.currency,payload.total.scale),
+                change:formatAtomic(payload.change.atomic_units,payload.change.currency,payload.change.scale),
+                lines:payload.lines.map(line=>({
+                    name:receiptProductName(line.product_id),quantity:line.quantity,
+                    category:props.printing?.categories[line.product_id]??'',
+                    amount:formatAtomic(line.line_total.atomic_units,line.line_total.currency,line.line_total.scale)
+                }))
+            }
+            printedOrder.value=order
+            void printer.value?.issue(order)
+        } catch { message.value += ' Periksa hasil cetak.' }
     } catch {
         unresolvedSale.value = true;
         saleProgress.value = 'unknown';
@@ -309,15 +349,21 @@ const checkout = async (): Promise<void> => {
         </nav>
         <section class="scope-strip" :aria-label="t('Ringkasan kasir')"><div><span>{{ t("Produk tersedia") }}</span><strong>{{ catalog.length }} {{ t("produk") }}</strong></div><div><span>{{ t("Item dalam pesanan") }}</span><strong>{{ totalUnits }} {{ t("item") }}</strong></div><div><span>{{ t("Shift kasir") }}</span><strong>{{ t(props.active_shift_id ? 'Aktif' : 'Belum dimulai') }}</strong></div></section>
 
-        <div class="workspace-grid">
+        <div class="workspace-grid oq-register">
             <section class="panel catalog-panel">
                 <div class="panel-heading">
                     <div><p class="eyebrow">{{ t("Sellable catalog") }}</p><h2>{{ t("Pilih produk") }}</h2></div>
-                    <input v-model="search" class="search" :aria-label="t('Cari produk')" type="search" :placeholder="t('Cari nama / product ID')" autocomplete="off">
+                    <input id="product-search" @keydown.enter.prevent="addSearchResult" v-model="search" class="search" :aria-label="t('Cari produk')" type="search" :placeholder="t('Cari nama / product ID')" autocomplete="off">
                 </div>
+                <a class="register-jump" href="#current-order">
+                    {{ t("Keranjang") }} ({{ totalUnits }})
+                    <strong v-if="cartMoney">{{ formatAtomic(totalAtomic, cartMoney.currency, cartMoney.scale) }}</strong>
+                </a>
                 <div class="catalog-grid">
-                    <article v-for="item in visibleCatalog" :key="item.product_id" class="product-card">
-                        <div class="product-visual"><WorkspaceIcon name="package" :size="30" /></div>
+                    <article v-for="item in visibleCatalog" :key="item.product_id" class="product-card" :class="{'in-order': cart[item.product_id] > 0}">
+                        <div class="product-visual"><img v-if="item.photo" :src="item.photo" alt="" loading="lazy" decoding="async" @error="item.photo=undefined"><span v-else class="sku-mark" aria-hidden="true">{{ item.display_name.trim().slice(0,2).toUpperCase() }}</span>
+                            <span v-if="cart[item.product_id]" class="ordered">{{ cart[item.product_id] }} ×</span>
+                        </div>
                         <div>
                             <p class="product-name">{{ item.display_name }}</p>
                             <details class="product-reference"><summary>{{ t("ID produk") }}</summary><small>{{ item.product_id }}</small></details>
@@ -332,7 +378,10 @@ const checkout = async (): Promise<void> => {
                 </div>
             </section>
 
-            <aside class="panel cart-panel">
+            <aside id="current-order" tabindex="-1" class="panel cart-panel">
+                <OrderMode v-model="mode" :language="locale" :disabled="submitting || unresolvedSale"/>
+                <PrintRoutes ref="printer" :language="locale" :kitchens="printing?.kitchens ?? []"/>
+                <a class="register-jump" href="#product-search">{{ t('Cari produk') }}</a>
                 <div class="panel-heading">
                     <div><p class="eyebrow">{{ t("Current transaction") }}</p><h2>{{ t("Keranjang") }}</h2></div>
                     <span class="pill">{{ totalUnits }} {{ t("unit") }}</span>
@@ -340,7 +389,7 @@ const checkout = async (): Promise<void> => {
 
                 <div v-if="cartLines.length" class="cart-lines">
                     <div v-for="line in cartLines" :key="line.item.product_id" class="cart-line">
-                        <div><strong>{{ line.item.display_name }}</strong><small>{{ formatAtomic(line.item.unit_price.atomic_units, line.item.unit_price.currency, line.item.unit_price.scale) }}</small></div>
+                        <div><img v-if="line.item.photo" :src="line.item.photo" alt="" width="40" height="40" @error="line.item.photo=undefined"><strong>{{ line.item.display_name }}</strong><small>{{ formatAtomic(line.item.unit_price.atomic_units, line.item.unit_price.currency, line.item.unit_price.scale) }}</small></div>
                         <div class="qty"><button type="button" @click="decrement(line.item)">−</button><span>{{ line.quantity }}</span><button type="button" :disabled="line.item.tracks_stock!==false && line.quantity >= line.item.available_quantity" @click="add(line.item)">+</button></div>
                     </div>
                 </div>
@@ -377,6 +426,7 @@ const checkout = async (): Promise<void> => {
                     <div>
                         <p class="eyebrow">{{ t("Authoritative receipt") }}</p>
                         <h2>{{ t("Sale completed") }}</h2>
+                        <strong>{{ printedOrder?.mode==='take_away'?'Take Away':'Dine In' }}</strong>
                         <p class="receipt-subtitle">{{ t("Financial lines below come from the server-completed sale receipt, not from a client-side cart estimate.") }}</p>
                     </div>
                     <span class="receipt-status">{{ t("COMPLETED") }}</span>
@@ -420,6 +470,7 @@ const checkout = async (): Promise<void> => {
     </main>
 </template>
 
+<style src="../../../../../../packages/ui-theme/register.css"></style>
 <style scoped>
 .cashier-tools{display:flex;flex-wrap:wrap;gap:.75rem;margin:.8rem 0}.cashier-tools a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem .9rem;border:1px solid var(--oq-soft);border-radius:10px;background:var(--oq-white);color:var(--oq-dark);text-decoration:none}.cashier-tools a:focus-visible{outline:3px solid var(--oq-primary)}
 .cashier-shell{min-height:100vh;background:#FFFFFF;color:#1B1B39;padding:28px;font-family:Inter,ui-sans-serif,system-ui,sans-serif}.hero{max-width:1380px;margin:0 auto 20px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end}.eyebrow{margin:0;color:#3965FA;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}h1{margin:4px 0 7px;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.04em}.subtitle{margin:0;color:#3965FA}.shift-card,.panel,.scope-strip,.result{background:#FFFFFF;border:1px solid #E9EBFF;border-radius:16px;box-shadow:0 8px 24px #1B1B390A}.shift-card{padding:14px 18px;min-width:230px;border-left:4px solid #3965FA}.shift-card[data-ready="true"]{border-left-color:#3965FA}.shift-card span,.shift-card small{display:block;color:#3965FA;font-size:.75rem}.shift-card strong{display:block;margin:3px 0}.scope-strip{max-width:1380px;margin:0 auto 18px;padding:14px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.scope-strip span{display:block;color:#3965FA;font-size:.72rem}.scope-strip strong{font-size:.9rem}.workspace-grid{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,.75fr);gap:18px;align-items:start}.panel{padding:20px}.panel-heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:16px}h2{margin:3px 0 0;font-size:1.18rem}.search,input,select{border:1px solid #EDEDED;border-radius:10px;background:#FFFFFF;padding:10px 12px;font:inherit;color:#1B1B39}.search{width:min(320px,48vw)}.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-card{border:1px solid #E9EBFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:155px}.product-name{margin:0;font-weight:750}.muted{color:#3965FA}.product-meta{display:flex;justify-content:space-between;gap:8px;align-items:end}.product-meta span{font-size:.75rem;color:#3965FA}button{border:0;border-radius:10px;padding:9px 12px;background:#1B1B39;color:#FFFFFF;font-weight:700;cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.cart-panel{position:sticky;top:18px}.pill{border-radius:999px;background:#E9EBFF;padding:6px 9px;font-size:.75rem;font-weight:800}.cart-lines{display:grid;gap:10px}.cart-line{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #E9EBFF}.cart-line small{display:block;color:#3965FA;margin-top:3px}.qty{display:flex;align-items:center;gap:8px}.qty button{width:30px;height:30px;padding:0;background:#E9EBFF;color:#1B1B39}.total-row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;margin-top:8px;font-size:1.06rem}.total-row strong{font-size:1.35rem}.cart-panel label{display:grid;gap:7px;margin:12px 0;color:#3965FA;font-size:.8rem;font-weight:700}.tender-row{display:grid;grid-template-columns:1fr auto;gap:8px}.secondary{background:#E9EBFF;color:#1B1B39}.checkout{width:100%;padding:13px;margin-top:8px}.guard-note{font-size:.72rem;color:#3965FA;line-height:1.5}.empty{text-align:center;color:#3965FA;padding:26px 10px}.result{max-width:1380px;margin:18px auto 0;padding:18px}.receipt-card{display:grid;gap:16px}.receipt-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}.receipt-heading h2{margin:4px 0 6px}.receipt-subtitle{margin:0;color:#3965FA;font-size:.8rem;line-height:1.5}.receipt-status{border-radius:999px;background:#E9EBFF;color:#1B1B39;padding:7px 10px;font-size:.68rem;font-weight:900;letter-spacing:.08em}.receipt-meta,.receipt-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.receipt-meta span,.receipt-totals span{background:#FFFFFF;border-radius:10px;padding:10px;font-size:.76rem}.receipt-meta b,.receipt-totals b{display:block;margin-top:4px}.receipt-lines{border:1px solid #E9EBFF;border-radius:12px;overflow:hidden}.receipt-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:12px 14px;border-bottom:1px solid #E9EBFF}.receipt-line:last-child{border-bottom:0}.receipt-line small{display:block;margin-top:3px;color:#3965FA}.receipt-actions{display:flex;justify-content:flex-end;gap:8px}.receipt-correlation{margin:0;color:#3965FA;font-size:.72rem}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem}footer{max-width:1380px;margin:12px auto;color:#3965FA;font-size:.72rem}@media(max-width:900px){.cashier-shell{padding:18px 12px}.hero{align-items:stretch;flex-direction:column}.shift-card{min-width:0}.scope-strip{grid-template-columns:1fr}.workspace-grid{grid-template-columns:1fr}.cart-panel{position:static}.receipt-meta,.receipt-totals{grid-template-columns:1fr 1fr}}@media(max-width:560px){.panel-heading,.receipt-heading{align-items:stretch;flex-direction:column}.search{width:auto}.receipt-meta,.receipt-totals{grid-template-columns:1fr}.receipt-line{grid-template-columns:1fr}.receipt-actions{justify-content:stretch}.receipt-actions button{flex:1}}@media print{body *{visibility:hidden}.receipt-card,.receipt-card *{visibility:visible}.receipt-card{position:absolute;left:0;top:0;width:100%;box-sizing:border-box;padding:24px;background:#FFFFFF}.no-print{display:none!important}}
@@ -439,4 +490,48 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .product-card:hover{box-shadow:0 8px 20px #1B1B3914}
 @media(prefers-reduced-motion:reduce){.product-card{transition:none}}
 
+
+.cashier-shell .hero { padding-block: 8px; margin-bottom: 12px; }
+.cashier-shell .hero h1 { font-size: 1.75rem; line-height: 1.2; margin: 4px 0; }
+.cashier-shell .scope-strip { padding-block: 8px; margin-bottom: 12px; }
+.oq-register .catalog-panel .product-card button {
+    border: 1px solid #1B1B39;
+    min-height: 44px;
+}
+.oq-register .catalog-panel .product-card button:disabled { border-style: dashed; }
+.oq-register .cart-panel { border-top: 4px solid #1B1B39; }
+@media (max-width: 560px) {
+    .cashier-shell .scope-strip { grid-template-columns: 1fr 1fr; }
+    .cashier-shell .scope-strip > div:last-child { display: none; }
+    .cashier-shell .workspace-grid { padding-inline: 0; }
+    .cashier-shell .catalog-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); }
+}
+
+.cashier-shell .hero {
+    background: #1B1B39;
+    border-radius: 18px;
+    padding: 20px 24px;
+    gap: 16px;
+}
+.cashier-shell .hero .shift-card { background: #3965FA; border: 0; min-width: 0; }
+.cashier-shell .hero .shift-card[data-ready="false"] { background: #FFFFFF; }
+.cashier-shell .hero .eyebrow { letter-spacing: .14em; }
+.cashier-shell .scope-strip { box-shadow: none; border: 0; }
+.cashier-shell .cart-panel > .panel-heading { margin: -16px -16px 16px; }
+.cashier-shell .product-card .product-visual { position: relative; height: 76px; width: 100%; }
+.cashier-shell .catalog-grid .product-card { padding: 12px; gap: 8px; }
+.cashier-shell .product-card .product-meta strong { font-size: 1.05rem; }
+.cashier-shell .catalog-grid .product-card button:enabled {
+    background: #3965FA;
+    border-color: #3965FA;
+}
+.cashier-shell .catalog-grid .product-card.in-order button:enabled {
+    background: #1B1B39;
+    border-color: #1B1B39;
+}
+@media(max-width:560px) {
+    .cashier-shell .hero { padding: 16px; flex-wrap: wrap; }
+    .cashier-shell .hero .shift-card { width: 100%; }
+    .cashier-shell .cart-panel > .panel-heading { margin: 0 0 12px; }
+}
 </style>

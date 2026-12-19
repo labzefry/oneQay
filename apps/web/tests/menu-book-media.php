@@ -88,5 +88,46 @@ if(!function_exists('imagecreatefromstring')){
  try{$images->store($largePng,'menu-media-test');$assert(false,'pixel dimension exceeded');}catch(App\Application\Business\BusinessViolation $e){$assert($e->reason==='MENU_IMAGE_INVALID','image dimension bound enforced before decode');}
  $contexts->clear();try{$images->remove('anonymous-remove-image',$stored['id'],'menu-media-test');$assert(false,'anonymous deletion permitted');}catch(App\Application\Business\BusinessViolation $e){$assert($e->reason==='CONTEXT_REQUIRED','anonymous deletion denied');}
  $contexts->clear();$assert($controller->media($previewRequest,$stored['id'])->getStatusCode()===403,'anonymous private image read denied');$contexts->setVerified($businessOwner);
+ (require __DIR__.'/../database/module-migrations/business/2026_12_18_000005_add_menu_product_photo.php')->up();
+ $reader = $app->make(App\Infrastructure\Business\LaravelMenuBookReader::class);
+ $assignPhoto = function (?string $photo) use ($menu,$first):void {
+     $current = $menu->item('desktop-coffee');
+     $menu->assign('photo-test-'.$current['version'],[
+         'product_id'=>'desktop-coffee','category_id'=>$first['id'],'visible'=>true,
+         'version'=>$current['version'],'spotlight'=>false,'photo_id'=>$photo
+     ],'photo-test');
+ };
+ $publishPhotos = function () use ($menu):void {
+     $current = $menu->publication();
+     $menu->savePublication('photo-publish-'.$current['version'],[
+         'title'=>'Photo test','description'=>'','action'=>'publish','version'=>$current['version']
+     ],'photo-test');
+ };
+ $assignPhoto($replacement['id']);
+ $assert($reader->cashierPhotos($scope)===[], 'draft unavailable to cashier');
+ $publishPhotos();
+ $thumbnail = $reader->publishedPhoto($scope,$replacement['id']);
+ $assert($thumbnail['mime']==='image/jpeg' && getimagesizefromstring($thumbnail['bytes'])[0]<=128,'bounded thumbnail');
+ $assert($reader->cashierPhotos($scope)['desktop-coffee']==='data:image/jpeg;base64,'.base64_encode($thumbnail['bytes']),'cashier photo follows snapshot');
+ foreach (['tenant_id','outlet_id'] as $field) {
+     $different = array_replace($scope,[$field=>'foreign']);
+     $assert($reader->publishedPhoto($different,$replacement['id'])===null && !$reader->cashierPhotos($different),'scope isolated');
+ }
+ $payload = json_decode($public->show($requestPublic)->getContent(),true);
+ $assert($payload['props']['items'][0]['photo']['url']==='/menu/photos/'.$replacement['id'],'QR menu photo URL');
+ $assert($public->photo($requestPublic,$replacement['id'])->getStatusCode()===200,'verified host receives thumbnail');
+ try {
+     $images->remove('remove-assigned-product-photo',$replacement['id'],'photo-test');
+     $assert(false,'referenced photo deleted');
+ } catch (App\Application\Business\BusinessViolation $e) {
+     $assert($e->reason==='MENU_IMAGE_IN_USE','assigned photo protected');
+ }
+ $assignPhoto($stored['id']);
+ $assert($reader->publishedPhoto($scope,$replacement['id'])!==null,'draft replacement private');
+ $publishPhotos();
+ $assert($reader->publishedPhoto($scope,$replacement['id'])===null,'old URL revoked');
+ $assignPhoto(null);
+ $publishPhotos();
+ $assert(!$reader->cashierPhotos($scope) && !$reader->publishedPhoto($scope,$stored['id']),'photo removed');
  config(['platform.business_domains_enabled'=>false]);
 }

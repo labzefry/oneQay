@@ -6,7 +6,7 @@ mod hardware;
 mod updates;
 mod service_pos;
 mod menu_orders;
-use oneqay_pos_core::{receipt_bytes, Line, PrinterSettings, Snapshot, Store, Workspace};
+use oneqay_pos_core::{sale_documents, Line, PrinterSettings, Snapshot, Store, Workspace};
 use serde_json::{json, Value};
 use std::{
     io::Read,
@@ -161,6 +161,7 @@ async fn commit(
     expected_revision: String,
     table: String,
     order: String,
+    service_mode: Option<String>,
 ) -> Result<Workspace> {
     let db = state.inner().clone();
     let sec = security.inner().clone();
@@ -191,7 +192,7 @@ async fn commit(
         }
         store.set_order_context(&table, &order).map_err(safe)?;
         store
-            .commit(&id, &kind, lines, tendered, now())
+            .commit_with_mode(&id, &kind, lines, tendered, now(), service_mode.as_deref().unwrap_or("dine_in"))
             .map_err(safe)?;
         auth::visible(&sec, &store)
     })
@@ -355,7 +356,7 @@ async fn print_receipt(
         auth::require(&sec, &store, true)?;
         let settings = store.printer().map_err(safe)?;
         let (job, r) = store.claim_print(&id, duplicate).map_err(safe)?;
-        let mut bytes = receipt_bytes(&r, settings.paper_mm);
+        let mut bytes = sale_documents(&r, settings.paper_mm, settings.cutter);
         if settings.drawer_enabled && !duplicate && r["kind"] == "sale" {
             bytes.extend([0x1b, 0x70, 0, 25, 250]);
         }
@@ -380,7 +381,7 @@ async fn print_kitchen(
         let (settings, r) = store.claim_kitchen(&id, duplicate).map_err(safe)?;
         let result = hardware::send(
             &settings,
-            &oneqay_pos_core::kitchen_bytes(&r, settings.paper_mm),
+            &oneqay_pos_core::finish_ticket(oneqay_pos_core::kitchen_bytes(&r, settings.paper_mm), settings.cutter),
         );
         store.finish_kitchen(&id, result.is_ok()).map_err(safe)?;
         result?;
@@ -396,7 +397,7 @@ async fn test_printer(
 ) -> Result<()> {
     let db = state.inner().clone();
     let sec = security.inner().clone();
-    background(move||{let store=locked(&db)?;auth::require(&sec,&store,true)?;let settings=store.printer().map_err(safe)?;if drawer{if !settings.drawer_enabled{return Err("DRAWER_NOT_ENABLED".into())}hardware::send(&settings,&[0x1b,0x70,0,25,250])}else{hardware::send(&settings,b"\x1b\x40oneQay POS\nUJI PRINTER / PRINTER TEST\n58 / 80 mm ESC/POS\n\n\n\x1d\x56\x42\0")}}).await
+    background(move||{let store=locked(&db)?;auth::require(&sec,&store,true)?;let settings=store.printer().map_err(safe)?;if drawer{if !settings.drawer_enabled{return Err("DRAWER_NOT_ENABLED".into())}hardware::send(&settings,&[0x1b,0x70,0,25,250])}else{hardware::send(&settings,&oneqay_pos_core::finish_ticket(b"\x1b\x40oneQay POS\nUJI PRINTER / PRINTER TEST\n58 / 80 mm ESC/POS\n\n\n\x1d\x56\x42\0".to_vec(),settings.cutter))}}).await
 }
 fn main() {
     tauri::Builder::default()

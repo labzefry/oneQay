@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavigationToggle from "../../../../../packages/ui-theme/NavigationToggle.vue"
 import { locale, t } from "../i18n";
 // Author by Lab | zefry. Read-only navigation always follows the current server scope.
 import { usePage } from '@inertiajs/vue3';
@@ -177,9 +178,10 @@ function confirmLeave(event: MouseEvent): void {
 }
 onMounted(() => { resize(); document.addEventListener('keydown', keydown); window.addEventListener('resize', resize); document.addEventListener('click', confirmLeave, true); window.addEventListener('beforeunload', beforeUnload); });
 onBeforeUnmount(() => { request?.abort(); document.removeEventListener('keydown', keydown); window.removeEventListener('resize', resize); document.removeEventListener('click', confirmLeave, true); window.removeEventListener('beforeunload', beforeUnload); document.body.classList.remove('oq-drawer-open'); });
+const navigationHidden = ref(false)
 </script>
 <template>
-    <div class="oq-app" :data-business-type="businessType">
+    <div class="oq-app" :data-nav-hidden="navigationHidden" :data-business-type="businessType">
         <a class="oq-skip" href="#workspace-content">{{ t("Skip to workspace") }}</a>
         <dialog ref="totpDialog" class="oq-totp-dialog no-print" aria-labelledby="totp-reminder-title">
             <h2 id="totp-reminder-title">{{ locale === 'id' ? 'Aktifkan verifikasi dua langkah' : 'Turn on two-step verification' }}</h2>
@@ -207,7 +209,7 @@ onBeforeUnmount(() => { request?.abort(); document.removeEventListener('keydown'
         </aside>
         <div class="oq-content" :inert="mobileViewport && mobileOpen">
             <header class="oq-topbar no-print">
-                <div class="oq-topbar-leading"><button ref="menu" type="button" class="oq-menu-button" :aria-label="t('Open navigation')" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="mobileOpen = !mobileOpen"><WorkspaceIcon name="menu" /></button><a href="/pos">{{ t("Workspace") }}</a><WorkspaceIcon name="chevron-right" :size="15" /><strong>{{ t(title) }}</strong></div>
+                <div class="oq-topbar-leading"><NavigationToggle :expanded="!navigationHidden" target="workspace-navigation" :language="locale" @toggle="navigationHidden = !navigationHidden" /><button ref="menu" type="button" class="oq-menu-button" :aria-label="t('Open navigation')" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="mobileOpen = !mobileOpen"><WorkspaceIcon name="menu" /></button><a href="/pos">{{ t("Workspace") }}</a><WorkspaceIcon name="chevron-right" :size="15" /><strong>{{ t(title) }}</strong></div>
                 <div class="oq-topbar-trailing"><LanguageSwitcher /><BusinessAccountMenu/><span class="oq-session"><WorkspaceIcon name="shield-check" :size="16" />{{ t("Merchant session") }}</span><a v-if="page.props.can_manage_business_security" href="/pos/business/security" class="oq-account" :aria-label="t('Open account and security')"><WorkspaceIcon name="settings" :size="18" /><span class="oq-avatar">{{ t("Q") }}</span></a></div>
             </header>
             <ControlInbox :communications="page.props.communications"/>

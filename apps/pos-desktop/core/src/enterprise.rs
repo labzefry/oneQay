@@ -356,12 +356,42 @@ pub fn logo_bytes(logo: &Value) -> Vec<u8> {
     bytes.extend([10, 0x1b, 0x61, 0]);
     bytes
 }
+pub fn service_label(r: &Value) -> Option<&'static str> {
+    match r["service_mode"].as_str()? {
+        "take_away" => Some("TAKE AWAY\n"),
+        "dine_in" => Some("DINE IN\n"),
+        _ => None,
+    }
+}
+
+// Only strip the final ESC/POS cut command, never raster bytes inside the document.
+pub fn finish_ticket(mut bytes: Vec<u8>, cutter: bool) -> Vec<u8> {
+    if !cutter && bytes.ends_with(&[0x1d, 0x56, 0x42, 0]) {
+        bytes.truncate(bytes.len() - 4);
+        bytes.extend_from_slice(b"\n\n\n");
+    }
+    bytes
+}
+
+pub fn sale_documents(r: &Value, paper: u16, cutter: bool) -> Vec<u8> {
+    let mut out = finish_ticket(receipt_bytes(r, paper), cutter);
+    if r["kind"] == "sale" {
+        let mut checklist = r.clone();
+        checklist["kitchen"] = json!("CHECKLIST ORDER");
+        out.extend(finish_ticket(kitchen_bytes(&checklist, paper), cutter));
+    }
+    out
+}
+
 pub fn kitchen_bytes(r: &Value, paper: u16) -> Vec<u8> {
     let width = if paper == 58 { 32 } else { 48 };
     let mut body = String::new();
     if r["duplicate"] == true {
         body.push_str("SALINAN / DUPLICATE\n")
     };
+    if let Some(label) = service_label(r) {
+        body.push_str(label);
+    }
     for s in [
         r["kitchen"].as_str().unwrap_or("DAPUR"),
         &format!(
@@ -378,7 +408,7 @@ pub fn kitchen_bytes(r: &Value, paper: u16) -> Vec<u8> {
     body.push('\n');
     for l in r["lines"].as_array().into_iter().flatten() {
         body.push_str(&compact_lines(
-            &format!("{}x {}", l["quantity"], l["name"].as_str().unwrap_or("")),
+            &format!("[ ] {}x {}", l["quantity"], l["name"].as_str().unwrap_or("")),
             width,
         ))
     }

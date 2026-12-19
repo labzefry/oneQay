@@ -1,4 +1,28 @@
+## PRINT-01.1 | PR #1001 | Unreleased
+
+CI bb9a8e06 lulus empat arsip cPanel, gagal M7.4 dan M7.5 karena nama adaptor, serta Sprint202 karena jalur cetak ulang sistem hilang. Gunakan LaravelCashierPrintRoutes, normalkan separator direktori Windows di pemeriksaan arsitektur dan pulihkan cetak ulang struk sistem tanpa port kasir. M7.4, Sprint202 dan SQLite 454 lulus lokal. Lihat Actions untuk hasil head perbaikan. Belum deploy.
+
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Kandidat untuk oneqaydev.n07.my.id. Verifikasi head dan hasil Actions #1001 sebelum deploy. [Jurnal](PRINT_2026-12-19.md).
+
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+PR #1001 setelah 2c02609d. Uji WebView2, spooler virtual dan matriks peran selesai lokal. [Bukti](WINDOWS_QA_2026-12-19.md).
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+PR #1001, UI-02 sesudah 238ca6bc. Pengujian lokal lulus. Status GitHub Checks mengikuti head PR. [Catatan](WORKSPACE_2026-12-19.md).
+
+## 2026-12-19 WIB | UI-01 / PHOTO-01 | Unreleased | #1001
+
+Draft #1001 di atas #1000. Uji lokal lulus, CI dalam perbaikan. Lihat REGISTER_2026-12-18.md.
+
 # Status dan progres oneQay
+
+## 18 Desember 2026 WIB · Unreleased
+
+[UI-01, PHOTO-01 dan MOB-01](REGISTER_2026-12-18.md) dalam pengembangan dari #998. Build antarmuka web dan Windows serta simulasi Chrome lulus. Validasi native Windows, MySQL dan pilot tersisa. Bukti hosting terakhir mengacu pada serah terima 5 Desember di bawah.
 
 Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
