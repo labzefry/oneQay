@@ -1,5 +1,9 @@
 # Matriks perubahan lintas perangkat
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend](https://github.com/labzefry/oneQay/actions/runs/50517855416) pada 05d63cc1afff7dea01e2d42ce04e799cb7b0063b. Loopback dengan OPcache, satu permintaan per giliran, 30 sampel setelah pemanasan per rute dan versi. P50/P95 dalam ms untuk live dan ready berturut-turut pada [PHP 8.2](https://github.com/labzefry/oneQay/actions/runs/50517855416/job/155876314713) 5,40/5,84 dan 5,41/5,97. Pada [PHP 8.4](https://github.com/labzefry/oneQay/actions/runs/50517855416/job/155876314505) 5,94/9,79 dan 5,88/6,36. Ini tidak mengukur latensi jaringan, autentikasi, kueri katalog atau transaksi. Belum ada perubahan APK atau pengujian fisik. API native Android belum aktif. Web dan klien lain yang menggunakan rute terkait perlu menguji respons 429 dan Retry-After sebelum rollout.
+
 ## Pembagian MOB-01 per tim
 
 | ID | Prompt | Status dan target awal |
