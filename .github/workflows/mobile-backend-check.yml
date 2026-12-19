@@ -82,12 +82,23 @@ jobs:
           grep -Eq '^Migration Governance and Safety tests passed: [1-9][0-9]* assertions[.]$' "$result"
           php tests/tenant-isolation.php 2>&1 | tee "$result"
           grep -Fxq 'M7.2 tenant isolation regression passed with Sprint 28 enrollment-schema preservation.' "$result"
-          php tests/identity-credential-verification.php 2>&1 | tee "$result"
-          grep -Fxq 'Sprint 26 identity credential verification regression passed.' "$result"
+          # Test the complete current migration tree before historical fixtures.
           php tests/first-party-session-establishment.php 2>&1 | tee "$result"
           grep -Fxq 'Sprint 27 first-party session establishment regression passed.' "$result"
-          php tests/privileged-totp-mfa.php 2>&1 | tee "$result"
+      - name: Run unmodified Sprint 26 and 30 tests on their nine-migration fixture
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          mkdir -p "$fixture/tests" "$fixture/database/migrations"
+          for directory in app bootstrap vendor; do ln -s "$PWD/$directory" "$fixture/$directory"; done
+          cp database/migrations/0000_00_00_00000[1-9]_*.php "$fixture/database/migrations/"
+          cp tests/{identity-credential-verification,privileged-totp-mfa}.php "$fixture/tests/"
+          result="$RUNNER_TEMP/mobile-historical.log"
+          php "$fixture/tests/identity-credential-verification.php" 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 26 identity credential verification regression passed.' "$result"
+          php "$fixture/tests/privileged-totp-mfa.php" 2>&1 | tee "$result"
           grep -Fxq 'Sprint 30 privileged TOTP MFA regression passed.' "$result"
+          git diff --exit-code -- database/migrations tests
       - name: Audit locked dependencies
         if: ${{ !cancelled() }}
         run: composer audit --locked --no-interaction
