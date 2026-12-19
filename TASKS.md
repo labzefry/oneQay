@@ -1,7 +1,3 @@
-## MOB-ANDROID · 20 Desember 2026 · Unreleased
-
-[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). Tinjau pembaruan dependensi Composer, batas permintaan per menit dan per jam serta pengujian isolasi. Tunggu kontrak sesi perangkat, izin per outlet dan simulasi reconnect di sandbox. Jangan gunakan token Windows. Persetujuan dan deployment belum dilakukan.
-
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
@@ -9,6 +5,10 @@ Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Offic
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
 Mulai UI-01 di kasir web dan Windows, lanjut PHOTO-01 dari sumber foto ke menu publik dan kedua POS. Siapkan MOB-01 melalui inventaris API dan perangkat. Pilot fisik Windows tetap terbuka. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).
+
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). Tinjau pembaruan dependensi Composer, batas permintaan per menit dan per jam serta pengujian isolasi. Tunggu kontrak sesi perangkat, izin per outlet dan simulasi reconnect di sandbox. Jangan gunakan token Windows. Persetujuan dan deployment belum dilakukan.
 
 ## 2026-12-04 — Rekonsiliasi hosting oneQayDev dan tindak lanjut onboarding
 
