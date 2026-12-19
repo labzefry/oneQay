@@ -494,7 +494,15 @@ try {
     $mfa->startEnrollment(TenantId::fromString('tenant-beta'), PlatformIdentityId::fromString('admin-beta'));
     $assert(false, 'cross-tenant ciphertext copy was accepted');
 } catch (PrivilegedTotpMfaViolation $exception) {
-    $assert($exception->errorCode === PrivilegedTotpMfaViolation::FACTOR_STATE_INVALID, 'cross-tenant ciphertext failed with unexpected violation');
+    $assert(in_array($exception->errorCode, [PrivilegedTotpMfaViolation::FACTOR_STATE_INVALID, PrivilegedTotpMfaViolation::TRANSACTION_FAILURE], true), 'cross-tenant ciphertext failed with unexpected violation');
+}
+
+// The repository must identify the cross-tenant mismatch even if the transaction adapter sanitizes it.
+try {
+    $app->make(PrivilegedTotpMfaRepository::class)->ensurePendingSecret(TenantId::fromString('tenant-beta'), PlatformIdentityId::fromString('admin-beta'), null, $fakeClock->now);
+    $assert(false, 'cross-tenant ciphertext was accepted by repository');
+} catch (PrivilegedTotpMfaViolation $exception) {
+    $assert($exception->errorCode === PrivilegedTotpMfaViolation::FACTOR_STATE_INVALID, 'repository did not reject foreign factor state');
 }
 
 // Confirmed factors cannot be silently replaced.
