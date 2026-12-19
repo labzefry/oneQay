@@ -10,7 +10,7 @@
     "laravel/framework": "12.77.0",
     "league/commonmark": "^2.10.2",
     "league/flysystem": "^3.35.3",
-    "spomky-labs/otphp": "11.6.0"
+    "spomky-labs/otphp": "11.5.2"
   },
   "autoload": {
     "psr-4": {
