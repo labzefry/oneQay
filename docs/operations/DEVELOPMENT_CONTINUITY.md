@@ -1,3 +1,7 @@
+## PRINT-01.1 | PR #1001 | Unreleased
+
+CI bb9a8e06 lulus empat arsip cPanel, gagal M7.4 dan M7.5 karena nama adaptor, serta Sprint202 karena jalur cetak ulang sistem hilang. Gunakan LaravelCashierPrintRoutes, normalkan separator direktori Windows di pemeriksaan arsitektur dan pulihkan cetak ulang struk sistem tanpa port kasir. M7.4, Sprint202 dan SQLite 454 lulus lokal. Lihat Actions untuk hasil head perbaikan. Belum deploy.
+
 ## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Mulai dari [jurnal cetak](PRINT_2026-12-19.md) dan status Actions PR #1001. Jangan bayar ulang jika cetak gagal.

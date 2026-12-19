@@ -95,7 +95,7 @@ async function dispatch(jobs:ReturnType<typeof documents>,destinations:Map<strin
   } catch { status.value=tr('Periksa printer sebelum mencetak salinan.','Check the printer before printing a copy.') }
   finally { busy.value=--pending>0 }
 }
-defineExpose({issue})
+defineExpose({issue, hasRegister:()=>ports.has('')})
 </script>
 
 <template>

@@ -111,7 +111,11 @@ const receiptProductName = (productId: string): string => catalogNames.get(produ
 
 const printReceipt = (): void => {
     if (!receipt.value) return;
-    if (printedOrder.value) void printer.value?.issue(printedOrder.value,true);
+    if (!printedOrder.value || !printer.value?.hasRegister()) {
+        window.print()
+        return
+    }
+    void printer.value.issue(printedOrder.value,true);
 };
 
 const startNextSale = (): void => {

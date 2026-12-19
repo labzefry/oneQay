@@ -6,7 +6,7 @@ namespace App\Infrastructure\Pos;
 use Illuminate\Database\DatabaseManager;
 
 // Scope must come from the authorized cashier session. Never expose desktop secrets.
-final readonly class CashierPrintRoutes
+final readonly class LaravelCashierPrintRoutes
 {
     public function __construct(private DatabaseManager $manager) {}
 
