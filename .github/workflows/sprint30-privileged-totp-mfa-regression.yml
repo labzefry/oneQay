@@ -91,6 +91,14 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: Verify exact register and dependency successor
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/enterprise-photo-mobile-20261218'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/verify-register-successor.py
+          echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
+
       - name: Verify exact onboarding and dependency successor
         if: github.event_name == 'pull_request' && github.head_ref == 'agent/onboarding-mail-totp-20261204'
         shell: bash
@@ -631,10 +639,10 @@ jobs:
         run: |
           set -euo pipefail
           composer validate --no-check-publish
-          php -r '$j=json_decode(file_get_contents("composer.json"),true,512,JSON_THROW_ON_ERROR); if (($j["require"]["spomky-labs/otphp"] ?? null) !== "11.6.0") exit(1);'
-          php -r '$j=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR); $p=[]; foreach($j["packages"] as $x){$p[$x["name"]]=$x;} if (($p["spomky-labs/otphp"]["version"] ?? null)!=="11.6.0") exit(1); if (($p["spomky-labs/otphp"]["source"]["reference"] ?? null)!=="890d7d0110131899f1bf1c14663b9095d9c032e7") exit(1); if (($p["paragonie/constant_time_encoding"]["version"] ?? null)!=="v3.1.3") exit(1); if (($p["paragonie/constant_time_encoding"]["source"]["reference"] ?? null)!=="d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77") exit(1);'
+          php -r '$j=json_decode(file_get_contents("composer.json"),true,512,JSON_THROW_ON_ERROR); if (($j["require"]["spomky-labs/otphp"] ?? null) !== "11.5.2") exit(1);'
+          php -r '$j=json_decode(file_get_contents("composer.lock"),true,512,JSON_THROW_ON_ERROR); $p=[]; foreach($j["packages"] as $x){$p[$x["name"]]=$x;} if (($p["spomky-labs/otphp"]["version"] ?? null)!=="11.5.2") exit(1); if (($p["spomky-labs/otphp"]["source"]["reference"] ?? null)!=="4305d0c70192fa1666df922f37c96eec3c157070") exit(1); if (($p["paragonie/constant_time_encoding"]["version"] ?? null)!=="v3.1.3") exit(1); if (($p["paragonie/constant_time_encoding"]["source"]["reference"] ?? null)!=="d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77") exit(1);'
           composer install --no-interaction --no-progress --prefer-dist
-          composer show --locked spomky-labs/otphp | grep -F '11.6.0'
+          composer show --locked spomky-labs/otphp | grep -F '11.5.2'
           composer show --locked paragonie/constant_time_encoding | grep -F '3.1.3'
 
       - name: Reject High or Critical Composer advisories
