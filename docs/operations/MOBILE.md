@@ -1,9 +1,5 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
-## MOB-ANDROID · 20 Desember 2026 · Unreleased
-
-[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [Kontrak usulan](MOBILE_BACKEND_CONTRACT.md). Verifikasi melalui [workflow](../../.github/workflows/mobile-backend-check.yml) di runner sementara dengan SQLite. Jalankan composer install, composer audit --locked dan composer test dari apps/web dalam lingkungan CI dengan APP_ENV=testing dan ONEQAY_RUNTIME_CLASS=ci. Wajib periksa tanda selesai M7.1. Uji TOTP menggunakan 27 migrasi inti. Tes historis Sprint 26 menggunakan salinan sembilan migrasi pertamanya. Kontrak mobile native dan otorisasi dari server tetap menunggu review.
-
 ## Satu aplikasi untuk seluruh peran
 
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
@@ -22,6 +18,10 @@ Office mencakup dashboard, laporan, pengelolaan cabang, tim, katalog dan persetu
 - Ubah foto dan harga di Office. Pastikan POS menerima revisi setelah sinkronisasi, menu publik mengikuti publikasi dan transaksi lampau tetap utuh.
 - Uji perpindahan ruang di tengah keranjang, shift aktif, pembayaran belum pasti dan reconnect. Pastikan transaksi tetap terikat pengguna dan outlet asal, tidak terjadi penagihan ganda dan satu transaksi tercatat satu kali di laporan.
 - Uji logout pada perangkat bersama, isolasi cache dan upgrade dengan antrean tertunda. Catat satu versi aplikasi, versi API dan hasil per peran di [matriks perangkat](DEVICE_MATRIX.md).
+
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [Kontrak usulan](MOBILE_BACKEND_CONTRACT.md). Jalankan [workflow](../../.github/workflows/mobile-backend-check.yml) pada runner sementara. SQLite, APP_ENV=testing dan ONEQAY_RUNTIME_CLASS=ci. Periksa composer install, composer audit --locked dan penanda selesai composer test. Uji TOTP dengan 27 migrasi, Sprint 26 dengan salinan sembilan migrasi pertamanya. Tetap gunakan fixture katalog tanpa lease sampai kontrak mobile disepakati.
 
 ## Baseline
 
