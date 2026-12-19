@@ -26,30 +26,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Resolve security update in disposable checkout
-        run: |
-          set -euo pipefail
-          composer update guzzlehttp/guzzle:^7.19.1 --with-dependencies --minimal-changes --no-plugins --no-scripts --no-install --no-interaction --no-audit
-          git diff --stat -- composer.lock
-          python3 - <<'PY'
-          import json, subprocess, os, base64
-          def index(data):
-              return {p['name']:p for k in ['packages','packages-dev'] for p in data[k]}
-          original=index(json.loads(subprocess.check_output(['git','show','HEAD:apps/web/composer.lock'])))
-          candidate=index(json.load(open('composer.lock')))
-          assert original.keys()==candidate.keys()
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as report:
-              for name,package in candidate.items():
-                  if package != original[name]:
-                      assert name.startswith('guzzlehttp/') or name=='vlucas/phpdotenv'
-                      print(name,original[name]['version'],package['version'])
-                      print('    '+base64.b64encode(json.dumps(package).encode()).decode(),file=report)
-          PY
-          sha256sum composer.lock
       - name: Verify lock and install isolated dependencies
         run: |
           set -euo pipefail
           php -v
+          sha256sum composer.lock
           composer validate --no-check-publish
           echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
