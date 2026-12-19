@@ -1,5 +1,9 @@
 # Register masalah dan patch oneQay
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [Audit awal](https://github.com/labzefry/oneQay/actions/runs/50515887254) menemukan 42 advisori pada 11 paket setelah perbaikan Guzzle. Composer memperbarui dependensi dan Carbon membutuhkan symfony/polyfill-time. [Run 8](https://github.com/labzefry/oneQay/actions/runs/50516367921) keluar nol meski pemeriksaan versi runtime menghentikan M7.1. Versi eksak dan tes penolakan versi lama diselaraskan, penanda selesai diwajibkan. Ketidaksesuaian fixture dan penghitung throttle yang sama menyebabkan gagal login serta [429 dini](https://github.com/labzefry/oneQay/actions/runs/50517351033). Pisahkan penghitung per jam, periksa batas ke-6 dan ke-21, gunakan skema sesuai skenario serta verifikasi penolakan lintas tenant. [CI backend](https://github.com/labzefry/oneQay/actions/runs/50517855416) pada 05d63cc1afff7dea01e2d42ce04e799cb7b0063b lulus. Rollback sebelum rilis dengan membatalkan perubahan draft. Jika kelak diaktifkan, hentikan rollout dan pulihkan paket tersertifikasi yang aman dengan operator, pantau 429 serta sesi dan jangan menurunkan versi ke paket rentan. Tidak ada perubahan database produksi.
+
 Riwayat awal ini merangkum kasus yang memengaruhi kelanjutan proyek. Untuk rilis dan perubahan lain, gunakan [CHANGELOG](../../CHANGELOG.md), [riwayat commit](https://github.com/labzefry/oneQay/commits/main/), dan [GitHub Releases](https://github.com/labzefry/oneQay/releases). Perbarui status insiden setelah bukti baru tersedia.
 
 ## Kasus yang sudah tercatat
