@@ -1,3 +1,7 @@
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). Kandidat backend memperbarui 14 paket Composer termasuk Laravel 12.77.0, Guzzle 7.19.1 dan OTPHP 11.6.0 serta menambahkan symfony/polyfill-time untuk Carbon. Penghitung throttle per jam memakai awalan terpisah dari penghitung per menit. Versi runtime tetap diperiksa secara eksak. Tidak ada perubahan migrasi historis, rute baru, aktivasi OTP atau rilis perangkat.
+
 ## 2026-12-06 — Prompt mobile per platform (Unreleased)
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
