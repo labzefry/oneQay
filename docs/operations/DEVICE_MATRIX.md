@@ -1,9 +1,5 @@
 # Matriks perubahan lintas perangkat
 
-## MOB-ANDROID · 20 Desember 2026 · Unreleased
-
-[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend](https://github.com/labzefry/oneQay/actions/runs/50517855416) pada 05d63cc1afff7dea01e2d42ce04e799cb7b0063b. Loopback dengan OPcache, satu permintaan per giliran, 30 sampel setelah pemanasan per rute dan versi. P50/P95 dalam ms untuk live dan ready berturut-turut pada [PHP 8.2](https://github.com/labzefry/oneQay/actions/runs/50517855416/job/155876314713) 5,40/5,84 dan 5,41/5,97. Pada [PHP 8.4](https://github.com/labzefry/oneQay/actions/runs/50517855416/job/155876314505) 5,94/9,79 dan 5,88/6,36. Ini tidak mengukur latensi jaringan, autentikasi, kueri katalog atau transaksi. Belum ada perubahan APK atau pengujian fisik. API native Android belum aktif. Web dan klien lain yang menggunakan rute terkait perlu menguji respons 429 dan Retry-After sebelum rollout.
-
 ## Pembagian MOB-01 per tim
 
 | ID | Prompt | Status dan target awal |
@@ -23,6 +19,10 @@ Perbarui dalam PR yang sama untuk fitur, patch, perubahan kontrak, konfigurasi d
 | UI-01 | Tidak ada perubahan kontrak yang direncanakan | Rencana | Rencana | Rencana | Rencana | Rencana | Rencana | Audit jarak baca nanti |
 | PHOTO-01 | Audit relasi dan versi media | Rencana menu/QR dan kasir | Rencana cache | Rencana | Rencana | Rencana | Rencana | Evaluasi menu publik |
 | MOB-01 | Audit kemampuan API | Acuan | Acuan offline | Rencana | Rencana per OS | Rencana | Rencana | Di luar pilot mobile |
+
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend #21](https://github.com/labzefry/oneQay/actions/runs/50518384501) pada 9ef5023dd90ed39bfe4f24213d6c247feeabc883 lulus. Loopback OPcache, 30 sampel berurutan setelah pemanasan per rute. P50/P95 dalam ms untuk live lalu ready pada [PHP 8.2](https://github.com/labzefry/oneQay/actions/runs/50518384501/job/155877962497) 9,31/10,35 dan 5,25/9,37. Pada [PHP 8.4](https://github.com/labzefry/oneQay/actions/runs/50518384501/job/155877962883) 3,49/4,65 dan 3,50/3,98. Tidak mengukur jaringan, database, login, katalog atau transaksi production. Tidak ada APK baru. Uji perangkat fisik dan penerimaan 429 pada klien web dan native masih diperlukan.
 
 ## Jurnal
 
