@@ -69,7 +69,12 @@ jobs:
               print(f'{path} n={len(ms)} p50={statistics.median(ms):.2f}ms p95={sorted(ms)[28]:.2f}ms bytes={len(body)}')
           PY
       - name: Run application regressions
-        run: composer test
+        run: |
+          set -euo pipefail
+          git grep -lE '12[.]74[.]0|11[.]5[.]1' HEAD -- ':/*.php' ':/.github/workflows/*.yml' ':/*.sh' || test $? -eq 1
+          result="$RUNNER_TEMP/backend-regression.log"
+          composer test 2>&1 | tee "$result"
+          grep -Fxq 'M7.1 application regression passed.' "$result"
       - name: Audit locked dependencies
         if: ${{ !cancelled() }}
         run: composer audit --locked --no-interaction
