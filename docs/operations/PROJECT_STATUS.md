@@ -1,5 +1,9 @@
 # Status dan progres oneQay
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend](https://github.com/labzefry/oneQay/actions/runs/50517855416) pada 05d63cc1afff7dea01e2d42ce04e799cb7b0063b lulus untuk PHP 8.2 dan 8.4. Audit Composer, M7.1, 314 assertion migrasi, isolasi tenant, sesi, kredensial dan TOTP dijalankan di CI. Pemeriksaan ini terpisah dari keseluruhan syarat PR dan uji penerimaan perangkat. Belum ada aktivasi, persetujuan, merge atau deployment ke oneQayDev.
+
 Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin.
 
 ## Checkpoint 6 Desember 2026 WIB
