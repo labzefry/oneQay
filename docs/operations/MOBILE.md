@@ -1,5 +1,9 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [Kontrak usulan](MOBILE_BACKEND_CONTRACT.md). Verifikasi melalui [workflow](../../.github/workflows/mobile-backend-check.yml) di runner sementara dengan SQLite. Jalankan composer install, composer audit --locked dan composer test dari apps/web dalam lingkungan CI dengan APP_ENV=testing dan ONEQAY_RUNTIME_CLASS=ci. Wajib periksa tanda selesai M7.1. Uji TOTP menggunakan 27 migrasi inti. Tes historis Sprint 26 menggunakan salinan sembilan migrasi pertamanya. Kontrak mobile native dan otorisasi dari server tetap menunggu review.
+
 ## Satu aplikasi untuk seluruh peran
 
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
