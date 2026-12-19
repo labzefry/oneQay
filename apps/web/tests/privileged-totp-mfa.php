@@ -231,6 +231,9 @@ $send = static function (
         ],
     );
     $response = $kernel->handle($request);
+    if ($response->getStatusCode() === 429) {
+        fwrite(STDERR, 'Synthetic throttle response 429. Retry-After seconds '.(int) $response->headers->get('Retry-After').PHP_EOL);
+    }
     $kernel->terminate($request, $response);
     $refreshCookie($response, $cookieName, $cookie);
 
@@ -328,7 +331,7 @@ $assert(($factor->last_accepted_time_step ?? null) === null, 'pending factor une
 // Repeated start must reuse the same pending secret instead of replacing it.
 $response = $send($kernel, 'POST', '/auth/mfa/totp/enrollment/start', $cookieName, $cookie, [], $csrf);
 $issuedAgain = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
-$assert($response->getStatusCode() === 200, 'repeated enrollment start failed');
+$assert($response->getStatusCode() === 200, 'repeated enrollment start failed, status '.$response->getStatusCode());
 $assert(is_string($issuedAgain['secret'] ?? null) && hash_equals($secret, $issuedAgain['secret']), 'pending enrollment secret was replaced');
 
 $code = $totpCode($secret, $fakeClock->now);
