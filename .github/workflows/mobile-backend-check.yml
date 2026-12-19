@@ -1,0 +1,82 @@
+name: Mobile backend verification
+on:
+  push:
+    branches: [agent/mobile-backend-contract]
+    paths: ['apps/web/**', '.github/workflows/mobile-backend-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+        shell: bash
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8712
+      ONEQAY_RUNTIME_CLASS: ci
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Resolve security update in disposable checkout
+        run: |
+          set -euo pipefail
+          composer update guzzlehttp/guzzle:^7.19.1 --with-dependencies --minimal-changes --no-plugins --no-scripts --no-install --no-interaction --no-audit
+          git diff --stat -- composer.lock
+          python3 - <<'PY'
+          import json, subprocess, os, base64
+          def index(data):
+              return {p['name']:p for k in ['packages','packages-dev'] for p in data[k]}
+          original=index(json.loads(subprocess.check_output(['git','show','HEAD:apps/web/composer.lock'])))
+          candidate=index(json.load(open('composer.lock')))
+          assert original.keys()==candidate.keys()
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as report:
+              for name,package in candidate.items():
+                  if package != original[name]:
+                      assert name.startswith('guzzlehttp/') or name=='vlucas/phpdotenv'
+                      print(name,original[name]['version'],package['version'])
+                      print('    '+base64.b64encode(json.dumps(package).encode()).decode(),file=report)
+          PY
+          sha256sum composer.lock
+      - name: Verify lock and install isolated dependencies
+        run: |
+          set -euo pipefail
+          php -v
+          composer validate --no-check-publish
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
+      - name: Measure anonymous routes on loopback only
+        run: |
+          set -euo pipefail
+          php -d opcache.enable_cli=1 -S 127.0.0.1:8712 -t public public/index.php > "$RUNNER_TEMP/mobile-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 3 --retry-connrefused --max-time 5 "$APP_URL/health/live" >/dev/null
+          python3 - <<'PY'
+          import urllib.request as http, json, time, statistics
+          class NoRedirect(http.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client=http.build_opener(http.ProxyHandler({}), NoRedirect())
+          for path,expected in [('health/live','ok'),('health/ready','ready')]:
+              ms=[]
+              for i in range(31):
+                  start=time.perf_counter()
+                  with client.open('http://127.0.0.1:8712/'+path,timeout=4) as r:
+                      body=r.read(4097)
+                      assert r.status==200 and len(body)<=4096 and r.headers.get_content_type()=='application/json'
+                      result=json.loads(body)
+                      assert result['status']==expected and result['service']=='oneqay-web'
+                      assert set(result)=={'status','service','correlation_id'}
+                  if i: ms.append((time.perf_counter()-start)*1000)
+              print(f'{path} n={len(ms)} p50={statistics.median(ms):.2f}ms p95={sorted(ms)[28]:.2f}ms bytes={len(body)}')
+          PY
+      - name: Audit locked dependencies
+        run: composer audit --locked --no-interaction
