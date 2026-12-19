@@ -79,9 +79,7 @@ jobs:
           set -euo pipefail
           result="$RUNNER_TEMP/mobile-fixtures.log"
           php ../../tests/migration.php 2>&1 | tee "$result"
-          grep -Eq '^Migration Governance and Safety tests passed: [1-9][0-9]* assertions[.]
-        if: ${{ !cancelled() }}
-        run: composer audit --locked --no-interaction "$result"
+          grep -Eq '^Migration Governance and Safety tests passed: [1-9][0-9]* assertions[.]$' "$result"
           php tests/tenant-isolation.php 2>&1 | tee "$result"
           grep -Fxq 'M7.2 tenant isolation regression passed with Sprint 28 enrollment-schema preservation.' "$result"
           php tests/identity-credential-verification.php 2>&1 | tee "$result"
