@@ -8,7 +8,7 @@ import subprocess
 BASE = 'a822b5db61bcd3e0805797940c6ba4770d13bf69'
 APP = '5c284484127384dd1448773199859a6c048d8134'
 PREVIOUS = '238ca6bc3aa08ece3d013bbabfcdd3b7daa0916f'
-WORKSPACE = '2fd044a2c4d9b76ba1359b195235c1be8d798e37'
+WORKSPACE = 'c48d6eb49ceab971bb587e849882a761a530c7d0'
 REPO = 'labzefry/oneQay'
 
 
@@ -32,7 +32,7 @@ git('merge-base', '--is-ancestor', BASE, APP)
 git('merge-base', '--is-ancestor', APP, PREVIOUS)
 git('merge-base', '--is-ancestor', PREVIOUS, WORKSPACE)
 git('merge-base', '--is-ancestor', WORKSPACE, head)
-# Only the verifier may change after the frozen QA-03 commit.
+# Only the verifier may change after the frozen PRINT-01 commit.
 git('diff', '--exit-code', WORKSPACE, head, '--', '.', ':(exclude)tools/ci/verify-register-successor.py')
 git('diff', '--exit-code', PREVIOUS, WORKSPACE, '--', '.github', 'tools/ci',
     ':(exclude)tools/ci/verify-register-successor.py')
