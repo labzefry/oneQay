@@ -1,0 +1,48 @@
+# Kontrak backend oneQay Mobile untuk ditinjau
+
+MOB-ANDROID · Usulan lintas platform dari [pilot #1002](https://github.com/labzefry/oneQay/pull/1002) · 19 Desember 2026 WIB. Dasar a822b5db61bcd3e0805797940c6ba4770d13bf69. Ikuti [MOBILE.md](MOBILE.md) untuk satu aplikasi dan dua ruang kerja. Dokumen ini tidak mengaktifkan rute, klien, izin atau transaksi. Nama field di bawah merupakan kebutuhan informasi, belum menjadi format jaringan.
+
+## Bukti yang bisa diuji
+
+| Operasi saat ini | Batas pemakaian |
+| --- | --- |
+| GET /health/live dan GET /health/ready | [Rute](../../apps/web/routes/web.php) dan [controller](../../apps/web/app/Delivery/Http/HealthController.php). Status ok dan ready teramati pada oneQayDev. Tidak menguji akses data atau worker. |
+| POST /auth/login dan POST /auth/logout | [Sesi web](../../apps/web/app/Delivery/Http/Identity/FirstPartySessionController.php) termasuk keadaan MFA tertunda. Jangan menyalin cookie atau menganggap sesi web memberi akses native. |
+| POST /api/pos/desktop/v3/login, GET /api/pos/desktop/v2/snapshot dan POST /api/pos/desktop/v2/sync | [Provider desktop](../../apps/web/app/Providers/DesktopPosServiceProvider.php). Kontrak Windows. Tanpa penggunaan token, lease atau identitas Windows dari Android. |
+
+Pemeriksaan publik dari Bash dengan curl dan jq. Tidak memakai kredensial, tidak mengikuti pengalihan dan tidak mencetak badan respons.
+
+~~~bash
+set -euo pipefail
+for item in live:ok ready:ready; do
+  path=${item%:*}
+  curl -q --proto '=https' --max-time 15 --max-filesize 8192 -fsS \
+    -w '\n%{http_code}' "https://oneqaydev.n07.my.id/health/$path" |
+    jq -es --arg expected "${item#*:}" 'length == 2 and .[1] == 200 and .[0].status == $expected' >/dev/null
+  echo "$path OK"
+done
+~~~
+
+## Keputusan yang diperlukan sebelum koneksi native
+
+Tim backend dan platform meninjau satu kontrak bersama. Catat metode, rute aktual, versi, masa dukungan, identitas klien, pembatasan laju, audit, dan contoh sintetis untuk tiap operasi yang disetujui. Jangan menebak URL dari nama operasi. Tanpa keputusan tersebut, pertahankan data uji lokal terpisah.
+
+| Operasi | Hasil minimum dari server | Perilaku klien saat ditolak |
+| --- | --- | --- |
+| Masuk dan faktor kedua | Sesi perangkat dengan masa berlaku atau tantangan terbatas. OTP opsional secara bawaan untuk akun yang memenuhi kebijakan. Pertahankan kewajiban untuk akun istimewa. | Selama tantangan tertunda jangan berikan data bisnis. Tolak kode salah, kedaluwarsa, dan pemakaian ulang. |
+| Konteks dan pencabutan | Identitas, tenant, outlet, ruang dan izin per tindakan, versi izin, masa berlaku dan pencabutan sesi. Server memeriksa lagi setiap permintaan. | Tanpa izin tutup akses. Satu ruang langsung dibuka. Dua ruang menampilkan pilihan. Bersihkan riwayat dan lindungi cache saat izin berubah. |
+| Katalog dan foto | Produk dalam lingkup outlet, nominal atomik, mata uang dan skala, stok, versi foto atau tanda penghapusan, waktu sinkron dan penanda halaman. | Jangan tampilkan data tenant lain. Hapus foto usang termasuk setelah akses dicabut. |
+| Laporan Office | Rentang waktu, zona waktu outlet, definisi penjualan dan pembatalan yang sama dengan web serta rincian menurut izin. | Tolak akses kasir tanpa izin laporan, termasuk tautan langsung. |
+| Pembayaran dan status | Identitas shift, kunci idempotensi persisten, status final dan referensi struk yang dapat direkonsiliasi. | Jika status tidak diketahui, tahan perpindahan, jangan menerbitkan kunci baru. Transaksi offline tetap mati. |
+| Keluar perangkat bersama | Batalkan otoritas sesi di server. | Hapus rahasia sesi dan riwayat. Karantina keranjang terikat pemilik, tenant, outlet, hak dan shift. |
+
+## Skenario penerimaan di sandbox
+
+1. Uji profil Office, kasir, gabungan, kosong dan dicabut. Saat izin dicabut ulangi permintaan langsung dan buka tautan lama. Pastikan tidak ada data yang terbaca. Periksa login tanpa tantangan, aktivasi mandiri, tantangan wajib dan logout.
+2. Gunakan dua tenant dengan ID produk sama. Ganti foto di Office, sinkronkan POS, lalu hapus foto. Ulangi saat jaringan lambat dan setelah proses mati. Pastikan foto dan keranjang tetap terpisah.
+3. Dengan harga sintetis 18500 atomik dan skala 0, beli dua unit tanpa potongan atau pajak. Putus koneksi setelah commit, mulai ulang dan rekonsiliasi kunci yang sama. Harus ada satu struk, satu perubahan stok dua unit dan satu penjualan sebesar 37000 di Office untuk outlet dan zona waktu yang sama.
+4. Simpan bukti terpisah untuk simulasi, perangkat, sandbox dan aktivasi. Catat SHA sumber, hash artefak, versi API, status worker, receipt privat yang disamarkan, backup dan hasil rehearsal rollback. Jangan sertakan identitas pelanggan atau rahasia.
+
+## Keputusan rilis
+
+Pemilik backend dan keamanan memverifikasi skenario sebelum aktivasi terbatas. Hentikan perluasan jika ada sesi lintas tenant, pembayaran ganda, atau selisih laporan. Matikan akses mobile melalui mekanisme server yang telah diuji, pertahankan catatan transaksi, rekonsiliasi operasi tertunda dan pulihkan rilis sebelumnya sesuai prosedur operator. Usulan dokumen ini sendiri cukup dibatalkan dengan revert tanpa perubahan hosting.
