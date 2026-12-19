@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import OrderMode from '../../../../../../packages/ui-theme/OrderMode.vue'
+import PrintRoutes from '../../components/PrintRoutes.vue'
+import type { Kitchen, PaidOrder } from '../../paid-order'
 import NumericInput from "../../components/NumericInput.vue";
 import { formatMoney as displayMoney } from "../../business-money";
 import { t, locale } from "../../i18n";
@@ -45,6 +48,7 @@ type SaleReceipt = {
 const props = defineProps<{
     scope: { tenant_id: string; organization_id: string; outlet_id: string; device_id: string };
     active_shift_id: string | null;
+    printing?: { kitchens: Kitchen[]; categories: Record<string,string> };
     catalog: CatalogItem[];
     sale_endpoint: string;
     qr_orders_url?: string|null;
@@ -93,6 +97,9 @@ const totalAtomic = computed(() => cartLines.value.reduce(
 
 const totalUnits = computed(() => cartLines.value.reduce((total, line) => total + line.quantity, 0));
 
+const mode = ref<PaidOrder['mode']>('dine_in')
+const printedOrder = ref<PaidOrder|null>(null)
+const printer = ref<InstanceType<typeof PrintRoutes>|null>(null)
 const catalogNames = new Map(props.catalog.map((item) => [item.product_id, item.display_name]));
 
 const receiptUnitCount = computed(() => receipt.value?.lines.reduce(
@@ -104,7 +111,7 @@ const receiptProductName = (productId: string): string => catalogNames.get(produ
 
 const printReceipt = (): void => {
     if (!receipt.value) return;
-    window.print();
+    if (printedOrder.value) void printer.value?.issue(printedOrder.value,true);
 };
 
 const startNextSale = (): void => {
@@ -187,6 +194,7 @@ const checkout = async (): Promise<void> => {
     saleProgress.value = 'idle';
     message.value = '';
     receipt.value = null;
+    printedOrder.value = null;
 
     if (!props.active_shift_id) {
         message.value = 'Shift aktif pada device ini diperlukan sebelum transaksi dapat diproses.';
@@ -220,6 +228,7 @@ const checkout = async (): Promise<void> => {
     saleProgress.value = 'running';
     const controller = new AbortController(); checkoutController = controller;
     const timer = window.setTimeout(() => controller.abort(), 30000);
+    const paidMode=mode.value
     const submittedLines = cartLines.value.map((line) => ({
         product_id: line.item.product_id,
         quantity: line.quantity,
@@ -285,6 +294,22 @@ const checkout = async (): Promise<void> => {
         cart.value = {};
         tendered.value = '';
         message.value = 'Transaksi berhasil diselesaikan.';
+        mode.value='dine_in'
+        // Printing cannot change the successful payment outcome.
+        try {
+            const order:PaidOrder = {
+                id:payload.sale_id,mode:paidMode,tender:payload.tender_category,
+                total:formatAtomic(payload.total.atomic_units,payload.total.currency,payload.total.scale),
+                change:formatAtomic(payload.change.atomic_units,payload.change.currency,payload.change.scale),
+                lines:payload.lines.map(line=>({
+                    name:receiptProductName(line.product_id),quantity:line.quantity,
+                    category:props.printing?.categories[line.product_id]??'',
+                    amount:formatAtomic(line.line_total.atomic_units,line.line_total.currency,line.line_total.scale)
+                }))
+            }
+            printedOrder.value=order
+            void printer.value?.issue(order)
+        } catch { message.value += ' Periksa hasil cetak.' }
     } catch {
         unresolvedSale.value = true;
         saleProgress.value = 'unknown';
@@ -350,6 +375,8 @@ const checkout = async (): Promise<void> => {
             </section>
 
             <aside id="current-order" tabindex="-1" class="panel cart-panel">
+                <OrderMode v-model="mode" :language="locale" :disabled="submitting || unresolvedSale"/>
+                <PrintRoutes ref="printer" :language="locale" :kitchens="printing?.kitchens ?? []"/>
                 <a class="register-jump" href="#product-search">{{ t('Cari produk') }}</a>
                 <div class="panel-heading">
                     <div><p class="eyebrow">{{ t("Current transaction") }}</p><h2>{{ t("Keranjang") }}</h2></div>
@@ -395,6 +422,7 @@ const checkout = async (): Promise<void> => {
                     <div>
                         <p class="eyebrow">{{ t("Authoritative receipt") }}</p>
                         <h2>{{ t("Sale completed") }}</h2>
+                        <strong>{{ printedOrder?.mode==='take_away'?'Take Away':'Dine In' }}</strong>
                         <p class="receipt-subtitle">{{ t("Financial lines below come from the server-completed sale receipt, not from a client-side cart estimate.") }}</p>
                     </div>
                     <span class="receipt-status">{{ t("COMPLETED") }}</span>

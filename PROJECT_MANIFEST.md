@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Kandidat Windows 0.2.8 dan Web responsif. Tambahan respons settlement QR. Tidak ada migrasi atau kenaikan versi distribusi.
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 POS 0.2.8 kandidat, patch frontend, spooler dan tes. API, skema dan versi distribusi tidak berubah.

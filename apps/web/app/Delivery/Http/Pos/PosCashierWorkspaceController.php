@@ -35,6 +35,8 @@ final class PosCashierWorkspaceController
             ]);
 
             return Inertia::render('Pos/Cashier', [
+                'printing' => app(\App\Infrastructure\Pos\CashierPrintRoutes::class)->read(
+                    $snapshot->tenantId(), $snapshot->organizationId(), $snapshot->outletId()),
                 'scope' => [
                     'tenant_id' => $snapshot->tenantId(),
                     'organization_id' => $snapshot->organizationId(),

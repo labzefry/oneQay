@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Pilot termal fisik, perangkat mobile dan installer Windows masih terbuka. Lihat docs/operations/PRINT_2026-12-19.md sebelum aktivasi.
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Hasil di docs/operations/WINDOWS_QA_2026-12-19.md. Pilot printer fisik, WebView2 dengan backend native pada perangkat kasir dan konfigurasi khusus pelanggan tetap terbuka.

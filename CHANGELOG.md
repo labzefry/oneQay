@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Kasir dan pesanan QR. Dine In / Take Away, struk, checklist, tiket dapur per kategori dan pemotong per printer. [Jurnal](docs/operations/PRINT_2026-12-19.md).
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 POS menutup fitur yang dicabut saat refresh, membedakan kegagalan printer dan memeriksa EndPagePrinter. Matriks peran Web dan uji Windows ditambahkan.

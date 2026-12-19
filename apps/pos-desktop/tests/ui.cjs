@@ -11,7 +11,7 @@ const host=http.createServer((req,res)=>{let filename=path.resolve(base,'.'+new 
  await page.addInitScript(()=>{
   const names=['Kopi susu gula aren','Americano','Matcha latte','Roti cokelat','Croissant butter','Air mineral','Es cokelat','Donat klasik','Teh melati'];const now=Math.floor(Date.now()/1000);
   let signedIn=false,locked=true,autoLock=300;
-  const state={shift:null,kitchen_printers:{},kitchen_jobs:[],metrics:{gross:0,count:0,accepted:0,waiting:0,buckets:Array(12).fill(0)},snapshot:{protocol:2,cashier_name:'Maya Putri',settings:{menu_guest_ordering_enabled:true,cashier_membership_enabled:true,auto_lock_seconds:300,show_logo:false,logo:null,footer:'Terima kasih. Sampai jumpa!',kitchens:[{id:'bar',name:'Bar minuman',categories:['Kopi & minuman']}]},scope:{tenant_id:'fixture',identity_id:'cashier',organization_id:'store',outlet_id:'outlet',device_id:'device'},shift_id:'shift',expires_at:now+28000,server_time:now,issued_at:now,business_name:'Kedai Nusantara',currency_symbol:'Rp',can_count:true,catalog_revision:'fixture'},products:names.map((name,i)=>({id:'p'+i,name,price:[22000,18000,26000,12000,18000,6000,24000,10000,8000][i],currency:'IDR',scale:0,stock:20-i,barcode:'89900'+i,category:i<3?'Kopi & minuman':i<6?'Roti & snack':'Minuman'})),operations:[],settings:{transport:'windows',queue:'POS-80 USB',host:'',port:9100,paper_mm:80,drawer_enabled:false,auto_print:false},last_server_at:now,pending:0,review:0,authorized:true,lease_remaining:28000};
+  const state={shift:null,kitchen_printers:{bar:{transport:"windows",queue:"Synthetic Bar",paper_mm:58,auto_print:true}},kitchen_jobs:[],metrics:{gross:0,count:0,accepted:0,waiting:0,buckets:Array(12).fill(0)},snapshot:{protocol:2,cashier_name:'Maya Putri',settings:{menu_guest_ordering_enabled:true,cashier_membership_enabled:true,auto_lock_seconds:300,show_logo:false,logo:null,footer:'Terima kasih. Sampai jumpa!',kitchens:[{id:'bar',name:'Bar minuman',categories:['Kopi & minuman']}]},scope:{tenant_id:'fixture',identity_id:'cashier',organization_id:'store',outlet_id:'outlet',device_id:'device'},shift_id:'shift',expires_at:now+28000,server_time:now,issued_at:now,business_name:'Kedai Nusantara',currency_symbol:'Rp',can_count:true,catalog_revision:'fixture'},products:names.map((name,i)=>({id:'p'+i,name,price:[22000,18000,26000,12000,18000,6000,24000,10000,8000][i],currency:'IDR',scale:0,stock:20-i,barcode:'89900'+i,category:i<3?'Kopi & minuman':i<6?'Roti & snack':'Minuman'})),operations:[],settings:{transport:'windows',queue:'POS-80 USB',host:'',port:9100,paper_mm:80,drawer_enabled:false,auto_print:true},last_server_at:now,pending:0,review:0,authorized:true,lease_remaining:28000};
   window.__QR_PAYMENT_CALLS=[];
   window.__TAURI_INTERNALS__={invoke:async(cmd,args)=>{
    args=args?JSON.parse(JSON.stringify(args)):args;
@@ -49,7 +49,15 @@ const host=http.createServer((req,res)=>{let filename=path.resolve(base,'.'+new 
    }
    if(cmd==='workspace')return structuredClone(state);
    if(cmd==='save_printer'){state.settings=args.settings;return structuredClone(state)}
-   if(cmd==='commit'){const lines=args.lines.map(l=>({...l,...state.products.find(p=>p.id===l.product_id)}));const total=lines.reduce((n,l)=>n+l.price*l.quantity,0);state.operations.unshift({operation:{operation_id:args.id,kind:args.kind,created_at:now,lease_id:'lease',lines:args.lines,tendered:args.tendered},state:'pending',total,receipt:{business:'Kedai Nusantara',cashier:'Maya Putri',table:args.table,order:args.order,footer:state.snapshot.settings.footer,lines:lines.map(l=>({name:l.name,quantity:l.quantity,price:l.price})),total,tendered:args.tendered,change:args.tendered-total,currency:'IDR',scale:0}});state.pending++;state.metrics.gross+=total;state.metrics.count++;state.metrics.waiting+=total;state.metrics.buckets[4]+=total;return structuredClone(state)}
+   if(cmd==='print_kitchen'){
+     window.__printedKitchen=args.id
+     state.kitchen_jobs.find(j=>j.id===args.id).state='done'
+     return structuredClone(state)
+   }
+   if(cmd==='commit'){
+     window.__serviceMode=args.serviceMode
+     state.kitchen_jobs.push({id:'job-bar',operation_id:args.id,state:'queued',kitchen_id:'bar'})
+     const lines=args.lines.map(l=>({...l,...state.products.find(p=>p.id===l.product_id)}));const total=lines.reduce((n,l)=>n+l.price*l.quantity,0);state.operations.unshift({operation:{operation_id:args.id,kind:args.kind,created_at:now,lease_id:'lease',lines:args.lines,tendered:args.tendered},state:'pending',total,receipt:{service_mode:args.serviceMode,business:'Kedai Nusantara',cashier:'Maya Putri',table:args.table,order:args.order,footer:state.snapshot.settings.footer,lines:lines.map(l=>({name:l.name,quantity:l.quantity,price:l.price})),total,tendered:args.tendered,change:args.tendered-total,currency:'IDR',scale:0}});state.pending++;state.metrics.gross+=total;state.metrics.count++;state.metrics.waiting+=total;state.metrics.buckets[4]+=total;return structuredClone(state)}
    if(cmd==='print_receipt'){
      if(window.__printFailure)throw window.__printFailure
      window.__printedCopy=args.duplicate
@@ -69,8 +77,13 @@ const host=http.createServer((req,res)=>{let filename=path.resolve(base,'.'+new 
  await toggle.press('Space')
  if(!await rail.isVisible() || await toggle.getAttribute('aria-expanded') !== 'true') throw Error('Navigation did not reopen')
  if(await rail.evaluate(el=>el.getBoundingClientRect().bottom>window.innerHeight+1)) throw Error('Navigation exceeds window')
- await assertPayContrast(page);await page.getByRole('button',{name:/Croissant butter/}).click();await page.getByLabel('Nomor meja').fill('04');await page.getByLabel('Nomor order').fill('A-001');await page.screenshot({path:path.join(artifacts,'pos-checkout.png'),fullPage:true});
+ await assertPayContrast(page);await page.getByRole('button',{name:/Croissant butter/}).click();await page.getByRole('button',{name:'Take Away',exact:true}).click()
+ if(!await page.getByLabel('Nomor meja').isDisabled()) throw Error('Table still enabled')
+ await page.getByRole('button',{name:'Dine In',exact:true}).click()
+ await page.getByLabel('Nomor meja').fill('04');await page.getByLabel('Nomor order').fill('A-001');await page.screenshot({path:path.join(artifacts,'pos-checkout.png'),fullPage:true});
  await page.getByRole('button',{name:'Bayar tunai'}).click();await page.locator('.cash-input').fill('1.5');if(await page.getByRole('button',{name:'Konfirmasi & simpan'}).isEnabled())throw Error('Fractional IDR accepted');await page.locator('.cash-input').fill('50000');await page.getByRole('button',{name:'Konfirmasi & simpan'}).click();await page.getByRole('heading',{name:'Transaksi tersimpan'}).waitFor();await page.screenshot({path:path.join(artifacts,'pos-receipt.png')});await page.getByText('Maya Putri',{exact:true}).last().waitFor();await page.getByText('Terima kasih. Sampai jumpa!',{exact:true}).waitFor();if (port) fs.writeFileSync(process.env.ONEQAY_TEST_RECEIPT,await page.locator('.receipt-paper').innerText())
+ await page.waitForFunction(()=>window.__printedKitchen==='job-bar' && window.__printedCopy===false && window.__serviceMode==='dine_in')
+ console.log('AUTO_PRINT_PASS cashier + kitchen')
  const receiptDialog=page.locator('.receipt-modal')
  for(const code of ['PRINT_NETWORK_UNAVAILABLE','PRINT_NETWORK_WRITE_FAILED','PRINT_SPOOL_UNCERTAIN_CHECK_PRINTER']){
    await page.evaluate(value=>{window.__printFailure=value},code)

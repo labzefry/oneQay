@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Windows RAW ESC/POS USB/Bluetooth via driver atau LAN TCP. Web Serial atau dialog sistem. 58/80 mm. Mobile diuji sebagai layout 360 px, belum pada perangkat fisik. [Bukti](PRINT_2026-12-19.md).
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Windows WebView2 159.0.4402.55 dengan IPC sintetis, PDF 58/80 mm dan spooler PDF A4. Web SQLite 256 kombinasi. Belum ada perangkat termal. Android, Huawei, iPhone, iPad dan TV tidak diubah.

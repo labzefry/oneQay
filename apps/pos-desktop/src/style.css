@@ -49,3 +49,5 @@ button{font-size:14px;min-height:44px}
     }
     .checkout-layout .search-box kbd { display: none; }
 }
+
+.order-mode-wrap{padding:6px 16px;flex:none}.oq-register .cart-panel:has(.order-mode-wrap){overflow-y:auto}

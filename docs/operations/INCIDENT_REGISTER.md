@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Kontras tombol Hubungkan mengikuti warna bawaan browser pada 360 dan 1366 px. Tetapkan permukaan navy dan teks putih. Pisahkan kegagalan printer dari status pembayaran. [Jurnal](PRINT_2026-12-19.md).
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Tes manajer masih menghitung delapan modul dan kegagalan PHP berstatus 0. Kunci sembilan nama termasuk menu-book dan tangani pengecualian dengan exit 1. Perbaiki tab kedaluwarsa, pesan printer dan kegagalan EndPagePrinter. PowerShell Windows menolak skrip lokal sehingga uji memakai pwsh 7 tanpa mengubah kebijakan. Driver PDF memilih A4, ukuran struk diuji terpisah. [Jurnal](WINDOWS_QA_2026-12-19.md).

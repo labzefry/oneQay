@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Settlement QR pertama yang berhasil menyertakan settlement.print untuk cetak lokal dari hasil transaksi server. Replay tidak menyertakan tiket. Tidak ada parameter HTTP baru. Mode layanan adalah metadata cetak lokal.
+
 ## 2026-11-05 — Windows POS 0.2.8 candidate: persistent cashier login and lock controls
 
 ## PHOTO-01 · Kandidat 18 Desember 2026

@@ -1,3 +1,7 @@
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Mulai dari [jurnal cetak](PRINT_2026-12-19.md) dan status Actions PR #1001. Jangan bayar ulang jika cetak gagal.
+
 ## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Periksa head PR #1001 dan [jurnal uji](WINDOWS_QA_2026-12-19.md) sebelum pilot. Bedakan WebView2 dengan IPC sintetis dari installer dan cetak fisik.

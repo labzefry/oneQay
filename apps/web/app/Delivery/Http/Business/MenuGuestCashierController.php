@@ -56,8 +56,10 @@ final readonly class MenuGuestCashierController
     {
         return $this->respond($r,function() {
             // Authorization is checked before rendering, not via a synthetic customer lookup.
-            $this->access->require('pos.sale.complete');
+            $scope = $this->access->require('pos.sale.complete');
             return Inertia::render('Business/MenuGuestOrders',[
+                'printing'=>app(\App\Infrastructure\Pos\CashierPrintRoutes::class)->read(
+                    $scope->tenantId()->value(), $scope->organizationId()->value(), $scope->outletId()?->value()),
                 'settlement_enabled'=>(bool)config('oneqay.pos_sale_completion.enabled',false),
                 'membership_enabled'=>(bool)config('cashier_membership.enabled',false),
             ]);
