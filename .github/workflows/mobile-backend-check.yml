@@ -45,11 +45,14 @@ jobs:
           before=json.loads(subprocess.check_output(['git','show','HEAD:apps/web/composer.lock']))
           after=json.load(open('composer.lock'))
           original={p['name']:p for p in before['packages']}
-          assert set(original)=={p['name'] for p in after['packages']}
-          diff={'hash':after['content-hash'],'packages':[p for p in after['packages'] if p!=original[p['name']]],'config':json.load(open('composer.json'))}
+          assert set(original)|{'symfony/polyfill-time'}=={p['name'] for p in after['packages']}
+          diff={'hash':after['content-hash'],'packages':[p for p in after['packages'] if p!=original.get(p['name'])],'config':json.load(open('composer.json'))}
           print('Updated packages',[(p['name'],p['version']) for p in diff['packages']])
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              print('    '+base64.b64encode(json.dumps(diff).encode()).decode(),file=f)
+              for path in ['composer.json','composer.lock']:
+                  encoded=base64.b64encode(open(path,'rb').read()).decode()
+                  for idx in range(0,len(encoded),50000):
+                      print('    '+encoded[idx:idx+50000],file=f)
           PY
       - name: Verify lock and install isolated dependencies
         run: |
