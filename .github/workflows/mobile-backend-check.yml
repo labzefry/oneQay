@@ -2,7 +2,7 @@ name: Mobile backend verification
 on:
   push:
     branches: [agent/mobile-backend-contract]
-    paths: ['apps/web/**', '.github/workflows/mobile-backend-check.yml']
+    paths: ['apps/web/**', 'tests/migration.php', 'src/SchemaPlanning/**', '.github/workflows/mobile-backend-check.yml']
 permissions:
   contents: read
 jobs:
@@ -71,10 +71,25 @@ jobs:
       - name: Run application regressions
         run: |
           set -euo pipefail
-          git grep -lE '12[.]74[.]0|11[.]5[.]1' HEAD -- ':/*.php' ':/.github/workflows/*.yml' ':/*.sh' || test $? -eq 1
           result="$RUNNER_TEMP/backend-regression.log"
           composer test 2>&1 | tee "$result"
           grep -Fxq 'M7.1 application regression passed.' "$result"
+      - name: Check isolated authentication, tenancy and migration fixtures
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/mobile-fixtures.log"
+          php ../../tests/migration.php 2>&1 | tee "$result"
+          grep -Eq '^Migration Governance and Safety tests passed: [1-9][0-9]* assertions[.]
+        if: ${{ !cancelled() }}
+        run: composer audit --locked --no-interaction "$result"
+          php tests/tenant-isolation.php 2>&1 | tee "$result"
+          grep -Fxq 'M7.2 tenant isolation regression passed with Sprint 28 enrollment-schema preservation.' "$result"
+          php tests/identity-credential-verification.php 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 26 identity credential verification regression passed.' "$result"
+          php tests/first-party-session-establishment.php 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 27 first-party session establishment regression passed.' "$result"
+          php tests/privileged-totp-mfa.php 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 30 privileged TOTP MFA regression passed.' "$result"
       - name: Audit locked dependencies
         if: ${{ !cancelled() }}
         run: composer audit --locked --no-interaction
