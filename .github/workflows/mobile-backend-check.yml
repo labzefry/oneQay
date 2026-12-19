@@ -26,6 +26,31 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Resolve affected packages on runner for review
+        run: |
+          set -euo pipefail
+          composer require --no-plugins --no-scripts --no-update 'laravel/framework:^12.76' 'spomky-labs/otphp:^11.5.1'
+          composer update laravel/framework league/commonmark nesbot/carbon spomky-labs/otphp symfony/error-handler symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing vlucas/phpdotenv -W --minimal-changes --no-interaction --no-install --no-scripts --no-plugins --no-audit
+          python3 - <<'PY'
+          import json,os,base64
+          packages={p['name']:p['version'].lstrip('v') for p in json.load(open('composer.lock'))['packages']}
+          config=json.load(open('composer.json'))
+          for key in ['laravel/framework','spomky-labs/otphp']:
+              config['require'][key]=packages[key]
+          open('composer.json','w').write(json.dumps(config,indent=2)+'\n')
+          PY
+          composer update --lock --no-install --no-scripts --no-plugins --no-interaction --no-audit
+          python3 - <<'PY'
+          import json,os,base64,subprocess
+          before=json.loads(subprocess.check_output(['git','show','HEAD:apps/web/composer.lock']))
+          after=json.load(open('composer.lock'))
+          original={p['name']:p for p in before['packages']}
+          assert set(original)=={p['name'] for p in after['packages']}
+          diff={'hash':after['content-hash'],'packages':[p for p in after['packages'] if p!=original[p['name']]],'config':json.load(open('composer.json'))}
+          print('Updated packages',[(p['name'],p['version']) for p in diff['packages']])
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('    '+base64.b64encode(json.dumps(diff).encode()).decode(),file=f)
+          PY
       - name: Verify lock and install isolated dependencies
         run: |
           set -euo pipefail
@@ -59,5 +84,8 @@ jobs:
                   if i: ms.append((time.perf_counter()-start)*1000)
               print(f'{path} n={len(ms)} p50={statistics.median(ms):.2f}ms p95={sorted(ms)[28]:.2f}ms bytes={len(body)}')
           PY
+      - name: Run application regressions
+        run: composer test
       - name: Audit locked dependencies
+        if: ${{ !cancelled() }}
         run: composer audit --locked --no-interaction
