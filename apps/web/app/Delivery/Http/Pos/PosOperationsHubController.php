@@ -37,8 +37,37 @@ final class PosOperationsHubController
         $correlationId = (string) $request->attributes->get('oneqay.correlation_id', 'correlation-missing');
 
         try {
+            $mobile = $request->header('Accept') === 'application/vnd.oneqay.mobile.v1+json';
+            if ($mobile) {
+                abort_unless(config('oneqay.mobile_context_v1') === true && $request->isSecure(), 404);
+            }
             $context=app(\App\Application\Organization\OrganizationalContextStore::class)->current();
             $profile=$context?app(\App\Infrastructure\BusinessExperience\LaravelBusinessDomains::class)->profile($context->tenantId()->value()):null;
+            if ($mobile) {
+                // Service businesses have a different workspace. Never fall through to a retail context.
+                if (!$context || !$profile || in_array($profile['business_type'], \App\Application\BusinessExperience\ServiceWorkflow::MODULES, true)) {
+                    return $this->mobileDenied($correlationId);
+                }
+                $snapshot = $this->hub->view();
+                $delivered = [];
+                if (Route::has('pos.reporting.sales-summary')) $delivered[] = 'sales_summary';
+                if (Route::has('pos.cashier.workspace')) $delivered[] = 'cashier';
+                $spaces = $snapshot->mobileWorkspaces($delivered);
+                if ($spaces === []) return $this->mobileDenied($correlationId);
+
+                // Do not load readiness, transactions, platform permissions or financial facts here.
+                return response()->json([
+                    'version' => 1,
+                    'scope' => [
+                        'identity_id' => $context->identityId()->value(),
+                        'tenant_id' => $snapshot->tenantId(),
+                        'organization_id' => $snapshot->organizationId(),
+                        'outlet_id' => $snapshot->outletId(),
+                        'device_id' => $snapshot->deviceId(),
+                    ],
+                    'workspaces' => $spaces,
+                ], 200, ['Cache-Control' => 'no-store, private', 'Vary' => 'Accept']);
+            }
             if($profile&&in_array($profile['business_type'],\App\Application\BusinessExperience\ServiceWorkflow::MODULES,true))return Inertia::render('Business/ServicePos',['initial'=>app(\App\Infrastructure\BusinessExperience\LaravelServicePos::class)->read(),'destinations'=>array_values(array_filter(app(\App\Application\Business\BusinessAccess::class)->modules(),fn($m)=>in_array($m['key'],['business_settings','business_people','business_access','business_desktop'],true)))]);
             $snapshot = $this->hub->view();
             $destinations = $this->destinations($snapshot);
@@ -108,6 +137,12 @@ final class PosOperationsHubController
                 ['Cache-Control' => 'no-store, private'],
             );
         }
+    }
+
+    private function mobileDenied(string $correlationId): JsonResponse
+    {
+        return response()->json(SafeErrorEnvelope::make('POS_OPERATIONS_HUB_AUTHORIZATION_DENIED', $correlationId),
+            403, ['Cache-Control' => 'no-store, private', 'Vary' => 'Accept']);
     }
 
     /** @return list<array{key:string,title:string,description:string,url:string,category:string}> */
