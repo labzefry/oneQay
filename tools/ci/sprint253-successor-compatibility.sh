@@ -254,12 +254,21 @@ if release_push or base == release_head:
         scans.extend((Path(p), True) for p in paths)
     print('SPRINT253_WINDOWS_029_REPLAY workflows=5')
 
+def complete_steps(lines):
+    boundaries = [i for i, line in enumerate(lines) if step_start.match(line)] + [len(lines)]
+    return {'\n'.join(lines[a:b]) for a, b in zip(boundaries, boundaries[1:])}
+
 for path, historical in scans:
     if business_successor:
         continue  # Exact path and unchanged executable-step checks are enforced by the helper.
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     preserved_steps = set()
+    # The immediate successor may add a scoped check. Compare complete
+    # steps to the exact release, never to the older replay baseline.
+    if not historical and base == release_head and path.as_posix() in paths:
+        prior = git_text('show', release_head + ':' + path.as_posix()).splitlines()
+        preserved_steps = complete_steps(prior)
     if historical:
         spec = ':' + path.as_posix()
         snapshot = git_text('show', release_head + spec).splitlines()
@@ -267,8 +276,7 @@ for path, historical in scans:
             raise SystemExit('Unexpected release workflow contents: ' + str(path))
         lines = snapshot
         prior = git_text('show', release_base + spec).splitlines()
-        boundaries = [i for i, line in enumerate(prior) if step_start.match(line)] + [len(prior)]
-        preserved_steps = {'\n'.join(prior[a:b]) for a, b in zip(boundaries, boundaries[1:])}
+        preserved_steps = complete_steps(prior)
     else:
         lines = path.read_text(encoding='utf-8').splitlines()
     register_baseline = None

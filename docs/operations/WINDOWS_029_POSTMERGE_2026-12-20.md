@@ -14,6 +14,14 @@ Skrip memeriksa parent dan tree squash, lalu membandingkan langkah lengkap denga
 
 ## Distribusi Windows
 
+Percobaan keempat pukul 16.52 kembali menerima halaman challenge saat memeriksa API. Build dan tes Rust selesai sebelumnya. Kanal stabil masih 0.2.8 saat kegagalan.
+
+## Tindak lanjut [PR #1005](https://github.com/labzefry/oneQay/pull/1005)
+
+Pada 4f376601, Sprint253 lulus. Dari 102 pemeriksaan, 91 lulus, empat dilewati dan tujuh gagal. Sprint35–37 menolak jalur CI dan catatan baru. Empat tes cPanel tidak menemukan artefak lama. Validasi penerus mengunci base, head PR, branch, daftar file dan hash sepuluh file CI. Sprint35–39 memakai validasi tersebut untuk memisahkan perubahan CI dari uji aplikasi. Paket cPanel harus diuji ulang dengan byte arsip terkunci setelah validasi dan izin sementara. Jangan simpan kunci di repo atau log. Perbaikan Sprint253 membandingkan perubahan penerus dengan langkah lengkap dari fc6b9199, terpisah dari replay squash.
+
+## Panduan pembaruan
+
 [GitHub Actions](https://github.com/labzefry/oneQay/actions/runs/50601551886) menerima Managed Challenge pada 15.31, 15.55 dan 16.03. Ketiga Ray ID cocok dengan Bot Fight Mode di Cloudflare Security Events saat runner meminta kapabilitas API. [Bot Fight Mode](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/) tidak mendukung pengecualian WAF per jalur. Pemeriksaan SHA server, sesi persisten, tanda tangan updater dan hash tetap wajib.
 
 Untuk kasir 0.2.8, selesaikan transaksi dan sinkronkan dahulu. Setelah kanal stabil menunjukkan 0.2.9, buka **Pembaruan → Periksa pembaruan → Pasang versi 0.2.9**. Buka kembali aplikasi dan periksa versi, sesi dan antrean. Jika verifikasi gagal, pertahankan versi terpasang dan laporkan tahap kegagalan. Jangan hapus data lokal. Uji instalasi di kasir dan cetak termal USB, LAN dan Bluetooth fisik masih terbuka. Pilot mobile offline terpisah di 7a92daed.
