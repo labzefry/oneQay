@@ -135,6 +135,30 @@ class FlowTest {
     }
 
     @Test fun defaultLoginAndCart() {
+        val access = org.json.JSONObject("""{"version":1,"scope":{"identity_id":"a","tenant_id":"b","organization_id":"c","outlet_id":"d","device_id":"e"},"workspaces":{"office":["sales_summary"],"operasional":["cashier"]}}""")
+        check(MobileSession.context(access).spaces == setOf("office", "operasional"))
+        val work = access.getJSONObject("workspaces")
+        work.remove("office")
+        check(MobileSession.context(access).spaces == setOf("operasional"))
+        work.remove("operasional")
+        check(runCatching { MobileSession.context(access) }.isFailure)
+        work.put("office", org.json.JSONArray().put("cashier"))
+        check(runCatching { MobileSession.context(access) }.isFailure)
+        work.put("office", org.json.JSONArray().put("sales_summary"))
+        check(MobileSession.context(access).spaces == setOf("office"))
+        access.getJSONObject("scope").remove("outlet_id")
+        check(runCatching { MobileSession.context(access) }.isFailure)
+        val factor = org.json.JSONObject().put("status", "mfa_required").put("code", "MFA_CHALLENGE_REQUIRED")
+        check(MobileSession.factor(202, factor) == MobileSession.Stage.Challenge)
+        check(MobileSession.factor(202, factor.put("code", "MFA_ENROLLMENT_REQUIRED")) == MobileSession.Stage.Enrollment)
+        check(runCatching { MobileSession.factor(200, factor) }.isFailure)
+        check(MobileSession.factor(200, org.json.JSONObject().put("status", "ok")) == MobileSession.Stage.Authenticated)
+        MobileSession().use { session ->
+            val input = charArrayOf('x')
+            check(runCatching { session.login("", input) }.isFailure && input.single() == '\u0000')
+            check(runCatching { session.refresh() }.isFailure)
+            session.logout()
+        }
         val live = DevService.Check.Live
         val ready = DevService.Check.Ready
         val json = "application/json; charset=utf-8"
