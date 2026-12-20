@@ -41,7 +41,15 @@ $assert(str_contains($configSource, "'freshness_seconds' => 300"), 'freshness is
 $assert(str_contains($routesSource, "Route::post('/auth/reauthenticate/privileged'"), 'reauthentication route missing');
 $assert(str_contains($routesSource, "config('oneqay.privileged_totp_mfa.enabled', false)"), 'route does not depend on TOTP arm');
 $assert(str_contains($routesSource, "config('oneqay.privileged_step_up.enabled', false)"), 'route does not depend on step-up arm');
-$assert(str_contains($routesSource, "'throttle:5,1', 'throttle:20,60'"), 'step-up throttling baseline missing');
+$stepUpRoute = <<<'PHP_ROUTE'
+Route::post('/auth/reauthenticate/privileged', [PrivilegedReauthenticationController::class, 'reauthenticate'])
+    ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
+    ->name('auth.privileged-step-up.reauthenticate');
+PHP_ROUTE;
+$assert(
+    str_contains((string) preg_replace('/\s+/', ' ', $routesSource), (string) preg_replace('/\s+/', ' ', $stepUpRoute)),
+    'step-up route must retain active session checks and independent minute and hour limits'
+);
 $assert(str_contains($controllerSource, '$session->invalidate();'), 'successful step-up does not rotate session');
 $assert(str_contains($controllerSource, '$session->regenerateToken();'), 'successful step-up does not regenerate CSRF token');
 $assert(str_contains($controllerSource, 'FirstPartySessionKeys::MFA_VERIFIED_AT'), 'login-level MFA evidence is not preserved separately');
