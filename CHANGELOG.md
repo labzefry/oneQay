@@ -30,7 +30,13 @@ Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada ked
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
-## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+
+Unreleased. Utamakan masuk dan pendaftaran bisnis melalui AndroidX Browser pada layar adaptif. Diagnostik layanan menjadi pilihan terpisah. Sembunyikan profil sintetis sampai Buka simulasi dipilih. Tanpa perubahan server, skema atau rilis toko.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
 
 Unreleased. Tambah pemeriksaan HTTPS atas permintaan pengguna di layar awal dan akses login bisnis melalui browser eksternal. Profil uji, verifikasi dua langkah simulasi dan keranjang tetap lokal. Tidak ada izin kamera, perubahan basis data atau penerbitan.
 
