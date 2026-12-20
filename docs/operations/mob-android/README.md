@@ -2,6 +2,12 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Pilih **Cek koneksi** untuk memeriksa health dan kesiapan sesi ritel v1. Permintaan kesiapan bersifat anonim, tidak menyimpan cookie setelah pemeriksaan, tidak memulai sesi akun, dan tidak mengubah data bisnis. MobileSession menyediakan metode untuk masuk, challenge, refresh dan logout. Belum dipanggil dengan akun dari UI hingga kontrak server teruji. Tidak ada kredensial, signing, atau akses data nyata melalui profil simulasi. Lihat [kontrak](https://github.com/labzefry/oneQay/blob/a16f1468e718c1d0066bef172999b620859a1a58/docs/operations/MOBILE_BACKEND_CONTRACT.md).
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Profil lokal saja. Pilih **Buka simulasi → Pemilik → Aruna · Menteng → Office**. Untuk mencoba dua mata uang gunakan Kemang. Manajer hanya melihat laporan, kasir tidak memperoleh Office. Cek koneksi hanya menguji kesehatan layanan web. Tidak ada login bisnis nyata, pengalihan browser, WebView atau pendaftaran. Build 21 tidak lagi menjadi acuan instalasi.
