@@ -2,7 +2,29 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
-## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Profil lokal saja. Pilih **Buka simulasi → Pemilik → Aruna · Menteng → Office**. Untuk mencoba dua mata uang gunakan Kemang. Manajer hanya melihat laporan, kasir tidak memperoleh Office. Cek koneksi hanya menguji kesehatan layanan web. Tidak ada login bisnis nyata, pengalihan browser, WebView atau pendaftaran. Build 21 tidak lagi menjadi acuan instalasi.
+
+### Perbandingan dengan menu web yang diamati
+
+| Area | Cakupan Android | Yang masih perlu diuji atau dibuat |
+| --- | --- | --- |
+| Pusat Kendali Bisnis | Tren penjualan Compose, metrik per mata uang, rincian harian | Aktivitas terbaru, perhatian operasional, indikator pembatalan, sinkronisasi server |
+| Katalog dan stok awal, Produk, Menu book | Daftar lokal, pencarian barcode/nama, visual, stok dan harga | Penyuntingan, foto tersinkron, stok awal, publikasi menu |
+| Mulai sif, Close Shift, Kasir | Operasional memiliki katalog dan keranjang uji | Sif, pembayaran, struk dan tutup sif |
+| Ringkasan penjualan, Riwayat penjualan, Laporan | Agregat harian, tren dan analisis produk | Riwayat transaksi, rincian berdasarkan transaksi, PDF dan Excel |
+| Rekonsiliasi Selisih Kas, Pengaturan bisnis, Akses bisnis | Verifikasi faktor kedua sintetis pada profil | Rekonsiliasi, pengaturan dan izin bisnis dari server |
+| Kendali platform | Di luar hak otomatis pemilik bisnis | Otorisasi platform tersendiri |
+| POS Windows, Pemasok, Pembelian, Pelanggan, Keuangan, Pegawai, Riwayat aktivitas | Belum tersedia | Layar dan kontrak per tindakan |
+
+### Acuan grafik
+
+Bandingkan dengan apps/web/resources/js/components/SalesTrend.vue. Gunakan tanggal akhir fixture 18 Desember 2026 WIB. Pada Menteng periode 7 hari, ekspektasi bruto IDR 1.119.000, aktif IDR 1.095.000, kas dikembalikan IDR 24.000, 25 transaksi. Pada 30 hari tanggal mulai 19 November, hari yang tidak ada di seri diisi nol. Kemang USD 13,50 tidak dijumlahkan dengan IDR. Angka hanya untuk tes. Area menggunakan segmen lurus dan lima garis bantu, sumbu nilai dimulai dari nol. Label tanggal dipersingkat untuk layar kecil. Analisis produk tetap khusus tujuh hari IDR. Pembuktian visual identik dan perbandingan akun nyata masih diperlukan.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
 
 Pilih **Masuk ke bisnis** untuk menggunakan situs oneQayDev di tab browser Android. **Daftar bisnis** membuka halaman pendaftaran. Gunakan hanya akun dan data sandbox. Periksa domain oneqaydev.n07.my.id sebelum memasukkan kredensial. Hak akses dan verifikasi tambahan diputuskan oleh situs. Sesi browser dapat tetap aktif setelah menutup tab. Keluar dari akun di situs sebelum menyerahkan perangkat.
 
