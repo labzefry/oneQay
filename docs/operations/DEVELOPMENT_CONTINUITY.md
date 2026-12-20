@@ -1,3 +1,23 @@
+## WIN-029 | 20 Desember 2026 WIB | Kandidat
+
+Web production-test dan worker 3b97ca4e terverifikasi. PR #1001 sudah digabung. Windows x64 0.2.9 menyelaraskan versi npm, Tauri dan Cargo untuk perubahan PRINT-01.1. Periksa rilis dan latest.json sebelum distribusi. Pilot printer fisik masih terbuka.
+
+## PRINT-01.1 | PR #1001 | Unreleased
+
+CI bb9a8e06 lulus empat arsip cPanel, gagal M7.4 dan M7.5 karena nama adaptor, serta Sprint202 karena jalur cetak ulang sistem hilang. Gunakan LaravelCashierPrintRoutes, normalkan separator direktori Windows di pemeriksaan arsitektur dan pulihkan cetak ulang struk sistem tanpa port kasir. M7.4, Sprint202 dan SQLite 454 lulus lokal. Lihat Actions untuk hasil head perbaikan. Belum deploy.
+
+## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Mulai dari [jurnal cetak](PRINT_2026-12-19.md) dan status Actions PR #1001. Jangan bayar ulang jika cetak gagal.
+
+## QA-03 | 19 Desember 2026 WIB | Unreleased | #1001
+
+Periksa head PR #1001 dan [jurnal uji](WINDOWS_QA_2026-12-19.md) sebelum pilot. Bedakan WebView2 dengan IPC sintetis dari installer dan cetak fisik.
+
+## 19 Desember 2026 WIB | UI-02 | Unreleased | #1001
+
+Baca [jurnal UI-02](WORKSPACE_2026-12-19.md) dan hasil PR #1001 sebelum melanjutkan. Pertahankan pengujian keyboard dan warna, periksa SHA main dan perbarui snapshot CI hanya untuk perubahan yang ditinjau.
+
 # Standar pengembangan dan handoff oneQay
 
 Untuk UI, foto dan mobile gunakan [prompt khusus](CODEX_NEXT.md). Setiap perubahan mencantumkan dampak lintas klien di [matriks perangkat](DEVICE_MATRIX.md) dan PR terkait.

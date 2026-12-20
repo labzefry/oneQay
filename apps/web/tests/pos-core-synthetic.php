@@ -549,7 +549,9 @@ foreach ([
 
         // Infrastructure Laravel adapters may use durable database mechanics; only
         // Domain/Application and synthetic adapters must remain persistence-free.
-        if (str_contains($file->getPathname(), DIRECTORY_SEPARATOR.'Infrastructure'.DIRECTORY_SEPARATOR.'Pos'.DIRECTORY_SEPARATOR)
+        // RecursiveDirectoryIterator can preserve forward slashes in the Windows root.
+        $path = str_replace(DIRECTORY_SEPARATOR, '/', $file->getPathname());
+        if (str_contains($path, '/Infrastructure/Pos/')
             && str_starts_with($file->getFilename(), 'Laravel')) {
             continue;
         }

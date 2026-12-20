@@ -2,6 +2,7 @@
 // Author by Lab | zefry. Privileged cashier QR inbox; no silent payment.
 import { computed, ref } from 'vue';
 import type { Component } from 'vue';
+import OrderMode from '../ui-theme/OrderMode.vue'
 import MemberPicker from './MemberPicker.vue';
 type Line = {product_id:string;product_name:string;quantity:number;unit_price_atomic:string;line_total_atomic:string};
 type InboxOrder = {order_id:string;status:string;customer_name:string;table_label:string|null;total_atomic:string;currency:string;currency_scale:number;created_at:number;lines:Line[]};
@@ -12,10 +13,11 @@ const props=defineProps<{
  membership_enabled?:boolean;
  language:string;
  icon:Component;
- send:(action:'lookup'|'quote'|'settle'|'cancel'|'member-lookup'|'member-register', body:Record<string,unknown>)=>Promise<any>;
+ send:(action:'lookup'|'quote'|'settle'|'cancel'|'member-lookup'|'member-register', body:Record<string,unknown>,mode?:'dine_in'|'take_away')=>Promise<any>;
  formatMoney:(value:string,currency:string,scale:number)=>string;
 }>();
-const emit=defineEmits<{paid:[]}>();
+const serviceMode=ref<'dine_in'|'take_away'>('dine_in')
+const emit=defineEmits<{paid:[settlement:any,mode:'dine_in'|'take_away']}>();
 const label=(id:string,en:string)=>props.language==='id'?id:en;
 const mode=ref<'qr'|'phone'>('qr');
 const searchTerm=ref('');
@@ -55,7 +57,7 @@ const money=(value:string)=>props.formatMoney(value,currency.value,scale.value);
 function newOp(){return crypto.randomUUID().replace(/-/g,'');}
 function resetQuote(){quote.value=null;priceConfirmed.value=false;settlementOperation='';sentPayment=null;error.value='';notice.value='';}
 function choose(order:InboxOrder){
- member.value=null;current.value=order;amounts.value=Object.fromEntries(order.lines.map(line=>[line.product_id,line.quantity]));
+ serviceMode.value=order.table_label?'dine_in':'take_away';member.value=null;current.value=order;amounts.value=Object.fromEntries(order.lines.map(line=>[line.product_id,line.quantity]));
  matches.value=[];resetQuote();tendered.value=paymentDisplay(order.total_atomic,order.currency_scale);searchTerm.value='';
 }
 async function lookup(){
@@ -110,8 +112,8 @@ async function settle(){
    ...(member.value?{member_id:member.value.id}:{}),
   };
   if(!sentPayment)throw new Error('ORDER_PAYMENT_PAYLOAD_MISSING');
-  const result=await props.send('settle',sentPayment);
-  emit('paid');
+  const result=await props.send('settle',sentPayment,serviceMode.value);
+  emit('paid',result.settlement,serviceMode.value);
   notice.value=label('Pembayaran tercatat pada struk POS ','Payment recorded in POS receipt ')+result.settlement.sale_id;
   uncertain.value=false;current.value=null;matches.value=[];
   const paidNotice=notice.value;resetQuote();notice.value=paidNotice;
@@ -150,7 +152,7 @@ async function cancel(){
    <div v-for="line in current.lines" :key="line.product_id" class="line"><div><strong>{{line.product_name}}</strong><p>{{money(line.unit_price_atomic)}} · {{label('Dipesan','Ordered')}} {{line.quantity}}</p></div><div class="quantity"><button type="button" :disabled="operationBusy||uncertain||(amounts[line.product_id]||0)===0" @click="setQuantity(line.product_id,(amounts[line.product_id]||0)-1)">−</button><span>{{amounts[line.product_id]||0}}</span><button type="button" :disabled="operationBusy||uncertain||(amounts[line.product_id]||0)>=line.quantity" @click="setQuantity(line.product_id,(amounts[line.product_id]||0)+1)">+</button></div></div>
    <button type="button" class="primary" :disabled="operationBusy||uncertain||online===false||!canQuote" @click="loadQuote"><component :is="icon" name="calculator" :size="18"/>{{label('Periksa harga dan stok terkini','Recalculate current price and stock')}}</button>
    <MemberPicker v-if="membership_enabled" :language="language" :icon="icon" :selected="member" :disabled="busy||uncertain||online===false" :send="send" @busy-change="memberBusy=$event" @select="selectMember"/>
-   <div v-if="quote" class="quote"><h3>{{label('Konfirmasi pembayaran','Confirm payment')}}</h3>
+   <div v-if="quote" class="quote"><OrderMode v-model="serviceMode" :language="language" :disabled="busy || uncertain"/><h3>{{label('Konfirmasi pembayaran','Confirm payment')}}</h3>
     <p class="between">{{label('Total saat pemesanan','Original quoted total')}} <strong>{{money(quote.previous_total_atomic)}}</strong></p>
     <p class="between">{{label('Total terkini di POS','Current POS total')}} <strong>{{money(quote.total_atomic)}}</strong></p>
     <p v-if="quote.previous_total_atomic!==quote.total_atomic" class="price-alert">{{label('Harga berubah. Informasikan total baru kepada pelanggan sebelum melanjutkan.','Price has changed. Inform the customer before proceeding.')}}</p>

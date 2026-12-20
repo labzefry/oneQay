@@ -17,7 +17,16 @@ $app=require __DIR__.'/../bootstrap/app.php';$app->make(Illuminate\Contracts\Con
 $app['config']->set('database.default','roles_test');$app['config']->set('database.connections.roles_test',['driver'=>'sqlite','database'=>':memory:','prefix'=>'','foreign_key_constraints'=>true]);
 $connection=$app->make('db')->connection('roles_test');
 $migrations=glob(__DIR__.'/../database/migrations/*.php');sort($migrations);foreach(array_slice($migrations,0,6) as $file)(require $file)->up();
-$n=0;$assert=static function(bool $ok,string $message)use(&$n):void{++$n;if(!$ok)throw new RuntimeException($message);};
+// Laravel's console exception renderer can finish a standalone script with status 0.
+set_exception_handler(static function (Throwable $error): never {
+    fwrite(STDERR, $error->getMessage().PHP_EOL);
+    exit(1);
+});
+$n = 0;
+$assert = static function (bool $ok, string $message) use (&$n): void {
+    ++$n;
+    if (!$ok) throw new RuntimeException($message);
+};
 $reject=static function(callable $f,string $message)use($assert):void{try{$f();}catch(App\Application\Business\BusinessViolation|App\Application\Authorization\DurableAuthorizationViolation|App\Application\Authorization\DurablePolicyAdministrationViolation $e){$assert(true,$message);return;}$assert(false,$message);};
 foreach (['tenant-alpha', 'tenant-beta'] as $tenant) {
     $connection->table('oneqay_tenants')->insert(['id' => $tenant]);
@@ -114,6 +123,59 @@ $assert(!$policy->allows($target,PermissionIdentifier::fromString('business.fina
 $roles->apply(array_merge($request,['operation_id'=>'business-role-manager','role'=>'oneqay-business-manager']));
 $store->scope=$target;
 $modules=array_column($access->modules(),'key');
-$assert(count($modules)===8&&!in_array('business_access',$modules,true)&&!in_array('business_settings',$modules,true)&&in_array('business_products',$modules,true)&&in_array('business_reports',$modules,true),'Manager sees eight delivered operational modules, no administrator or settings page');
+$assert($modules === ['business_products', 'business_menu-book', 'business_reports', 'business_suppliers',
+    'business_purchases', 'business_customers', 'business_finance', 'business_people', 'business_audit'],
+    'Manager sees the nine operational modules including menu book, without protected controls');
 $assert($policy->allows($target,PermissionIdentifier::fromString('pos.inventory.replenish')),'Manager can receive into existing POS inventory');
+// Enumerate all subsets by changing exactly one assignment at each step.
+$store->scope = $context();
+$roles->apply(array_merge($request, ['operation_id'=>'matrix-reset-manager', 'role'=>'oneqay-business-manager', 'action'=>'revoke']));
+$templates = BusinessRoleAdministration::templates();
+$keys = array_keys($templates);
+$assert(count($keys) === 8, 'Review the role matrix when presets change');
+$permissions = array_unique([
+    ...array_column(BusinessAccess::MODULES, 1), ...array_values(BusinessAccess::ACTIONS),
+    ...array_values((new ReflectionClass(App\Application\Authorization\PosPermission::class))->getConstants()),
+    ...array_merge(...array_values(array_column($templates, 'permissions'))),
+]);
+$other = $context('synthetic-target-alpha', 'outlet-other');
+$store->scope = null;
+$assert($access->modules() === [] && $access->actions() === [], 'Anonymous access denied');
+$store->scope = $context();
+$assert(array_column($access->modules(), 'key') === ['business_desktop','business_settings','business_access'],
+    'Tenant control alone has no operational rights');
+$assert($access->actions() === ['job.save'], 'Only protected job administration is available');
+$previous = 0;
+for ($step = 0; $step < (1 << count($keys)); ++$step) {
+    $mask = $step ^ ($step >> 1);
+    $granted = [];
+    foreach ($keys as $index => $key) {
+        $bit = 1 << $index;
+        if (($mask ^ $previous) & $bit) {
+            $store->scope = $context();
+            $roles->apply(array_merge($request, [
+                'operation_id'=>"role-matrix-step-$step", 'role'=>$key,
+                'action'=>($mask & $bit) ? 'assign' : 'revoke',
+            ]));
+        }
+        if ($mask & $bit) {
+            foreach ($templates[$key]['permissions'] as $permission) $granted[$permission] = true;
+        }
+    }
+    $previous = $mask;
+    $store->scope = $target;
+    foreach ($permissions as $permission) {
+        $id = PermissionIdentifier::fromString($permission);
+        $assert($access->allows($permission) === isset($granted[$permission]), "Mask $mask permission $permission");
+        $assert(!$policy->allows($other, $id), "Mask $mask outside outlet $permission");
+    }
+    $expected = [];
+    foreach (BusinessAccess::MODULES as $module => [, $permission]) {
+        if (isset($granted[$permission])) $expected[] = 'business_'.$module;
+    }
+    $assert(array_column($access->modules(), 'key') === $expected, "Mask $mask navigation");
+    $expectedActions = array_keys(array_intersect(BusinessAccess::ACTIONS, array_keys($granted)));
+    $assert($access->actions() === $expectedActions, "Mask $mask actions");
+}
+echo "ROLE_MATRIX_PASS combinations=$step permissions=".count($permissions)."\n";
 echo 'Business role administration: '.$n." assertions passed on SQLite.\n";

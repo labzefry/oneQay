@@ -71,13 +71,13 @@ final readonly class LaravelMenuGuestCheckout
         }
         $ids=array_column($lines,'product_id');
         $flag=$this->db->getSchemaBuilder()->hasColumn('oneqay_pos_sale_catalog_items','tracks_stock');
-        $columns=['product_id','unit_price_atomic','currency','currency_scale','available_quantity'];
+        $columns=['product_id','display_name','unit_price_atomic','currency','currency_scale','available_quantity'];
         if ($flag) $columns[]='tracks_stock';
         $catalog=$this->db->table('oneqay_pos_sale_catalog_items')
             ->where('tenant_id',$scope['tenant_id'])->where('outlet_id',$scope['outlet_id'])
             ->where('active',true)->whereIn('product_id',$ids)->lockForUpdate()
             ->get($columns)->keyBy('product_id');
-        $total=0;$currency=null;$scale=null;$cart=[];
+        $total=0;$currency=null;$scale=null;$cart=[];$ticket=[];
         foreach ($lines as $line) {
             $row=$catalog->get($line['product_id']);
             if (!$row || ((!$flag || (bool)$row->tracks_stock) && (int)$row->available_quantity<$line['quantity'])) {
@@ -91,12 +91,14 @@ final readonly class LaravelMenuGuestCheckout
             $sum=BusinessInput::multiply($unit,$line['quantity']);
             if ($sum>self::MAX_TOTAL-$total) throw new BusinessViolation('ORDER_TOTAL_TOO_LARGE',422);
             $total+=$sum;
+            $ticket[]=['product_id'=>$line['product_id'],'name'=>$row->display_name,
+                'quantity'=>$line['quantity'],'price'=>$unit,'amount'=>$sum];
             $cart[]=new CartLine(ProductId::fromString($line['product_id']),$line['quantity']);
         }
         if ($order->currency!==$currency || (int)$order->currency_scale!==$scale) {
             throw new BusinessViolation('ORDER_CURRENCY_CHANGED',409);
         }
-        return ['total_atomic'=>$total,'currency'=>$currency,'currency_scale'=>$scale,'lines'=>$lines,'cart'=>Cart::fromLines($cart)];
+        return ['total_atomic'=>$total,'currency'=>$currency,'currency_scale'=>$scale,'lines'=>$lines,'ticket'=>$ticket,'cart'=>Cart::fromLines($cart)];
     }
 
     /** Server quote for a cashier's explicit customer-visible total confirmation. Read-only. */
@@ -184,7 +186,10 @@ final readonly class LaravelMenuGuestCheckout
             if ($changed!==1) throw new BusinessViolation('ORDER_STATE_CONFLICT',409);
             if ($membership) $membership->attachToSale($memberId,$receipt->saleId());
             return ['status'=>'paid','order_id'=>$order->id,'sale_id'=>$receipt->saleId(),
-                'total_atomic'=>(string)$receipt->total()->atomicUnits(),'replayed'=>false];
+                'total_atomic'=>(string)$receipt->total()->atomicUnits(),'replayed'=>false,
+                'print'=>['kind'=>'sale','reference'=>$receipt->saleId(),'created_at'=>time(),
+                    'currency'=>$quote['currency'],'scale'=>$quote['currency_scale'],'total'=>$expected,
+                    'tendered'=>$tendered,'tender'=>$type,'change'=>$tendered-$expected,'lines'=>$quote['ticket']]];
         },1);
     }
 

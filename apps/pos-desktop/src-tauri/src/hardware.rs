@@ -118,6 +118,26 @@ mod windows {
             }
         }
     }
+    fn check_spool_result(
+        complete: bool,
+        page_ended: bool,
+        document_ended: bool,
+    ) -> Result<(), String> {
+        if complete && page_ended && document_ended {
+            Ok(())
+        } else {
+            Err("PRINT_SPOOL_UNCERTAIN_CHECK_PRINTER".into())
+        }
+    }
+
+    #[test]
+    fn spool_requires_complete_write_page_and_document() {
+        for mask in 0..8 {
+            let result = check_spool_result(mask & 1 != 0, mask & 2 != 0, mask & 4 != 0);
+            assert_eq!(result.is_ok(), mask == 7);
+        }
+    }
+
     pub fn spool(queue: &str, bytes: &[u8]) -> Result<(), String> {
         if queue.is_empty() || queue.contains('\0') || bytes.len() > 1024 * 1024 {
             return Err("PRINT_QUEUE_INVALID".into());
@@ -157,14 +177,12 @@ mod windows {
                     }
                     offset += written as usize;
                 }
-                EndPagePrinter(owned.0);
             }
+            // Always finish a started document, even when a page or write failed.
+            let page_ended = page && EndPagePrinter(owned.0) != 0;
             let ended = EndDocPrinter(owned.0) != 0;
-            if !page || offset != bytes.len() || !ended {
-                return Err("PRINT_SPOOL_UNCERTAIN_CHECK_PRINTER".into());
-            }
+            check_spool_result(offset == bytes.len(), page_ended, ended)
         }
-        Ok(())
     }
     pub fn printers() -> Result<Vec<String>, String> {
         unsafe {
