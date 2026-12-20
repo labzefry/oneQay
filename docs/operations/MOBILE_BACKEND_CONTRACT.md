@@ -2,6 +2,17 @@
 
 MOB-ANDROID · Usulan lintas platform dari [pilot #1002](https://github.com/labzefry/oneQay/pull/1002) · 19 Desember 2026 WIB. Dasar a822b5db61bcd3e0805797940c6ba4770d13bf69. Ikuti [MOBILE.md](MOBILE.md) untuk satu aplikasi dan dua ruang kerja. Dokumen ini tidak mengaktifkan rute, klien, izin atau transaksi. Nama field di bawah merupakan kebutuhan informasi, belum menjadi format jaringan.
 
+## MOB-ANDROID · Revisi 21 Desember 2026 · Kontrak v1 implementasi calon
+
+PR #1003 menambah negosiasi representasi pada rute yang sudah ada. Konfigurasi ONEQAY_MOBILE_CONTEXT_V1 default false. Pertahankan nonaktif sampai review dan verifikasi server. Tidak ada URL baru. Header Accept: application/vnd.oneqay.mobile.v1+json memilih respons, bukan bukti identitas. Gunakan HTTPS, satu cookie jar baru dalam memori per sesi, tanpa cookie Chrome atau kredensial desktop. Jangan simpan badan permintaan, token atau data pengguna dalam log.
+
+1. GET /business-login harus menghasilkan JSON version 1, status ready. Middleware web tetap bertanggung jawab atas sesi dan cookie XSRF-TOKEN. Wajib cookie Secure dan cookie sesi HttpOnly. Hentikan saat HTML, redirect, status tak terduga atau konfigurasi tidak sesuai.
+2. POST /business-login dengan JSON email, password dan business_id opsional serta X-XSRF-TOKEN dari cookie sesi yang sama. Pertahankan pembatasan laju, pemetaan domain bisnis dan validasi server. Perbarui cookie setelah rotasi. Status ok 200 memungkinkan permintaan konteks. Status mfa_required 202 belum memberi akses. MFA_CHALLENGE_REQUIRED dilanjutkan lewat POST /auth/mfa/totp/challenge dengan code. Pada MFA_ENROLLMENT_REQUIRED jangan buka data bisnis. Pendaftaran faktor native belum diimplementasikan.
+3. GET /pos dalam sesi aktif memeriksa kembali konteks terverifikasi dan izin. Baca version 1, scope berisi identity_id, tenant_id, organization_id, outlet_id dan device_id. workspaces hanya memuat office dengan sales_summary dan/atau operasional dengan cashier bila aksi dan rute tersedia. Kontrak awal untuk ritel. Bisnis layanan dan tanpa ruang ditolak. Tidak menyertakan URL platform, nominal atau lease. Navigasi tidak memberi otoritas tindakan. Server tetap memeriksa izin di setiap aksi.
+4. POST /auth/logout dengan JSON kosong dan CSRF mengharapkan 204. Hapus memori lokal juga saat gagal. Jika koneksi gagal jangan klaim pencabutan berhasil. Jangan ulangi POST otomatis.
+
+Regresi utama lewat php apps/web/tests/pos-operations-hub.php setelah composer install di apps/web. Uji HTTP sandbox yang masih diperlukan meliputi middleware cookie dan CSRF, 401/403/419/429, login tanpa MFA, tantangan dan registrasi, pergantian outlet, pencabutan, masa berlaku, logout serta regresi Inertia tanpa header. Versi ini belum memberikan katalog, transaksi atau lisensi distribusi. Rollback dengan menonaktifkan flag dan memulihkan konfigurasi terverifikasi. Catatan setelah bagian ini adalah riwayat dan sasaran lanjutan.
+
 ## Bukti yang bisa diuji
 
 | Operasi saat ini | Batas pemakaian |
