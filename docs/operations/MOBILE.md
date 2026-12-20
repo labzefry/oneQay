@@ -21,7 +21,13 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
-## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Acuan OperationsHub.vue dan SalesTrend.vue di apps/web/resources/js. Android menampilkan nominal aktif per hari dalam rentang inklusif WIB, metrik bruto, aktif, pengembalian dan jumlah transaksi. Periode dan mata uang terpisah. Gunakan profil Pemilik, Aruna · Kemang untuk IDR/USD. Sesi web, ekspor dan akses desktop tidak diberikan ke aplikasi. Lihat kontrak #1003 dan matriks di mob-android/README.md.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
 
 Buka Masuk ke bisnis untuk /business-login atau Daftar bisnis untuk /register di https://oneqaydev.n07.my.id. Android memakai Custom Tabs atau browser yang tersedia. Tidak ada WebView, header autentikasi, callback atau pengalihan menuju simulasi. Cek koneksi hanya memeriksa kesehatan layanan dan tidak menentukan izin. Saat tanpa sesi, /pos/cashier, /pos/business/products dan /pos/business/reports mengarah ke login pada verifikasi dari browser. Pengujian tersebut tidak membuktikan akses setelah login.
 
