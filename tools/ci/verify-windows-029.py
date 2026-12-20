@@ -1,4 +1,4 @@
-"""Check the exact Windows version patch and seven reviewed CI integrations."""
+"""Check the exact Windows version patch and reviewed CI integrations and release notes."""
 import hashlib
 import json
 import os
@@ -8,7 +8,12 @@ import subprocess
 BASE = '3b97ca4efe6165b18214c8bc4ce4db0f631b5b23'
 PATCH = '1b26fb1e65fe59cfe08ccfcea8344a8c08d0d944'
 REPO = 'labzefry/oneQay'
-WORKFLOWS = {'.github/workflows/sprint35-privileged-totp-recovery-regression.yml': '7944ec50a45167c5856f7145155db816c818c072321f11c4e25302c25ef5cd5b',
+WORKFLOWS = {
+    '.github/workflows/sprint38-first-party-session-absolute-lifetime-regression.yml': '4a8c6a14c2bfb427d1fb80f7e8fba2586e6da40bacc311801f4405c324653f1a',
+    '.github/workflows/sprint39-first-party-session-organizational-access-revalidation-regression.yml': '2babeaafe9a7ea7094ee65edb781c1ead85d131c198c6997f096c0b8006c0704',
+    'tools/ci/sprint253-successor-compatibility.sh': '3d06655e4ec2e8685158c13e36157e7dc2d59a78174af87f86df01cc47867ac6',
+    'docs/operations/WINDOWS_029_2026-12-20.md': '7631a144276ef08841b3a3f08cfc21f9e4dfaf0eeb22649ccaa730dfc6e12b7d',
+    '.github/workflows/sprint35-privileged-totp-recovery-regression.yml': '7944ec50a45167c5856f7145155db816c818c072321f11c4e25302c25ef5cd5b',
              '.github/workflows/sprint36-first-party-session-inventory-revocation-regression.yml': '60867abd1f64389b06ac7734af0ef37c35b7f9602519fca251af1d17951383c1',
              '.github/workflows/sprint37-first-party-all-session-termination-regression.yml': '0659149ac8e6aded222454c6d7fe9185905b2e94e31f5a1ed12a851cea0d6695',
              '.github/workflows/cpanel-shift-close.yml': 'bb43ee6888d6b0a9bebf76cd1eada96e0bf8d8290a8d53076efcd780365754de',
@@ -31,7 +36,8 @@ require(os.environ['GITHUB_EVENT_NAME'] == 'pull_request' and pr['number'] == 10
         and pr['head']['ref'] == 'agent/pos-windows-029-20261220'
         and pr['head']['sha'] == head, 'Unexpected Windows PR context')
 require(git('rev-parse', PATCH+'^').decode().strip() == BASE, 'Unexpected base')
-require(git('rev-parse', head+'^').decode().strip() == PATCH, 'Unexpected release parent')
+require(git('rev-parse',head+'^').decode().strip() == '24b8750c96247c0afc25f38620e9e94facd85928', 'Unexpected CI parent')
+require(git('rev-parse', head+'^^').decode().strip() == PATCH, 'Unexpected release parent')
 paths = set(git('diff','--no-renames','--name-only', PATCH,head).decode().splitlines())
 require(paths == set(WORKFLOWS) | {'tools/ci/verify-windows-029.py'}, 'Unexpected release files')
 git('diff','--exit-code',BASE,head,'--','apps/web','packages','apps/pos-desktop/src',
