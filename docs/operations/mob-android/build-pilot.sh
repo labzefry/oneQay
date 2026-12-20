@@ -8,6 +8,10 @@ echo "Temporary Android pilot: $host"
 if [[ -n "${GITHUB_ENV:-}" ]]; then echo "PILOT_DIR=$host" >> "$GITHUB_ENV"; fi
 cd "$host"
 mkdir -p src/main/java/oneqay/pilot src/test/java/oneqay/pilot src/androidTest/java/oneqay/pilot
+if grep -En 'CustomTabsIntent|ACTION_VIEW|WebView|startActivity|androidx\.browser' "$src/AndroidPilot.kt"; then
+    echo 'External web navigation is not part of the Android pilot.' >&2
+    exit 1
+fi
 cp "$src/Pilot.kt" "$src/AndroidPilot.kt" src/main/java/oneqay/pilot/
 cp "$src/PilotTest.kt" src/test/java/oneqay/pilot/
 cat > settings.gradle <<'EOF'
@@ -49,7 +53,6 @@ androidComponents { beforeVariants(selector().withBuildType('release')) { it.ena
 dependencies {
     implementation platform('androidx.compose:compose-bom:2025.04.01')
     implementation 'androidx.activity:activity-compose:1.10.1'
-    implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.foundation:foundation'
     testImplementation 'junit:junit:4.13.2'
@@ -146,19 +149,9 @@ class FlowTest {
         check(!DevService.accepts(live, 200, json, payload.dropLast(1)))
         check(!DevService.accepts(live, 200, json, payload + " ".repeat(8193)))
         check(!DevService.accepts(live, 200, json, payload.dropLast(1) + """, "status":"ok"}"""))
-        check(DevService.LOGIN == "https://oneqaydev.n07.my.id/business-login")
-        app.onNodeWithText("Masuk ke bisnis").assertIsDisplayed()
+        app.onNodeWithText("Masuk ke bisnis").assertDoesNotExist()
+        app.onNodeWithText("Daftar bisnis").assertDoesNotExist()
         app.onNodeWithText("Pemilik").assertDoesNotExist()
-        app.onNodeWithText("Kasir").assertDoesNotExist()
-        for (target in DevService.Page.entries) {
-            val intent = DevService.browser(target).intent
-            val address = requireNotNull(intent.data)
-            check(intent.action == android.content.Intent.ACTION_VIEW)
-            check(address.scheme == "https" && address.host == "oneqaydev.n07.my.id")
-            check(address.userInfo == null && address.query == null && address.fragment == null)
-            check(address.path in listOf("/business-login", "/register"))
-            check(!intent.hasExtra(android.provider.Browser.EXTRA_HEADERS))
-        }
         record("masuk")
         app.onNodeWithText("Buka simulasi").performScrollTo().performClick()
         tap("Pemilik")
@@ -184,6 +177,21 @@ class FlowTest {
             tap("Kembali ke katalog")
         }
         app.onNodeWithText("Office").performClick()
+        app.onNodeWithText("Ringkasan bisnis").assertIsDisplayed()
+        app.onNodeWithText("Tren penjualan").assertExists()
+        app.onNodeWithText("IDR 1.095.000").assertExists()
+        app.onNodeWithText("30 hari").performScrollTo().performClick()
+        app.onNodeWithText("2026-11-19 — 2026-12-18 · WIB").assertExists()
+        app.onNodeWithText("7 hari").performClick()
+        app.onNodeWithText("Produk").performScrollTo().performClick()
+        app.onNodeWithText("Kopi susu").assertExists()
+        tap("Kembali ke ringkasan")
+        app.onNodeWithText("Ringkasan penjualan").performScrollTo().performClick()
+        app.onNodeWithText("2026-12-15 · 5 transaksi").performScrollTo().performClick()
+        app.onNodeWithText("Sebelum koreksi · IDR 238.000").assertExists()
+        tap("Kembali ke ringkasan")
+        record("ringkasan")
+        app.onNodeWithText("Analisis produk").performScrollTo().performClick()
         app.onNodeWithText("Penjualan").assertIsDisplayed()
         if (layout == "phone") {
             tap("Lihat 7 hari")
