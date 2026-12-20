@@ -195,9 +195,6 @@ if base == '5ab9b673437eca9501657f395f329610266ee7bb' and head == 'f628b946c2a36
     certified_windows_push = True
     print(f'SPRINT253_CERTIFIED_WINDOWS_PUSH_OK workflows={len(approved_workflows)}')
 
-if not workflows:
-    print('SPRINT253_SUCCESSOR_COMPATIBILITY_OK workflows=0')
-
 # Only the exact PR #926 successor is accepted; each historical
 # workflow must retain its original guard and add a bounded security check.
 sprint268_compat_workflows = {
@@ -234,12 +231,54 @@ def predecessor_only_activation(line):
         return True
     return bool(re.search(r'\btest\s+.+?\s+=\s*[\'\"]?INACTIVE[\'\"]?(?:\s|;|$)', stripped))
 
-for path in sorted(workflows):
+# Replay the release squash from Git objects on its immediate successor too.
+# Keep scanning the successor's own files independently, even for the same path.
+release_base = '3b97ca4efe6165b18214c8bc4ce4db0f631b5b23'
+release_head = 'fc6b9199687ba77d0acc5e542601e9f47cfe78c6'
+release_tree = 'a5a95471f3fc13ea4e5af0e0417de5b776387291'
+def git_text(*args):
+    return subprocess.check_output(['git', *args], text=True, encoding='utf-8')
+
+release_push = (base, head) == (release_base, release_head)
+scans = [(path, release_push) for path in sorted(workflows)]
+if release_push or base == release_head:
+    if git_text('show', '-s', '--format=%P %T', release_head).strip() != release_base + ' ' + release_tree:
+        raise SystemExit('Unexpected Windows 0.2.9 squash parent or tree')
+    paths = git_text('diff', '--name-only', release_base, release_head,
+                     '--', '.github/workflows/sprint*.yml').splitlines()
+    if len(paths) != 5:
+        raise SystemExit('Unexpected Windows 0.2.9 workflow count')
+    if release_push and sorted(p.as_posix() for p in workflows) != sorted(paths):
+        raise SystemExit('Incomplete Windows 0.2.9 workflow checkout')
+    if not release_push:
+        scans.extend((Path(p), True) for p in paths)
+    print('SPRINT253_WINDOWS_029_REPLAY workflows=5')
+
+def complete_steps(lines):
+    boundaries = [i for i, line in enumerate(lines) if step_start.match(line)] + [len(lines)]
+    return {'\n'.join(lines[a:b]) for a, b in zip(boundaries, boundaries[1:])}
+
+for path, historical in scans:
     if business_successor:
         continue  # Exact path and unchanged executable-step checks are enforced by the helper.
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
-    lines = path.read_text(encoding='utf-8').splitlines()
+    preserved_steps = set()
+    # The immediate successor may add a scoped check. Compare complete
+    # steps to the exact release, never to the older replay baseline.
+    if not historical and base == release_head and path.as_posix() in paths:
+        prior = git_text('show', release_head + ':' + path.as_posix()).splitlines()
+        preserved_steps = complete_steps(prior)
+    if historical:
+        spec = ':' + path.as_posix()
+        snapshot = git_text('show', release_head + spec).splitlines()
+        if release_push and (path.is_symlink() or path.read_text(encoding='utf-8').splitlines() != snapshot):
+            raise SystemExit('Unexpected release workflow contents: ' + str(path))
+        lines = snapshot
+        prior = git_text('show', release_base + spec).splitlines()
+        preserved_steps = complete_steps(prior)
+    else:
+        lines = path.read_text(encoding='utf-8').splitlines()
     register_baseline = None
     if (os.environ.get('ONEQAY_REGISTER_VERIFIED') == 'true' or
             os.environ.get('ONEQAY_WINDOWS_029_VERIFIED') == 'true'):
@@ -315,7 +354,7 @@ for path in sorted(workflows):
             and ('python3 tools/ci/verify-register-successor.py' in chunk
                  or chunk.rstrip() in register_baseline)
         )
-        if full_pr_diff and exact_global_lock and not register_bounded_compat and not sprint264_bounded_compat and not sprint268_bounded_compat and not menu_bounded_compat and not certified_windows_push and not ci_only_windows_repair and not onboarding_bounded_compat:
+        if full_pr_diff and exact_global_lock and chunk not in preserved_steps and not register_bounded_compat and not sprint264_bounded_compat and not sprint268_bounded_compat and not menu_bounded_compat and not certified_windows_push and not ci_only_windows_repair and not onboarding_bounded_compat:
             offenders.append(f'{path}:exact full-PR historical envelope lock')
 
 if offenders:

@@ -80,6 +80,14 @@ jobs:
           python3 tools/ci/verify-windows-029.py
           echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
 
+      - name: Verify exact Windows 0.2.9 postmerge release scope
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1005 && github.head_ref == 'fix/windows-029-postmerge-20261220'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/verify-windows-029-postmerge.py
+          echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
+
       - name: Verify exact register and dependency successor
         if: github.event_name == 'pull_request' && github.head_ref == 'agent/enterprise-photo-mobile-20261218'
         shell: bash
