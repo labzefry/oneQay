@@ -21,7 +21,13 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
-## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+
+Buka Masuk ke bisnis untuk /business-login atau Daftar bisnis untuk /register di https://oneqaydev.n07.my.id. Android memakai Custom Tabs atau browser yang tersedia. Tidak ada WebView, header autentikasi, callback atau pengalihan menuju simulasi. Cek koneksi hanya memeriksa kesehatan layanan dan tidak menentukan izin. Saat tanpa sesi, /pos/cashier, /pos/business/products dan /pos/business/reports mengarah ke login pada verifikasi dari browser. Pengujian tersebut tidak membuktikan akses setelah login.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
 
 Klien Android memanggil GET /health/live lalu GET /health/ready pada https://oneqaydev.n07.my.id setelah pengguna memilih Akses web oneQayDev. Terima HTTP 200 JSON maksimal 8192 byte dengan service oneqay-web serta status ok lalu ready. Tolak pengalihan, respons rusak dan kunci duplikat. Browser eksternal menangani /business-login. Profil simulasi tetap terpisah dan tidak menggunakan sesi Windows. Tidak ada transaksi atau token native.
 
