@@ -30,7 +30,13 @@ Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada ked
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
-## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Menghapus AndroidX Browser, intent ke situs login dan pendaftaran. Menambahkan tren area 7/30 hari, pemilih mata uang, rincian harian serta katalog Office hanya baca. Analisis produk 7 hari tetap terpisah. Semua data bisnis di pilot sintetis.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
 
 Unreleased. Utamakan masuk dan pendaftaran bisnis melalui AndroidX Browser pada layar adaptif. Diagnostik layanan menjadi pilihan terpisah. Sembunyikan profil sintetis sampai Buka simulasi dipilih. Tanpa perubahan server, skema atau rilis toko.
 
