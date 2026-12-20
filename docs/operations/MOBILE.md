@@ -21,6 +21,12 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Kontrak calon v1 di [PR #1003](https://github.com/labzefry/oneQay/blob/a16f1468e718c1d0066bef172999b620859a1a58/docs/operations/MOBILE_BACKEND_CONTRACT.md). GET /business-login dengan Accept application/vnd.oneqay.mobile.v1+json dan HTTPS memeriksa kesiapan. POST tetap melalui otoritas sesi bisnis. GET /pos membatasi ruang pada menu yang tersedia dan izin aktif. Jangan memakai cookie browser. Respons ready tidak berarti pengguna masuk. Enrollment dan pengambilan laporan asli belum terhubung ke UI.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Acuan OperationsHub.vue dan SalesTrend.vue di apps/web/resources/js. Android menampilkan nominal aktif per hari dalam rentang inklusif WIB, metrik bruto, aktif, pengembalian dan jumlah transaksi. Periode dan mata uang terpisah. Gunakan profil Pemilik, Aruna · Kemang untuk IDR/USD. Sesi web, ekspor dan akses desktop tidak diberikan ke aplikasi. Lihat kontrak #1003 dan matriks di mob-android/README.md.
