@@ -49,6 +49,7 @@ androidComponents { beforeVariants(selector().withBuildType('release')) { it.ena
 dependencies {
     implementation platform('androidx.compose:compose-bom:2025.04.01')
     implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.foundation:foundation'
     testImplementation 'junit:junit:4.13.2'
@@ -146,8 +147,20 @@ class FlowTest {
         check(!DevService.accepts(live, 200, json, payload + " ".repeat(8193)))
         check(!DevService.accepts(live, 200, json, payload.dropLast(1) + """, "status":"ok"}"""))
         check(DevService.LOGIN == "https://oneqaydev.n07.my.id/business-login")
-        app.onNodeWithText("Akses web oneQayDev").assertExists()
+        app.onNodeWithText("Masuk ke bisnis").assertIsDisplayed()
+        app.onNodeWithText("Pemilik").assertDoesNotExist()
+        app.onNodeWithText("Kasir").assertDoesNotExist()
+        for (target in DevService.Page.entries) {
+            val intent = DevService.browser(target).intent
+            val address = requireNotNull(intent.data)
+            check(intent.action == android.content.Intent.ACTION_VIEW)
+            check(address.scheme == "https" && address.host == "oneqaydev.n07.my.id")
+            check(address.userInfo == null && address.query == null && address.fragment == null)
+            check(address.path in listOf("/business-login", "/register"))
+            check(!intent.hasExtra(android.provider.Browser.EXTRA_HEADERS))
+        }
         record("masuk")
+        app.onNodeWithText("Buka simulasi").performScrollTo().performClick()
         tap("Pemilik")
         app.onNodeWithText("Verifikasi dua langkah").assertDoesNotExist()
         tap("Aruna · Menteng")
@@ -192,6 +205,7 @@ class FlowTest {
         app.activityRule.scenario.recreate()
         app.waitForIdle()
         app.onNodeWithText("Kopi susu").assertDoesNotExist()
+        app.onNodeWithText("Buka simulasi").performScrollTo().performClick()
         tap("Pemilik")
         tap("Aruna · Menteng")
         tap("Operasional")
@@ -201,7 +215,8 @@ class FlowTest {
     }
 
     @Test fun deniedAndOptionalFactor() {
-        tap("Tanpa izin")
+        app.onNodeWithText("Buka simulasi").performScrollTo().performClick()
+        app.onNodeWithText("Tanpa izin").performScrollTo().performClick()
         app.onNodeWithText("Akses ditolak. Tidak ada izin.").assertExists()
         tap("Kasir")
         tap("Keamanan akun · 2FA nonaktif")
@@ -211,7 +226,8 @@ class FlowTest {
         app.onNode(hasSetTextAction()).performImeAction()
         app.waitForIdle()
         app.onNodeWithText("Konfirmasi aktivasi").performScrollTo().assertIsDisplayed().performClick()
-        app.waitUntil(timeoutMillis = 5000) { app.onAllNodesWithText("Kasir").fetchSemanticsNodes().size == 1 }
+        app.waitUntil(timeoutMillis = 5000) { app.onAllNodesWithText("Buka simulasi").fetchSemanticsNodes().size == 1 }
+        app.onNodeWithText("Buka simulasi").performScrollTo().performClick()
         tap("Kasir")
         app.onNodeWithText("Verifikasi dua langkah").assertIsDisplayed()
         app.onNodeWithText("Aruna · Menteng").assertDoesNotExist()
