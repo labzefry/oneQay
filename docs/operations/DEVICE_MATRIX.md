@@ -20,6 +20,12 @@ Windows, Chrome 1366 x 768 dan 1024 px, simulasi Tauri lulus alur bayar, QR, PIN
 
 # Matriks perubahan lintas perangkat
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Run #28 di fffd7fbe72345547685e63033c2fe269404e262b lulus testDebugUnitTest, lintDebug, assembleDebug dan assembleDebugAndroidTest. Emulator API 30, 320 dpi. Ponsel 720×1440 2/2, tablet 1920×1200 2/2 dan ponsel 900×1800 font 1,3 2/2. Termasuk pemeriksaan respons sintetis v1, izin tunggal/ganda, scope tidak lengkap, MFA, tahap login salah dan penghapusan input. Login HTTP end-to-end, enrollment, pencabutan oleh server dan perangkat fisik belum teruji. Jangan gunakan artefak debug sebagai rilis.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Run #26, kode ea6ae9562520fc614f7d2a9905b78df05093c924. testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug lulus. Emulator API 30 kepadatan 320 dpi. Ponsel 720×1440 font 1,0 lulus 2/2, tablet 1920×1200 font 1,0 lulus 2/2, ponsel 900×1800 font 1,3 lulus 2/2. Profil lokal, ganti periode 7/30, produk, rincian harian, keranjang, tolak akses dan 2FA simulasi. Belum diuji di perangkat fisik, TalkBack, split-screen atau sesi bisnis nyata.
