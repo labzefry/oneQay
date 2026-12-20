@@ -34,7 +34,13 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 [PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.
 
-## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+
+Android · Akses bisnis berbasis web di oneQayDev menggunakan AndroidX Browser 1.8.0. Aplikasi tidak menerima kredensial, cookie, atau data bisnis dari browser. Scope akun, kebijakan OTP dan izin ditentukan server. Tidak ada pengaktifan API desktop. Run 20 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Hasil perangkat dicatat di DEVICE_MATRIX.md. Kode pilot tidak mengubah layanan web, menerbitkan AAB, atau mengaktifkan transaksi offline.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
 
 Pilot menambahkan pemeriksaan layanan publik dan membuka login di browser eksternal. Tidak membaca sesi browser. Status server tidak memberikan akses data. API perangkat dan uji penjualan sandbox masih terbuka. Run 18 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Lihat DEVICE_MATRIX.md untuk hasil instrumentasi. Tidak ada AAB atau instalasi server.
 
