@@ -44,6 +44,8 @@ Riwayat awal ini merangkum kasus yang memengaruhi kelanjutan proyek. Untuk rilis
 
 ## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
 
+[Run 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) gagal pada FlowTest.kt baris 61 di ponsel dan tablet. Intent dari AndroidX Browser menyertakan EXTRA_HEADERS. Tidak ada bukti pengiriman kredensial. [Patch aa1df97](https://github.com/labzefry/oneQay/commit/aa1df974a78b9eb04aa5e68999ce8850c9551348) membuang seluruh extra tersebut sebelum navigasi dan mempertahankan assertion ketiadaan header untuk kedua tujuan. [Tes ulang 21](https://github.com/labzefry/oneQay/actions/runs/50632140654). Run 20 dibatalkan saat pengujian ulang dimulai. Jika regresi berulang, pulihkan versi fea1e1b dan jangan terbitkan APK bermasalah.
+
 Versi sebelumnya mengharuskan status live dan ready berhasil sebelum pengguna dapat membuka halaman masuk. Gangguan diagnostik dapat menutup akses meski situs tersedia. Pisahkan Cek koneksi dari navigasi dan uji dua alamat tetap serta pemisahan profil. Rollback bersama perubahan AndroidPilot.kt dan build-pilot.sh ke fea1e1b. Tidak ada migrasi.
 
 [Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
