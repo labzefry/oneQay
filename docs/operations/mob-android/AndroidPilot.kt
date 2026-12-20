@@ -148,6 +148,8 @@ internal object DevService {
             .setShowTitle(true)
             .setShareState(androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_OFF)
             .build().also { tab ->
+                // Do not forward any library-added HTTP headers from the app.
+                tab.intent.removeExtra(android.provider.Browser.EXTRA_HEADERS)
                 tab.intent.data = android.net.Uri.parse(page.address)
                 tab.intent.addCategory(android.content.Intent.CATEGORY_BROWSABLE)
             }
