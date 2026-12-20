@@ -135,6 +135,23 @@ private fun Choice(icon: String, title: String, hint: String, action: () -> Unit
 internal object DevService {
     private const val ORIGIN = "https://oneqaydev.n07.my.id"
     const val LOGIN = ORIGIN + "/business-login"
+    enum class Page(val address: String) {
+        Login(LOGIN), Register(ORIGIN + "/register")
+    }
+
+    // The browser keeps cookies, credentials and MFA. Never attach native headers.
+    fun browser(page: Page): androidx.browser.customtabs.CustomTabsIntent {
+        val colors = androidx.browser.customtabs.CustomTabColorSchemeParams.Builder()
+            .setToolbarColor(android.graphics.Color.rgb(10, 29, 65)).build()
+        return androidx.browser.customtabs.CustomTabsIntent.Builder()
+            .setDefaultColorSchemeParams(colors)
+            .setShowTitle(true)
+            .setShareState(androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_OFF)
+            .build().also { tab ->
+                tab.intent.data = android.net.Uri.parse(page.address)
+                tab.intent.addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+            }
+    }
     enum class Check(val path: String, val expected: String) {
         Live("/health/live", "ok"), Ready("/health/ready", "ready")
     }
@@ -193,48 +210,100 @@ internal object DevService {
 }
 
 @Composable
-private fun DevAccess() {
+private fun DevAccess(demo: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var show by remember { mutableStateOf(false) }
-    TextButton(onClick = { show = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("Akses web oneQayDev")
-    }
-    if (!show) return
-    var attempt by remember { mutableIntStateOf(0) }
-    var available by remember { mutableStateOf<Boolean?>(null) }
-    var noBrowser by remember { mutableStateOf(false) }
-    LaunchedEffect(attempt) { available = DevService.available() }
-    AlertDialog(
-        onDismissRequest = { show = false },
-        title = { Text("oneQayDev") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(when (available) {
-                    null -> "Memeriksa koneksi…"
-                    true -> "Server siap saat diperiksa."
-                    false -> "Koneksi belum dapat diverifikasi."
-                }, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                Text("oneqaydev.n07.my.id • Lingkungan pengembangan. Login dibuka di browser dan terpisah dari simulasi. Keluar dari browser setelah menggunakan perangkat bersama.")
-                if (noBrowser) Text("Browser tidak tersedia di perangkat ini.")
-            }
-        },
-        dismissButton = { TextButton(onClick = { show = false }) { Text("Tutup") } },
-        confirmButton = {
-            if (available == false) TextButton(onClick = { available = null; attempt++ }) { Text("Coba lagi") }
-            if (available == true) Button(onClick = {
-                try {
-                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(DevService.LOGIN)).addCategory(android.content.Intent.CATEGORY_BROWSABLE))
-                    show = false
-                } catch (_: android.content.ActivityNotFoundException) { noBrowser = true }
-                  catch (_: SecurityException) { noBrowser = true }
-            }) { Text("Masuk di browser") }
+    var message by remember { mutableStateOf("") }
+    var check by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(false) }
+    fun open(page: DevService.Page) {
+        message = ""
+        try {
+            context.startActivity(DevService.browser(page).intent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            message = "Browser tidak tersedia. Buka oneqaydev.n07.my.id di browser tepercaya."
+        } catch (_: SecurityException) {
+            message = "Perangkat tidak mengizinkan pembukaan browser."
         }
-    )
+    }
+    LaunchedEffect(check) {
+        if (check > 0) {
+            message = if (DevService.available()) "Layanan merespons. Masuk untuk memeriksa akses Anda."
+                else "Layanan belum dapat diverifikasi. Periksa jaringan Anda."
+            loading = false
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 760.dp
+        val artwork: @Composable (Modifier) -> Unit = { panel ->
+            Box(panel.clip(rounded).background(hue)) {
+                Canvas(Modifier.matchParentSize()) {
+                    val w = size.width
+                    val h = size.height
+                    repeat(7) { i -> drawCircle(Color(0x303CA9FF), (44 + i * 18).dp.toPx(), Offset(w, h)) }
+                    repeat(5) { i ->
+                        val bar = listOf(15, 32, 24, 46, 68)[i].dp.toPx()
+                        drawRoundRect(if (i == 4) mint else Color(0xFF7AA7FF),
+                            Offset(w - (102 - i * 17).dp.toPx(), h - bar - 17.dp.toPx()),
+                            Size(9.dp.toPx(), bar), androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+                    }
+                }
+                Column(Modifier.padding(22.dp)) {
+                    Brand(true)
+                    Spacer(Modifier.height(if (wide) 76.dp else 24.dp))
+                    Copy("Ruang bisnis", 28, white, bold)
+                    Copy("Kelola toko dan pantau penjualan sesuai hak akses Anda.", 14, Color(0xFFDBE7FF), semi,
+                        Modifier.padding(top = 6.dp, end = 88.dp))
+                    Spacer(Modifier.height(28.dp))
+                }
+            }
+        }
+        val controls: @Composable (Modifier) -> Unit = { panel ->
+            Column(panel, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Tag("ONEQAYDEV  ·  PENGEMBANGAN")
+                Copy("Selamat datang", 24, ink, bold)
+                Copy("Masuk dengan akun bisnis atau kasir. Verifikasi tambahan mengikuti pengaturan akun.", 14)
+                Button(onClick = { open(DevService.Page.Login) }, shape = small,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
+                    Copy("Masuk ke bisnis", 16, white, bold)
+                }
+                OutlinedButton(onClick = { open(DevService.Page.Register) }, shape = small,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                    Copy("Daftar bisnis", 15, teal, semi)
+                }
+                Row(horizontalArrangement = gap) {
+                    Symbol("lock", muted, 17)
+                    Copy("oneqaydev.n07.my.id dibuka di browser. Pada perangkat bersama, keluar dari akun di situs sebelum menutup tab.", 12)
+                }
+                if (message.isNotEmpty()) Copy(message, 13, ink, semi, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                HorizontalDivider(color = edge)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(enabled = !loading, onClick = { message = ""; loading = true; check++ }, modifier = Modifier.weight(1f)) {
+                        Text(if (loading) "Memeriksa…" else "Cek koneksi")
+                    }
+                    TextButton(onClick = demo, modifier = Modifier.weight(1f)) { Text("Buka simulasi") }
+                }
+            }
+        }
+        if (wide) Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+            horizontalArrangement = Arrangement.spacedBy(36.dp), verticalAlignment = mid) {
+            artwork(Modifier.weight(1f).heightIn(min = 420.dp))
+            controls(Modifier.weight(1f))
+        } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            artwork(Modifier.widthIn(max = 500.dp).fillMaxWidth())
+            controls(Modifier.widthIn(max = 500.dp).fillMaxWidth())
+        }
+    }
 }
 
 @Composable
 private fun Welcome(pick: (Demo) -> Unit, note: String) {
+    var demo by remember { mutableStateOf(false) }
+    if (!demo) {
+        DevAccess { demo = true }
+        return
+    }
+    BackHandler { demo = false }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().background(hue)) {
             Canvas(Modifier.matchParentSize()) {
@@ -265,7 +334,7 @@ private fun Welcome(pick: (Demo) -> Unit, note: String) {
             TextButton(onClick = { pick(Demo.Empty) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Copy("Tanpa izin", 13, muted, semi)
             }
-            DevAccess()
+            TextButton(onClick = { demo = false }) { Text("Kembali ke akun bisnis") }
             HorizontalDivider(color = edge)
             Row(Modifier.padding(top = 6.dp), verticalAlignment = mid, horizontalArrangement = gap) {
                 Symbol("lock", muted, 18); Copy("Profil uji · Tidak terhubung ke data toko", 12)
