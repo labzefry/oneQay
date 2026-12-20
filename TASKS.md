@@ -26,7 +26,13 @@ Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
-## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Target berikutnya adalah sesi native berizin, konteks dan pencabutan dari server, kemudian pembandingan laporan berdasarkan tenant, outlet, rentang WIB, mata uang dan izin. Uji ekspor PDF/XLSX dan perubahan foto lintas ruang sebelum membuka mutasi. Lihat #1003.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
 
 Periksa Masuk ke bisnis dan Daftar bisnis. Gunakan akun sandbox untuk menguji izin kasir, laporan, foto, perubahan outlet, 2FA dan logout di situs. Pastikan simulasi hanya dibuka lewat Buka simulasi. Uji perangkat bersama dan perangkat tanpa dukungan Custom Tabs. Login API native dan transaksi offline tetap di luar pilot.
 
