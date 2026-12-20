@@ -34,6 +34,12 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 [PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.
 
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+
+Pilot menambahkan pemeriksaan layanan publik dan membuka login di browser eksternal. Tidak membaca sesi browser. Status server tidak memberikan akses data. API perangkat dan uji penjualan sandbox masih terbuka. Run 18 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Lihat DEVICE_MATRIX.md untuk hasil instrumentasi. Tidak ada AAB atau instalasi server.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
 MOB-ANDROID · UI-01 · [Draft #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #16](https://github.com/labzefry/oneQay/actions/runs/50374148313) · b2759117de1419244d52d0c1a965577d336e37d9. Office menampilkan tren garis atau batang, rincian per hari dan diagram donat jumlah produk terjual. Katalog adaptif memakai ilustrasi lokal saat foto tidak tersedia. Konfirmasi 2FA diringkas untuk font besar. Lulus testDebugUnitTest (36 pemeriksaan), assembleDebug, assembleDebugAndroidTest, lintDebug dan enam tes UI. [APK debug, laporan dan PNG asli](https://github.com/labzefry/oneQay/actions/runs/50374148313/artifacts/17261777225). Data sintetis. Belum terhubung API atau pembayaran. Menunggu koordinasi ADR-008 dan uji perangkat fisik.
