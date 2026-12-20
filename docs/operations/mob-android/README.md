@@ -2,7 +2,15 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
-## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+## 2026-12-20 · MOB-ANDROID · Akses bisnis via browser
+
+Pilih **Masuk ke bisnis** untuk menggunakan situs oneQayDev di tab browser Android. **Daftar bisnis** membuka halaman pendaftaran. Gunakan hanya akun dan data sandbox. Periksa domain oneqaydev.n07.my.id sebelum memasukkan kredensial. Hak akses dan verifikasi tambahan diputuskan oleh situs. Sesi browser dapat tetap aktif setelah menutup tab. Keluar dari akun di situs sebelum menyerahkan perangkat.
+
+**Cek koneksi** menjalankan diagnostik opsional. **Buka simulasi** menampilkan profil lokal. Profil simulasi tidak terhubung ke sesi situs dan tidak mencatat pembayaran nyata. AndroidX Browser 1.8.0 menyediakan Custom Tabs dan menggunakan browser eksternal jika tab khusus tidak tersedia.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
 
 Pilih Akses web oneQayDev di bawah profil uji. Tombol meminta pemeriksaan live dan ready tanpa data akun. Jika keduanya sesuai, Masuk di browser membuka halaman bisnis eksternal. Browser memiliki sesi sendiri. Pada perangkat bersama keluar dari situs di browser sebelum menyerahkan perangkat. Menutup simulasi tidak mengakhiri sesi browser.
 
@@ -48,7 +56,7 @@ Hasil MOB-ANDROID OK pada 19 Desember 2026. Varian script melepas package dan in
 
 Host sementara memanggil AndroidPilot() dari PilotActivity. Integrasi ke proyek bersama menunggu keputusan tim platform. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Simulasi tidak mengakses jaringan. Host tidak menerima tautan masuk.
 
-1. Pilih Pemilik. Semua profil berizin langsung masuk tanpa OTP secara bawaan. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
+1. Tekan Buka simulasi dan pilih Pemilik. Semua profil berizin langsung masuk tanpa OTP secara bawaan. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
 2. Beralih ke Office, ubah periode, kembali ke Operasional. Pastikan keranjang tetap ada. Pindah ke Sora Senayan, gunakan ID produk 1 yang sama dan periksa IDR 12.000. Keluar lalu uji kasir, manajer dan profil tanpa izin.
 3. Setelah rekreasi, masuk ulang dengan profil sama. Saved state hanya berisi nama profil dengan 2FA simulasi, hitungan dan ordinal sintetis dengan urutan katalog tetap. Jangan pakai format ini pada data nyata. Perlu Keystore, penyimpanan terenkripsi, lock saat background dan invalidasi saat revoke. Pending hanya guard simulasi.
 4. Callback foto menerima scope dan item. Gunakan bitmap dari cache terisolasi dengan kunci akun, tenant, outlet, hak, produk dan revisi. Uji fallback inisial, foto berubah/dihapus, jaringan lambat dan sinkron Office ke POS. Kamera belum terhubung. Minta izin saat scan saja. Pertahankan input manual dan uji HID.
