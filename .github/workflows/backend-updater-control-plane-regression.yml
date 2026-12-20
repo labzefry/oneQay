@@ -171,7 +171,7 @@ jobs:
                 if (! in_array($required, $names, true)) { fwrite(STDERR, "Missing updater route {$required}.\n"); exit(1); }
             }
           '
-          grep -Fq "Route::middleware(['throttle:5,1', 'throttle:20,60'])" routes/web.php
+          grep -Fq "Route::middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])" routes/web.php
 
       - name: Prove default disabled response and CSRF rejection
         working-directory: apps/web
