@@ -26,6 +26,12 @@ Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+
+Uji akses publik melalui tombol Akses web oneQayDev pada layar awal. Uji tanpa jaringan, pemulihan, batal dan browser tidak tersedia. Profil sintetis harus selalu dapat dipakai tanpa jaringan. Integrasi bisnis tetap menunggu kontrak sesi native, izin per outlet dan katalog tanpa lease.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
 MOB-ANDROID · UI-01 · Dashboard penjualan dapat beralih grafik garis/batang, memilih tanggal dan melihat komposisi unit produk. Katalog memakai filter lokal dan kontrol jumlah. Tim Android perlu menguji TalkBack, ukuran teks ekstrem, perangkat fisik dan foto tersinkron sebelum penerimaan.
