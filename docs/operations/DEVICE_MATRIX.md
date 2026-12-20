@@ -1,3 +1,7 @@
+## MOB-01.1 | 20 Desember 2026 WIB | Pilot lokal
+
+Katalog latihan dan keranjang offline di apps/mobile-pilot. Chrome simulasi enam ukuran lulus. Belum ada aplikasi native atau transaksi nyata. Lihat docs/operations/MOBILE.md.
+
 ## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Windows RAW ESC/POS USB/Bluetooth via driver atau LAN TCP. Web Serial atau dialog sistem. 58/80 mm. Mobile diuji sebagai layout 360 px, belum pada perangkat fisik. [Bukti](PRINT_2026-12-19.md).

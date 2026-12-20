@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1b39">
+<title>oneQay • Kasir latihan</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css">
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3ZM8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="barcode" viewBox="0 0 24 24"><path d="M2 7V3h4m12 0h4v4M2 17v4h4m12 0h4v-4M6 7v10m4-10v10m3-10v10m4-10v10"/></symbol>
+<symbol id="dine" viewBox="0 0 24 24"><path d="M3 3v6q3 5 6 0V3M6 3v18M18 21V3q-5 3-4 11h4"/></symbol>
+</defs></svg>
+<header><b>one<span>Qay</span></b><small>Mode latihan</small></header>
+<main>
+<section id="catalog">
+<p class="caption">OPERASIONAL / OUTLET DEMO</p>
+<h1>Katalog</h1>
+<form id="search"><svg aria-hidden="true"><use href="#barcode"/></svg>
+<input type="search" id="query" aria-label="Cari menu atau masukkan barcode" placeholder="Cari menu atau barcode" autocomplete="off">
+<button>Cari</button></form>
+<nav aria-label="Kategori"></nav>
+<div id="products"></div>
+<p class="hint">Data contoh • Masukkan 123 lalu Enter untuk mencoba pemindai.</p>
+</section>
+<aside id="cart" aria-label="Keranjang">
+<button class="back" type="button">← Katalog</button>
+<h2>Pesanan</h2>
+<div id="mode"><button data-mode="dine"><svg aria-hidden="true"><use href="#dine"/></svg>Dine In</button><button data-mode="away"><svg aria-hidden="true"><use href="#bag"/></svg>Take Away</button></div>
+<div id="lines"></div>
+<div class="total">Total <strong id="sum"></strong></div>
+<button id="reset">Kosongkan keranjang</button>
+<p class="hint">Latihan offline. Tidak ada pembayaran, cetak atau perubahan stok asli.</p>
+</aside>
+</main>
+<button id="open" aria-controls="cart"><svg aria-hidden="true"><use href="#bag"/></svg><span></span><strong></strong></button>
+<div id="status" role="status"></div>
+<script src="./pilot.js"></script>
+</body></html>

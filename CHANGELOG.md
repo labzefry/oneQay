@@ -1,3 +1,7 @@
+## MOB-01.1 | 20 Desember 2026 WIB | Pilot lokal
+
+Katalog latihan dan keranjang offline di apps/mobile-pilot. Chrome simulasi enam ukuran lulus. Belum ada aplikasi native atau transaksi nyata. Lihat docs/operations/MOBILE.md.
+
 ## PRINT-01.1 | PR #1001 | Unreleased
 
 CI bb9a8e06 lulus empat arsip cPanel, gagal M7.4 dan M7.5 karena nama adaptor, serta Sprint202 karena jalur cetak ulang sistem hilang. Gunakan LaravelCashierPrintRoutes, normalkan separator direktori Windows di pemeriksaan arsitektur dan pulihkan cetak ulang struk sistem tanpa port kasir. M7.4, Sprint202 dan SQLite 454 lulus lokal. Lihat Actions untuk hasil head perbaikan. Belum deploy.

@@ -1,3 +1,7 @@
+## MOB-01.1 | 20 Desember 2026 WIB | Pilot lokal
+
+Katalog latihan dan keranjang offline di apps/mobile-pilot. Chrome simulasi enam ukuran lulus. Belum ada aplikasi native atau transaksi nyata. Lihat docs/operations/MOBILE.md.
+
 ## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Pilot termal fisik, perangkat mobile dan installer Windows masih terbuka. Lihat docs/operations/PRINT_2026-12-19.md sebelum aktivasi.

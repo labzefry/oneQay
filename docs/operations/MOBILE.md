@@ -1,3 +1,11 @@
+## MOB-01.1 | 20 Desember 2026 WIB | Pilot lokal
+
+Lab | zefry. Sumber 3b97ca4e. [Tampilan ponsel](../evidence/mobile-pilot-360.png) dan [tablet](../evidence/mobile-pilot-1024.png). Aplikasi Web statis di apps/mobile-pilot untuk mengevaluasi pengalaman kasir sebelum pemilihan framework native. Tidak terhubung ke server, pembayaran, akun, printer atau data asli. Tidak memerlukan GMS.
+
+Jalankan python -m http.server 8765 --bind 127.0.0.1 --directory apps/mobile-pilot lalu buka http://127.0.0.1:8765 di Chrome. Gunakan origin khusus pilot. Tunggu service worker aktif sebelum offline. Cache hanya aset demo. Masukkan 123 lalu Enter atau gunakan pemindai HID. Keranjang menyimpan jumlah per barcode sintetis dan pilihan layanan di penyimpanan lokal. Hapus data situs untuk melepas cache dan keranjang pilot.
+
+Uji node apps/mobile-pilot/test.cjs setelah npm ci di apps/pos-desktop dengan Chrome tersedia. Chrome Windows lulus lebar 320, 360, 390, 768, 820, 1024, pencarian, batas stok, filter kategori, pemulihan offline dan data lokal rusak. Tidak membuktikan instalasi native, kamera, pembaca layar, proses OS dihentikan atau uji perangkat. Berikutnya validasi perangkat Android, Huawei dan iOS, katalog foto, kontrak mobile, autentikasi serta role Office dan Operasional. Pilot hanya untuk pengembangan.
+
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
 ## MOB-01 · Pemetaan 18 Desember 2026 · kandidat

@@ -1,3 +1,7 @@
+## MOB-01.1 | 20 Desember 2026 WIB | Pilot lokal
+
+Katalog latihan dan keranjang offline di apps/mobile-pilot. Chrome simulasi enam ukuran lulus. Belum ada aplikasi native atau transaksi nyata. Lihat docs/operations/MOBILE.md.
+
 ## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Kandidat Windows 0.2.8 dan Web responsif. Tambahan respons settlement QR. Tidak ada migrasi atau kenaikan versi distribusi.
