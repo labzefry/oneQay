@@ -1,3 +1,7 @@
+## WIN-029 | 20 Desember 2026 WIB | Kandidat
+
+Web production-test dan worker 3b97ca4e terverifikasi. PR #1001 sudah digabung. Windows x64 0.2.9 menyelaraskan versi npm, Tauri dan Cargo untuk perubahan PRINT-01.1. Periksa rilis dan latest.json sebelum distribusi. Pilot printer fisik masih terbuka.
+
 ## PRINT-01 | 19 Desember 2026 WIB | Unreleased | #1001
 
 Kandidat Windows 0.2.8 dan Web responsif. Tambahan respons settlement QR. Tidak ada migrasi atau kenaikan versi distribusi.

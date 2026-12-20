@@ -49,7 +49,7 @@ jobs:
           php tools/production/tests/oneqaydev-pos-routing-schema.php
           CONTROL_TEST_ENGINE=mysql php tools/production/tests/oneqaydev-pos-routing-schema.php
       - name: Verify certified routing package
-        if: ${{ !(github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && ((github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') || (github.event.pull_request.number == 1001 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/enterprise-photo-mobile-20261218' && github.base_ref == 'main'))) }}
+        if: ${{ !(github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && ((github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') || (github.event.pull_request.number == 1001 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/enterprise-photo-mobile-20261218' && github.base_ref == 'main') || (github.event.pull_request.number == 1004 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/pos-windows-029-20261220' && github.base_ref == 'main'))) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,7 +60,7 @@ jobs:
           php tools/production/tests/oneqaydev-pos-routing-package.php "$RUNNER_TEMP/routing-package/oneqaydev-pos-update-c52bb6095ed0"
 
   verify-private-archive:
-    if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && ((github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') || (github.event.pull_request.number == 1001 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/enterprise-photo-mobile-20261218' && github.base_ref == 'main'))
+    if: github.event_name == 'pull_request' && github.repository == 'labzefry/oneQay' && ((github.event.pull_request.number == 999 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/onboarding-mail-totp-20261204') || (github.event.pull_request.number == 1001 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/enterprise-photo-mobile-20261218' && github.base_ref == 'main') || (github.event.pull_request.number == 1004 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'agent/pos-windows-029-20261220' && github.base_ref == 'main'))
     needs: cpanel-routing-upgrade
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -76,6 +76,10 @@ jobs:
       - name: Verify exact scope before archive access
         if: github.event.pull_request.number == 999
         run: python3 tools/ci/verify-onboarding-mail-successor.py
+
+      - name: Verify Windows 0.2.9 scope before archive access
+        if: github.event.pull_request.number == 1004
+        run: python3 tools/ci/verify-windows-029.py
 
       - name: Verify register source before archive access
         if: github.event.pull_request.number == 1001

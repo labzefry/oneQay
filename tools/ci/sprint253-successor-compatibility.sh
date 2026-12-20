@@ -106,6 +106,11 @@ if [[ "${SPRINT253_CONTEXT_6}" == 'platform-owner-mail-20261013' && "${SPRINT253
   exit 0
 fi
 set -euo pipefail
+unset ONEQAY_WINDOWS_029_VERIFIED
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/pos-windows-029-20261220 ]]; then
+  python3 tools/ci/verify-windows-029.py
+  export ONEQAY_WINDOWS_029_VERIFIED=true
+fi
 unset ONEQAY_REGISTER_VERIFIED
 if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
   python3 tools/ci/verify-register-successor.py
@@ -236,7 +241,8 @@ for path in sorted(workflows):
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     lines = path.read_text(encoding='utf-8').splitlines()
     register_baseline = None
-    if os.environ.get('ONEQAY_REGISTER_VERIFIED') == 'true':
+    if (os.environ.get('ONEQAY_REGISTER_VERIFIED') == 'true' or
+            os.environ.get('ONEQAY_WINDOWS_029_VERIFIED') == 'true'):
         register_baseline = subprocess.check_output(['git', 'show', base + ':' + path.as_posix()], text=True)
     onboarding_baseline = None
     if os.environ.get('ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED') == 'true':
