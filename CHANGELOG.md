@@ -30,6 +30,12 @@ Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada ked
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+
+Unreleased. Tambah pemeriksaan HTTPS atas permintaan pengguna di layar awal dan akses login bisnis melalui browser eksternal. Profil uji, verifikasi dua langkah simulasi dan keranjang tetap lokal. Tidak ada izin kamera, perubahan basis data atau penerbitan.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
 MOB-ANDROID · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002). Navigasi ruang sesuai izin, grafik penjualan interaktif, ringkasan produk, filter kategori, ilustrasi menu lokal dan kontrol jumlah baru untuk pilot Android. Data sintetis. Tanpa perubahan kontrak, migrasi atau rilis.
