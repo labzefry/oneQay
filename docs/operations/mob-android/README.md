@@ -2,6 +2,14 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+
+Pilih Akses web oneQayDev di bawah profil uji. Tombol meminta pemeriksaan live dan ready tanpa data akun. Jika keduanya sesuai, Masuk di browser membuka halaman bisnis eksternal. Browser memiliki sesi sendiri. Pada perangkat bersama keluar dari situs di browser sebelum menyerahkan perangkat. Menutup simulasi tidak mengakhiri sesi browser.
+
+Tanpa jaringan gunakan Tutup lalu lanjutkan simulasi. Uji lagi dengan Coba lagi setelah koneksi pulih. Pemeriksaan di emulator memakai contoh JSON sintetis. Verifikasi akses HTTPS perangkat secara terpisah. Tidak ada sinkronisasi data toko atau kredensial dari browser.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
 ## Build debug terisolasi · MOB-ANDROID
 
 Jalankan dari root dengan Bash di Linux, JDK 17, Android SDK 35 dan build-tools 35.0.0. Set ANDROID_HOME dan JAVA_HOME. Siapkan curl, unzip, sha256sum dan akses repositori Google, Maven Central serta Gradle. Host sementara terbentuk di direktori yang dicetak skrip. Tidak perlu menyalin kode ke modul tim lain.
@@ -11,7 +19,7 @@ Jalankan dari root dengan Bash di Linux, JDK 17, Android SDK 35 dan build-tools 
 
 Perintah kedua memerlukan perangkat uji terhubung dengan adb. Skrip memverifikasi SHA-256 distribusi Gradle 8.11.1, membuat Wrapper dalam direktori sementara, lalu menjalankan testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Opsi --connected menambahkan connectedDebugAndroidTest. Paket debug berada di build/outputs/apk/debug/ dan APK instrumentasi di build/outputs/apk/androidTest/debug/. Jangan instal di perangkat produksi.
 
-Host uji memakai id.oneqay.mobile.dev, minSdk 26, targetSdk 35, AGP 8.9.2, Kotlin dan plugin Compose 2.1.20, Compose BOM 2025.04.01, Activity Compose 1.10.1, JUnit 4.13.2 dan AndroidX Test Runner 1.6.2. Dependensi AndroidX, Kotlin dan Gradle untuk build serta antarmuka uji, JUnit untuk regresi. Tinjau ulang lisensi, kerentanan dan versi sebelum adopsi di host bersama. Varian release dimatikan, tanpa layanan GMS, tanpa izin INTERNET atau kamera. Jangan gunakan kunci debug sementara untuk rilis. Kunci debug berbeda antar-run, sehingga uji peningkatan versi memerlukan penandatanganan sandbox yang stabil. Artefak uji GitHub Actions tersedia selama tujuh hari.
+Host uji memakai id.oneqay.mobile.dev, minSdk 26, targetSdk 35, AGP 8.9.2, Kotlin dan plugin Compose 2.1.20, Compose BOM 2025.04.01, Activity Compose 1.10.1, JUnit 4.13.2 dan AndroidX Test Runner 1.6.2. Dependensi AndroidX, Kotlin dan Gradle untuk build serta antarmuka uji, JUnit untuk regresi. Tinjau ulang lisensi, kerentanan dan versi sebelum adopsi di host bersama. Varian release dimatikan, tanpa layanan GMS, dengan izin INTERNET hanya untuk diagnostik publik dan tanpa izin kamera. Jangan gunakan kunci debug sementara untuk rilis. Kunci debug berbeda antar-run, sehingga uji peningkatan versi memerlukan penandatanganan sandbox yang stabil. Artefak uji GitHub Actions tersedia selama tujuh hari.
 
 [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) pada bf7dbeea3b599479cb8818cfa67f306838e307ef lulus testDebugUnitTest (36 check), assembleDebug, assembleDebugAndroidTest dan lintDebug. [APK debug dan laporan](https://github.com/labzefry/oneQay/actions/runs/50357749068/artifacts/17253348273), SHA-256 oneqay-pilot-debug.apk 4c7c529a762e5682387ee6bf82b69d784392aea8086b06c13dbd9dd812c653d8.
 
@@ -38,7 +46,7 @@ Hasil MOB-ANDROID OK pada 19 Desember 2026. Varian script melepas package dan in
 
 ## Layar uji
 
-Host sementara memanggil AndroidPilot() dari PilotActivity. Integrasi ke proyek bersama menunggu keputusan tim platform. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Kode tidak mengakses jaringan atau menerima tautan.
+Host sementara memanggil AndroidPilot() dari PilotActivity. Integrasi ke proyek bersama menunggu keputusan tim platform. Jangan sertakan fixture atau kode tantangan statis dalam rilis. Simulasi tidak mengakses jaringan. Host tidak menerima tautan masuk.
 
 1. Pilih Pemilik. Semua profil berizin langsung masuk tanpa OTP secara bawaan. Pilih Aruna Menteng dan Operasional. Ketik 101 lalu Enter. Total IDR 18.500. Ponsel menampilkan tombol total, tablet mulai 840 dp menampilkan dua panel jika skala font maksimal 1,3.
 2. Beralih ke Office, ubah periode, kembali ke Operasional. Pastikan keranjang tetap ada. Pindah ke Sora Senayan, gunakan ID produk 1 yang sama dan periksa IDR 12.000. Keluar lalu uji kasir, manajer dan profil tanpa izin.
