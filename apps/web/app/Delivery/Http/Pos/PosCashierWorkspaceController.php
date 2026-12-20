@@ -28,7 +28,15 @@ final class PosCashierWorkspaceController
         try {
             $snapshot = $this->workspace->view();
 
+            $photos = app(\App\Infrastructure\Business\LaravelMenuBookReader::class)->cashierPhotos([
+                'tenant_id'=>$snapshot->tenantId(),
+                'organization_id'=>$snapshot->organizationId(),
+                'outlet_id'=>$snapshot->outletId(),
+            ]);
+
             return Inertia::render('Pos/Cashier', [
+                'printing' => app(\App\Infrastructure\Pos\LaravelCashierPrintRoutes::class)->read(
+                    $snapshot->tenantId(), $snapshot->organizationId(), $snapshot->outletId()),
                 'scope' => [
                     'tenant_id' => $snapshot->tenantId(),
                     'organization_id' => $snapshot->organizationId(),
@@ -40,6 +48,7 @@ final class PosCashierWorkspaceController
                     static fn (PosCashierCatalogItem $item): array => [
                         'product_id' => $item->productId(),
                         'display_name' => $item->displayName(),
+                        ...(isset($photos[$item->productId()]) ? ['photo'=>$photos[$item->productId()]] : []),
                         'available_quantity' => $item->availableQuantity(),
                         ...(!$item->tracksStock()?['tracks_stock'=>false]:[]),
                         'unit_price' => [

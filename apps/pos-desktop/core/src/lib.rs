@@ -42,6 +42,8 @@ pub struct Product {
     pub barcode: String,
     #[serde(default)]
     pub category: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Snapshot {
@@ -122,6 +124,8 @@ pub struct PrinterSettings {
     pub paper_mm: u16,
     pub drawer_enabled: bool,
     pub auto_print: bool,
+    #[serde(default)]
+    pub cutter: bool,
 }
 impl Default for PrinterSettings {
     fn default() -> Self {
@@ -132,7 +136,8 @@ impl Default for PrinterSettings {
             port: 9100,
             paper_mm: 80,
             drawer_enabled: false,
-            auto_print: false,
+            auto_print: true,
+            cutter: false,
         }
     }
 }
@@ -167,6 +172,26 @@ impl Store {
             .map(|v| serde_json::from_str(&v).map_err(Error::from))
             .transpose()
     }
+    /// Remove only media from both catalog projections. Preserve prices, stock and pending sales.
+    pub fn clear_product_photos(&self) -> Result<()> {
+        let Some(mut snapshot) = self.snapshot()? else { return Ok(()) };
+        let tx = self.db.unchecked_transaction()?;
+        for product in &mut snapshot.catalog {
+            if product.photo.take().is_some() {
+                tx.execute(
+                    "UPDATE catalog SET payload = json_remove(payload, '$.photo') WHERE id = ?",
+                    params![product.id],
+                )?;
+            }
+        }
+        tx.execute(
+            "UPDATE metadata SET value = ? WHERE key = 'snapshot'",
+            params![serde_json::to_string(&snapshot)?],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn apply_snapshot(&mut self, snapshot: &Snapshot, local_now: i64) -> Result<()> {
         let service = matches!(snapshot.settings["business_type"].as_str(), Some("laundry" | "boarding" | "homestay"));
         if (snapshot.catalog.is_empty() && !service)
@@ -293,6 +318,21 @@ impl Store {
         tendered: i64,
         local_now: i64,
     ) -> Result<OperationView> {
+        self.commit_with_mode(id, kind, lines, tendered, local_now, "dine_in")
+    }
+
+    pub fn commit_with_mode(
+        &mut self,
+        id: &str,
+        kind: &str,
+        lines: Vec<Line>,
+        tendered: i64,
+        local_now: i64,
+        mode: &str,
+    ) -> Result<OperationView> {
+        if !matches!(mode, "dine_in" | "take_away") {
+            return Err(Error::Rule("POS_SERVICE_MODE_INVALID"));
+        }
         if self.snapshot()?.is_some_and(|v|matches!(v.settings["business_type"].as_str(),Some("laundry"|"boarding"|"homestay"))){return Err(Error::Rule("BUSINESS_WORKFLOW_MISMATCH"))}
         if !id.starts_with("desk-")
             || Uuid::parse_str(&id[5..]).is_err()
@@ -329,7 +369,11 @@ impl Store {
             {
                 return Err(Error::Rule("POS_OPERATION_CHANGED"));
             }
-            return self.operation(id);
+            let saved = self.operation(id)?;
+            if kind == "sale" && saved.receipt["service_mode"].as_str().unwrap_or("dine_in") != mode {
+                return Err(Error::Rule("POS_OPERATION_CHANGED"));
+            }
+            return Ok(saved);
         }
         if self.get("authority_state")?.as_deref() == Some("blocked") {
             return Err(Error::Rule("POS_SIGN_IN_AGAIN"));
@@ -408,7 +452,7 @@ impl Store {
             operation_id: id.into(),
             tendered,
         };
-        let receipt = json!({"business":s.business_name,"cashier":s.cashier_name,"logo":if s.settings["show_logo"]==true{s.settings["logo"].clone()}else{Value::Null},"footer":s.settings["footer"],"table":table,"order":order,"reference":id,"provisional":true,"kind":kind,"created_at":created_at,"outlet":s.scope.outlet_id,"device":s.scope.device_id,"currency":s.catalog[0].currency,"scale":s.catalog[0].scale,"lines":receipt_lines,"total":total,"tendered":tendered,"change":if kind=="sale"{tendered-total}else{0}});
+        let receipt = json!({"service_mode":mode,"business":s.business_name,"cashier":s.cashier_name,"logo":if s.settings["show_logo"]==true{s.settings["logo"].clone()}else{Value::Null},"footer":s.settings["footer"],"table":table,"order":order,"reference":id,"provisional":true,"kind":kind,"created_at":created_at,"outlet":s.scope.outlet_id,"device":s.scope.device_id,"currency":s.catalog[0].currency,"scale":s.catalog[0].scale,"lines":receipt_lines,"total":total,"tendered":tendered,"change":if kind=="sale"{tendered-total}else{0}});
         let tx = self.db.transaction()?;
         tx.execute(
             "INSERT INTO operations(id,payload,state,total,receipt) VALUES(?,?,'pending',?,?)",
@@ -671,6 +715,9 @@ pub fn receipt_bytes(r: &Value, paper_mm: u16) -> Vec<u8> {
         clean(r["cashier"].as_str().unwrap_or("")),
         receipt_time(r)
     );
+    if let Some(label) = service_label(r) {
+        body.push_str(label);
+    }
     if let Some(table) = r["table"].as_str().filter(|s| !s.is_empty()) {
         body.push_str(&format!("Meja: {}\n", clean(table)));
     }
@@ -705,13 +752,14 @@ pub fn receipt_bytes(r: &Value, paper_mm: u16) -> Vec<u8> {
         }
     }
     body.push_str(&format!(
-        "{}\nTOTAL {} {}\nTUNAI {}\nKEMBALI {}\n\n",
+        "{}\nTOTAL {} {}\n{} {}\nKEMBALI {}\n\n",
         "-".repeat(width),
         r["currency"].as_str().unwrap_or(""),
         display_money(
             r["total"].as_i64().unwrap_or(0),
             r["scale"].as_u64().unwrap_or(0) as u32
         ),
+        if r["tender"] == "MANUAL_EXTERNAL" { "NON-TUNAI" } else { "TUNAI" },
         display_money(
             r["tendered"].as_i64().unwrap_or(0),
             r["scale"].as_u64().unwrap_or(0) as u32

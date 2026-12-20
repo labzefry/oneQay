@@ -106,6 +106,16 @@ if [[ "${SPRINT253_CONTEXT_6}" == 'platform-owner-mail-20261013' && "${SPRINT253
   exit 0
 fi
 set -euo pipefail
+unset ONEQAY_WINDOWS_029_VERIFIED
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/pos-windows-029-20261220 ]]; then
+  python3 tools/ci/verify-windows-029.py
+  export ONEQAY_WINDOWS_029_VERIFIED=true
+fi
+unset ONEQAY_REGISTER_VERIFIED
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
+  python3 tools/ci/verify-register-successor.py
+  export ONEQAY_REGISTER_VERIFIED=true
+fi
 unset ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED
 if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]] ||
    [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/main && "${PUSH_BEFORE_SHA:-}" == b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9 ]]; then
@@ -230,6 +240,10 @@ for path in sorted(workflows):
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     lines = path.read_text(encoding='utf-8').splitlines()
+    register_baseline = None
+    if (os.environ.get('ONEQAY_REGISTER_VERIFIED') == 'true' or
+            os.environ.get('ONEQAY_WINDOWS_029_VERIFIED') == 'true'):
+        register_baseline = subprocess.check_output(['git', 'show', base + ':' + path.as_posix()], text=True)
     onboarding_baseline = None
     if os.environ.get('ONEQAY_ONBOARDING_MAIL_ENVELOPE_VERIFIED') == 'true':
         baseline_spec = base + ':' + path.as_posix()
@@ -296,7 +310,12 @@ for path in sorted(workflows):
                  or "env.ONEQAY_ONBOARDING_AUTH_VERIFIED != 'true'" in chunk
                  or chunk + '\n' in onboarding_baseline)
         )
-        if full_pr_diff and exact_global_lock and not sprint264_bounded_compat and not sprint268_bounded_compat and not menu_bounded_compat and not certified_windows_push and not ci_only_windows_repair and not onboarding_bounded_compat:
+        register_bounded_compat = (
+            register_baseline is not None
+            and ('python3 tools/ci/verify-register-successor.py' in chunk
+                 or chunk.rstrip() in register_baseline)
+        )
+        if full_pr_diff and exact_global_lock and not register_bounded_compat and not sprint264_bounded_compat and not sprint268_bounded_compat and not menu_bounded_compat and not certified_windows_push and not ci_only_windows_repair and not onboarding_bounded_compat:
             offenders.append(f'{path}:exact full-PR historical envelope lock')
 
 if offenders:

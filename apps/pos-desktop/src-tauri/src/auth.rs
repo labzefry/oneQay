@@ -232,7 +232,9 @@ fn local_logout(s:&mut Session,store:&Store,write_profile:impl FnOnce()->Result<
     // The durable root tombstone is authoritative even if the profile write fails.
     s.signed_in=false;
     s.is_locked=true;
-    write_profile()
+    let authority = write_profile();
+    let photos = store.clear_product_photos().map_err(safe);
+    authority.and(photos)
 }
 fn invalidate_with(s:&mut Session,profile:&str,write_profile:impl FnOnce()->Result<()>)->Result<()> {
     s.signed_in=false;s.is_locked=true;

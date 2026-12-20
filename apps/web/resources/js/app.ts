@@ -28,3 +28,5 @@ createInertiaApp({
     createApp({ render: () => h(App, props) }).use(plugin).mount(el)
   },
 })
+
+import '../../../../packages/ui-theme/workspace.css'

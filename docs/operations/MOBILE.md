@@ -1,5 +1,24 @@
 # oneQay mobile • Persiapan lintas akun dan perangkat
 
+## MOB-01 · Pemetaan 18 Desember 2026 · kandidat
+
+[Keputusan pilot](../adr/MOBILE_PILOT_2026-12-18.md) · [Rute desktop](../../apps/web/app/Providers/DesktopPosServiceProvider.php) · [Kontrol akses](../../apps/web/app/Delivery/Http/Pos/DesktopEnterpriseController.php).
+
+| Kebutuhan | Referensi server yang ada | Keputusan untuk pilot |
+| --- | --- | --- |
+| Login, challenge dan logout | POST /api/pos/desktop/v3/login dan /logout pada prefix yang sama. Identitas kasir terkait perangkat dan scope. | Tetapkan registration, challenge TOTP, revoke dan expiry mobile tersendiri. Uji penolakan lintas outlet. |
+| Katalog baca | GET /api/pos/desktop/v2/snapshot dengan bearer, kasir aktif dan izin sale completion. Scope server, harga integer, scale, stok dan foto opsional. Snapshot dapat menerbitkan lease. | Gunakan fixture baca lokal sampai tersedia endpoint read-only tanpa efek lease dan capability mobile. Jangan membuka sesi desktop dari mobile. |
+| QR dan member | POST /api/pos/desktop/v3/menu-orders/{action} untuk lookup, quote, settle, cancel, member-lookup, member-register. | Online, konfirmasi eksplisit, cek izin dan feature flag. Uji timeout setelah commit dan retry dengan identitas operasi yang sama. |
+| Shift, CASH, struk | POST /api/pos/desktop/v2/sync membawa operations dan bearer kasir. | Tunda write sampai kontrak device, idempotensi, lease, rekonsiliasi dan penyimpanan terenkripsi lolos pilot. |
+
+Fixture sintetis untuk decoder katalog pada ponsel dan tablet
+
+```json
+{"id":"demo","name":"Kopi","currency":"IDR","scale":0,"price":15000,"stock":3,"tracks_stock":true,"category":"Minuman","barcode":"123"}
+```
+
+Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 401 minta login ulang, 403 hentikan aksi, 422 perbaiki input, 429 tunggu dan tampilkan waktu coba ulang bila tersedia. Setelah timeout transaksi cek status server sebelum menerima pembayaran lagi. Status tersebut adalah skenario uji untuk desain mobile. Endpoint mobile belum tersedia.
+
 ## Satu aplikasi untuk seluruh peran
 
 ## 2026-12-19 · MOB-ANDROID · Pilot

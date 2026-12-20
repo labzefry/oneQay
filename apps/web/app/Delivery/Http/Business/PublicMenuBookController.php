@@ -16,6 +16,13 @@ final readonly class PublicMenuBookController {
   abort_unless(is_array($business)&&($business['status']??null)==='active'&&isset($business['tenant_id'],$business['organization_id'],$business['outlet_id']),404);
   $scope=['tenant_id'=>$business['tenant_id'],'organization_id'=>$business['organization_id'],'outlet_id'=>$business['outlet_id']];return $scope;
  }
+ public function photo(Request $request, string $id): mixed
+ {
+     $image = $this->reader->publishedPhoto($this->scope($request),$id);
+     abort_unless($image !== null,404);
+     return MenuImageResponse::make($image);
+ }
+
  public function cover(Request $request,string $id):mixed {
   $image=$this->reader->publishedCover($this->scope($request),$id);abort_unless($image!==null,404);
   return MenuImageResponse::make($image);
