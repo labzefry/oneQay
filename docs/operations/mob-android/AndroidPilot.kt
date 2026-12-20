@@ -132,6 +132,155 @@ private fun Choice(icon: String, title: String, hint: String, action: () -> Unit
 }
 
 // Public, credential-free diagnostics only. No business authorization is inferred.
+// MOB-ANDROID. Standalone first-party client, never shares cookies or scopes with the pilot.
+// Calls are serialized on an IO worker. A failed request invalidates the entire local session.
+internal class MobileSession : java.io.Closeable {
+    enum class Stage { Closed, Ready, Challenge, Enrollment, Authenticated }
+    class Context(val scope: List<String>, val spaces: Set<String>)
+    private val cookies = java.net.CookieManager(null, java.net.CookiePolicy.ACCEPT_ORIGINAL_SERVER)
+    private var stage = Stage.Closed
+    private var current: Context? = null
+
+    companion object {
+        private const val HOST = "https://oneqaydev.n07.my.id"
+        private const val ACCEPT = "application/vnd.oneqay.mobile.v1+json"
+        fun factor(status: Int, body: org.json.JSONObject): Stage {
+            if (status == 200 && body.getString("status") == "ok") return Stage.Authenticated
+            require(status == 202 && body.getString("status") == "mfa_required")
+            return when (body.getString("code")) {
+                "MFA_CHALLENGE_REQUIRED" -> Stage.Challenge
+                "MFA_ENROLLMENT_REQUIRED" -> Stage.Enrollment
+                else -> error("Unknown authentication state")
+            }
+        }
+        fun context(body: org.json.JSONObject): Context {
+            require(body.get("version") == 1)
+            val scope = body.getJSONObject("scope")
+            val ids = listOf("identity_id", "tenant_id", "organization_id", "outlet_id", "device_id").map { key ->
+                (scope.get(key) as String).also { require(it.isNotBlank() && it.length <= 256) }
+            }
+            val work = body.getJSONObject("workspaces")
+            val spaces = work.keys().asSequence().toSet()
+            require(spaces.isNotEmpty())
+            for (name in spaces) {
+                val expected = when (name) {
+                    "office" -> "sales_summary"
+                    "operasional" -> "cashier"
+                    else -> error("Unsupported workspace")
+                }
+                val tasks = work.getJSONArray(name)
+                require(tasks.length() == 1 && tasks.get(0) == expected)
+            }
+            return Context(ids, spaces)
+        }
+    }
+
+    @Synchronized override fun close() {
+        current = null
+        stage = Stage.Closed
+        cookies.cookieStore.removeAll()
+    }
+
+    private fun request(path: String, payload: org.json.JSONObject? = null): Pair<Int, org.json.JSONObject> {
+        // No ambient cookie handler, redirect, automatic POST replay or disk response cache.
+        check(java.net.CookieHandler.getDefault() == null)
+        val uri = java.net.URI(HOST + path)
+        val conn = uri.toURL().openConnection() as javax.net.ssl.HttpsURLConnection
+        try {
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 5000
+            conn.readTimeout = 8000
+            conn.useCaches = false
+            conn.setRequestProperty("Accept", ACCEPT)
+            conn.setRequestProperty("Cache-Control", "no-store")
+            val jar = cookies.cookieStore.get(uri).filterNot { it.hasExpired() }
+            require(jar.all { it.secure })
+            if (jar.isNotEmpty()) conn.setRequestProperty("Cookie", jar.joinToString("; ") { it.name + "=" + it.value })
+            if (payload != null) {
+                val csrf = jar.single { it.name == "XSRF-TOKEN" }
+                conn.setRequestProperty("X-XSRF-TOKEN", java.net.URLDecoder.decode(csrf.value, "UTF-8"))
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                val bytes = payload.toString().toByteArray(Charsets.UTF_8)
+                try {
+                    conn.setFixedLengthStreamingMode(bytes.size)
+                    conn.outputStream.use { it.write(bytes) }
+                } finally { bytes.fill(0) }
+            }
+            val code = conn.responseCode
+            require(code == 200 || code == 202 || code == 204)
+            if (code == 204) return code to org.json.JSONObject()
+            require(conn.contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) == "application/json")
+            val limit = 16384
+            require(conn.contentLengthLong <= limit)
+            val buffer = ByteArray(limit + 1)
+            var count = 0
+            conn.inputStream.use { input ->
+                while (count <= limit) {
+                    val n = input.read(buffer, count, buffer.size - count)
+                    if (n < 0) break
+                    count += n
+                }
+            }
+            require(count in 1..limit)
+            val json = org.json.JSONObject(String(buffer, 0, count, Charsets.UTF_8))
+            cookies.put(uri, conn.headerFields)
+            return code to json
+        } finally { conn.disconnect() }
+    }
+
+    private inline fun <T> guarded(block: () -> T): T = try { block() } catch (failure: Exception) {
+        close()
+        throw java.io.IOException("Sesi bisnis tidak dapat diverifikasi.")
+    }
+
+    @Synchronized fun start() = guarded {
+        check(stage == Stage.Closed)
+        val (status, body) = request("/business-login")
+        require(status == 200 && body.get("version") == 1 && body.get("status") == "ready")
+        val jar = cookies.cookieStore.cookies
+        require(jar.all { it.secure } && jar.any { it.name == "XSRF-TOKEN" } && jar.any { it.isHttpOnly })
+        stage = Stage.Ready
+    }
+
+    @Synchronized fun login(email: String, password: CharArray, business: String? = null): Stage = try {
+        guarded {
+            check(stage == Stage.Ready)
+            val form = org.json.JSONObject().put("email", email.trim()).put("password", String(password))
+            if (!business.isNullOrBlank()) form.put("business_id", business)
+            val (code, body) = request("/business-login", form)
+            stage = factor(code, body)
+            stage
+        }
+    } finally { password.fill('\u0000') }
+
+    @Synchronized fun challenge(code: CharArray) = try {
+        guarded {
+            check(stage == Stage.Challenge)
+            val (status, body) = request("/auth/mfa/totp/challenge", org.json.JSONObject().put("code", String(code)))
+            require(factor(status, body) == Stage.Authenticated)
+            stage = Stage.Authenticated
+        }
+    } finally { code.fill('\u0000') }
+
+    @Synchronized fun refresh(): Context = guarded {
+        check(stage == Stage.Authenticated)
+        val (code, body) = request("/pos")
+        require(code == 200)
+        val next = context(body)
+        current?.let { require(it.scope == next.scope && it.spaces == next.spaces) }
+        current = next
+        next
+    }
+
+    @Synchronized fun logout() = try {
+        guarded {
+            if (stage != Stage.Closed) require(request("/auth/logout", org.json.JSONObject()).first == 204)
+        }
+    } finally { close() }
+}
+
 internal object DevService {
     private const val ORIGIN = "https://oneqaydev.n07.my.id"
     enum class Check(val path: String, val expected: String) {
@@ -198,8 +347,13 @@ private fun DevAccess(demo: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     LaunchedEffect(check) {
         if (check > 0) {
-            message = if (DevService.available()) "Layanan web merespons. Sesi bisnis belum terhubung."
-                else "Layanan belum dapat diverifikasi. Periksa jaringan Anda."
+            message = when {
+                !DevService.available() -> "Layanan belum dapat diverifikasi. Periksa jaringan Anda."
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try { MobileSession().use { it.start() }; true } catch (_: java.io.IOException) { false }
+                } -> "Layanan sesi mobile merespons. Anda belum masuk."
+                else -> "Web tersedia. Sesi mobile belum dapat diverifikasi."
+            }
             loading = false
         }
     }
