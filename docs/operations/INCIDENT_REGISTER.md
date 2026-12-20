@@ -42,6 +42,12 @@ Riwayat awal ini merangkum kasus yang memengaruhi kelanjutan proyek. Untuk rilis
 | OQ-2026-11-06-01 | Regresi CI Sprint253 dan pemeriksaan historis menghambat penutupan pascamerge Windows. | Pemeriksaan sebelumnya mengasumsikan scope PR lama. Perbaikan memverifikasi sumber/merge tertentu dan mempertahankan regresi keamanan dan fungsional. | [PR #997](https://github.com/labzefry/oneQay/pull/997) menyatu. Sepuluh workflow `push` publik sukses di [`b4fa7975`](https://github.com/labzefry/oneQay/actions?query=event%3Apush+head-sha%3Ab4fa7975408d3dbc5bd72d9e934fbee839d8f0c9). |
 | OQ-2026-11-06-02 | Publikasi 0.2.8 berhenti saat gate API menerima halaman challenge Cloudflare dan gagal membaca kapabilitas native. | Gate menghentikan publikasi sampai API kompatibel. Perubahan konfigurasi yang membuat challenge berhenti belum terdokumentasi dalam bukti audit. Jika terulang, periksa bukti request dan respons tersanitasi serta kebijakan edge bersama operator target. | [Percobaan kedua](https://github.com/labzefry/oneQay/actions/runs/42165181390/attempts/2) gagal pada gate. [Percobaan keempat](https://github.com/labzefry/oneQay/actions/runs/42165181390/attempts/4) lulus gate dan publikasi. [Rilis 0.2.8](https://github.com/labzefry/oneQay/releases/tag/pos-windows-v0.2.8) tersedia. |
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Gejala sebelumnya adalah diagnostik kesehatan web yang tidak membedakan dukungan klien native. Penyebabnya pemeriksaan hanya dua URL health. Patch menambah negosiasi sesi tersendiri dan menolak HTML, redirect, cookie tidak aman, versi, status MFA, scope atau tugas yang tidak sesuai. Regresi untuk status MFA, scope, hak dan tahap login dimasukkan ke FlowTest. Rollback dengan menonaktifkan flag server dan menarik build terkait. Hindari mengaktifkan ulang pengalihan Chrome.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Gejala pada build 21: masuk akun mengalihkan pengguna ke browser. Penyebabnya pemanggilan CustomTabsIntent karena API sesi mobile belum tersedia. Patch menghapus pengalihan dan dependensi. Regresi memeriksa sumber AndroidPilot.kt dan perjalanan profil lokal, tren, produk, rincian, POS, keluar serta 2FA. Rollback dengan menarik APK uji bermasalah, jangan mengaktifkan ulang pengalihan atau memindahkan cookie.
