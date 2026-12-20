@@ -23,6 +23,14 @@ for item in live:ok ready:ready; do
 done
 ~~~
 
+## MOB-ANDROID · Acuan paritas Office native
+
+[OperationsHub.vue](../../apps/web/resources/js/pages/Pos/OperationsHub.vue) menampilkan [SalesTrend.vue](../../apps/web/resources/js/components/SalesTrend.vue) ketika intelijen tersedia. Endpoint web GET /pos/business/reports/sales-trend memerlukan sesi web same-origin. Unduhan PDF/XLSX di /pos/business/reports/sales/download juga perlu pemeriksaan izin. Keduanya merupakan acuan pengujian dan tidak memberikan akses kepada Android.
+
+- Sesi mobile harus dapat masuk, menyelesaikan tantangan TOTP bila server memintanya, memuat konteks dan keluar tanpa Custom Tabs, WebView atau cookie dari browser. Jangan pernah menyimpan kata sandi. Saat status akses berubah, hapus grafik sebelumnya sebelum memuat laporan berikutnya.
+- Bandingkan rentang inklusif 7 dan 30 hari dengan akhir hari kalender Asia/Jakarta yang sama. Kelompokkan menurut currency dan scale. Salin gross_atomic, active_atomic, refunded_atomic dan transactions secara independen. Isi tanggal yang hilang dengan nol hanya dalam grup valid. Jangan menampilkan nol untuk kegagalan atau akses terlarang.
+- Uji klik titik, perubahan periode saat permintaan sebelumnya berjalan, tanpa data, lintas outlet, izin dicabut, mata uang kedua berskala 2, pembatalan dan pengembalian sebagian. Cocokkan hasil unduhan dengan filter dan izin. Jangan beri akses kendali platform berdasarkan peran pemilik usaha.
+
 ## Keputusan yang diperlukan sebelum koneksi native
 
 Tim backend dan platform meninjau satu kontrak bersama. Catat metode, rute aktual, versi, masa dukungan, identitas klien, pembatasan laju, audit, dan contoh sintetis untuk tiap operasi yang disetujui. Jangan menebak URL dari nama operasi. Tanpa keputusan tersebut, pertahankan data uji lokal terpisah.
