@@ -131,6 +131,108 @@ private fun Choice(icon: String, title: String, hint: String, action: () -> Unit
     }
 }
 
+// Public, credential-free diagnostics only. No business authorization is inferred.
+internal object DevService {
+    private const val ORIGIN = "https://oneqaydev.n07.my.id"
+    const val LOGIN = ORIGIN + "/business-login"
+    enum class Check(val path: String, val expected: String) {
+        Live("/health/live", "ok"), Ready("/health/ready", "ready")
+    }
+
+    internal fun accepts(check: Check, code: Int, type: String?, body: String): Boolean {
+        if (code != 200 || type?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) != "application/json" || body.length > 8192) return false
+        return try {
+            android.util.JsonReader(body.reader()).use { reader ->
+                val keys = mutableSetOf<String>()
+                var status = false
+                var service = false
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name = reader.nextName()
+                    if (!keys.add(name)) return false
+                    when (name) {
+                        "status" -> status = reader.nextString() == check.expected
+                        "service" -> service = reader.nextString() == "oneqay-web"
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
+                status && service && reader.peek() == android.util.JsonToken.END_DOCUMENT
+            }
+        } catch (_: Exception) { false }
+    }
+
+    private fun probe(check: Check): Boolean {
+        val connection = java.net.URL(ORIGIN + check.path).openConnection() as javax.net.ssl.HttpsURLConnection
+        try {
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = 3500
+            connection.readTimeout = 3500
+            connection.useCaches = false
+            connection.setRequestProperty("Accept", "application/json")
+            val code = connection.responseCode
+            if (code != 200 || connection.contentLengthLong > 8192) return false
+            val bytes = ByteArray(8193)
+            var used = 0
+            connection.inputStream.use { input ->
+                while (used < bytes.size) {
+                    val n = input.read(bytes, used, bytes.size - used)
+                    if (n < 0) break
+                    used += n
+                }
+            }
+            return used <= 8192 && accepts(check, code, connection.contentType, String(bytes, 0, used, Charsets.UTF_8))
+        } finally { connection.disconnect() }
+    }
+
+    suspend fun available(): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try { probe(Check.Live) && probe(Check.Ready) }
+        catch (_: java.io.IOException) { false }
+        catch (_: SecurityException) { false }
+    }
+}
+
+@Composable
+private fun DevAccess() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var show by remember { mutableStateOf(false) }
+    TextButton(onClick = { show = true }, modifier = Modifier.fillMaxWidth()) {
+        Text("Akses web oneQayDev")
+    }
+    if (!show) return
+    var attempt by remember { mutableIntStateOf(0) }
+    var available by remember { mutableStateOf<Boolean?>(null) }
+    var noBrowser by remember { mutableStateOf(false) }
+    LaunchedEffect(attempt) { available = DevService.available() }
+    AlertDialog(
+        onDismissRequest = { show = false },
+        title = { Text("oneQayDev") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(when (available) {
+                    null -> "Memeriksa koneksi…"
+                    true -> "Server siap saat diperiksa."
+                    false -> "Koneksi belum dapat diverifikasi."
+                }, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text("oneqaydev.n07.my.id • Lingkungan pengembangan. Login dibuka di browser dan terpisah dari simulasi. Keluar dari browser setelah menggunakan perangkat bersama.")
+                if (noBrowser) Text("Browser tidak tersedia di perangkat ini.")
+            }
+        },
+        dismissButton = { TextButton(onClick = { show = false }) { Text("Tutup") } },
+        confirmButton = {
+            if (available == false) TextButton(onClick = { available = null; attempt++ }) { Text("Coba lagi") }
+            if (available == true) Button(onClick = {
+                try {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(DevService.LOGIN)).addCategory(android.content.Intent.CATEGORY_BROWSABLE))
+                    show = false
+                } catch (_: android.content.ActivityNotFoundException) { noBrowser = true }
+                  catch (_: SecurityException) { noBrowser = true }
+            }) { Text("Masuk di browser") }
+        }
+    )
+}
+
 @Composable
 private fun Welcome(pick: (Demo) -> Unit, note: String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -163,6 +265,7 @@ private fun Welcome(pick: (Demo) -> Unit, note: String) {
             TextButton(onClick = { pick(Demo.Empty) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Copy("Tanpa izin", 13, muted, semi)
             }
+            DevAccess()
             HorizontalDivider(color = edge)
             Row(Modifier.padding(top = 6.dp), verticalAlignment = mid, horizontalArrangement = gap) {
                 Symbol("lock", muted, 18); Copy("Profil uji · Tidak terhubung ke data toko", 12)
@@ -171,7 +274,7 @@ private fun Welcome(pick: (Demo) -> Unit, note: String) {
     }
 }
 
-// Debug fixture only. No network, deep links, real sessions or payment entry points.
+// Debug fixture only. No native business session, incoming deep link or payment entry point.
 @Composable
 internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _, _ -> null }) {
     // Synthetic profile flags only. Production must obtain challenge state from the server.
