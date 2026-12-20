@@ -66,8 +66,13 @@ internal data class Pilot(
         return Pilot(enrolled = if (enable) enrolled + user else enrolled - user)
     }
 
-    val catalog: List<Item> get() {
-        if (space != Space.Operasional || scope == null || scope !in contexts) return emptyList()
+    val catalog: List<Item> get() = if (space == Space.Operasional) scopedItems() else emptyList()
+
+    val officeProducts: List<Item> get() = if (space == Space.Office && account == Demo.Owner)
+        scopedItems() else emptyList()
+
+    private fun scopedItems(): List<Item> {
+        if (scope == null || scope !in contexts || space == null || space !in scope.rights) return emptyList()
         val sora = scope.tenant == "Sora"
         return listOf(
             Item("1", if (sora) "Teh melati" else "Kopi susu", "101",
@@ -126,4 +131,43 @@ internal fun Pilot.restoreCounts(values: List<Int>): Pilot {
         }
     }
     return restored
+}
+// Snapshot fixture only. Production totals and permissions must come from the server.
+internal fun fixtureWeek(s: Scope) = when (s.outlet) {
+        "Menteng" -> listOf(91L, 170, 132, 214, 161, 142, 185)
+        "Kemang" -> listOf(283L, 350, 394, 315, 320, 298, 420)
+        else -> listOf(121L, 158, 104, 95, 130, 110, 120)
+    }.map { it * 1000L }
+
+internal data class SalesPoint(val date: java.time.LocalDate, val active: Long, val gross: Long, val transactions: Int)
+internal data class SalesGroup(val currency: String, val scale: Int, val gross: Long, val active: Long,
+    val refunded: Long, val transactions: Int, val rows: List<SalesPoint>) {
+    fun series(end: java.time.LocalDate, length: Int): List<SalesPoint> {
+        require(length == 7 || length == 30)
+        val byDate = rows.associateBy { it.date }
+        return List(length) { i ->
+            val date = end.minusDays((length - 1 - i).toLong())
+            byDate[date] ?: SalesPoint(date, 0, 0, 0)
+        }
+    }
+}
+
+internal val fixtureEnd = java.time.Instant.parse("2026-12-18T09:30:00Z")
+    .atZone(java.time.ZoneId.of("Asia/Jakarta")).toLocalDate()
+
+internal fun Pilot.officeTrend(length: Int): List<SalesGroup> {
+    val s = scope ?: return emptyList()
+    if (space != Space.Office || s !in contexts || Space.Office !in s.rights) return emptyList()
+    require(length == 7 || length == 30)
+    val week = fixtureWeek(s)
+    val rows = week.mapIndexed { i, n ->
+        SalesPoint(fixtureEnd.minusDays(6L - i), n, if (i == 3) n + 24000 else n, listOf(2, 4, 3, 5, 4, 3, 4)[i])
+    } + if (length == 30) listOf(9L, 11L, 12L, 15L, 19L, 20L, 24L, 28L).mapIndexed { i, ago ->
+        val n = week[i % 7]
+        SalesPoint(fixtureEnd.minusDays(ago), n, n, 3)
+    } else emptyList()
+    val idr = SalesGroup("IDR", 0, rows.sumOf { it.gross }, rows.sumOf { it.active }, 24000,
+        rows.sumOf { it.transactions }, rows)
+    val usd = SalesGroup("USD", 2, 1350, 1350, 0, 1, listOf(SalesPoint(fixtureEnd, 1350, 1350, 1)))
+    return if (s.outlet == "Kemang") listOf(idr, usd) else listOf(idr)
 }
