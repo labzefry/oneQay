@@ -26,6 +26,12 @@ Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Lanjutkan verifikasi kontrak #1003 di sandbox untuk CSRF, rotasi sesi, MFA dan logout. Aktifkan antarmuka masuk bisnis hanya setelah pemeriksaan HTTP, mapping izin dan sumber data nyata terpenuhi. Uji pemisahan akun, pembatalan sesi dan kesetaraan dashboard. Host produksi, identitas aplikasi, signing serta verifikasi perangkat fisik masih dibutuhkan.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Target berikutnya adalah sesi native berizin, konteks dan pencabutan dari server, kemudian pembandingan laporan berdasarkan tenant, outlet, rentang WIB, mata uang dan izin. Uji ekspor PDF/XLSX dan perubahan foto lintas ruang sebelum membuka mutasi. Lihat #1003.
