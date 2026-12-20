@@ -134,26 +134,6 @@ private fun Choice(icon: String, title: String, hint: String, action: () -> Unit
 // Public, credential-free diagnostics only. No business authorization is inferred.
 internal object DevService {
     private const val ORIGIN = "https://oneqaydev.n07.my.id"
-    const val LOGIN = ORIGIN + "/business-login"
-    enum class Page(val address: String) {
-        Login(LOGIN), Register(ORIGIN + "/register")
-    }
-
-    // The browser keeps cookies, credentials and MFA. Never attach native headers.
-    fun browser(page: Page): androidx.browser.customtabs.CustomTabsIntent {
-        val colors = androidx.browser.customtabs.CustomTabColorSchemeParams.Builder()
-            .setToolbarColor(android.graphics.Color.rgb(10, 29, 65)).build()
-        return androidx.browser.customtabs.CustomTabsIntent.Builder()
-            .setDefaultColorSchemeParams(colors)
-            .setShowTitle(true)
-            .setShareState(androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_OFF)
-            .build().also { tab ->
-                // Do not forward any library-added HTTP headers from the app.
-                tab.intent.removeExtra(android.provider.Browser.EXTRA_HEADERS)
-                tab.intent.data = android.net.Uri.parse(page.address)
-                tab.intent.addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-            }
-    }
     enum class Check(val path: String, val expected: String) {
         Live("/health/live", "ok"), Ready("/health/ready", "ready")
     }
@@ -213,23 +193,12 @@ internal object DevService {
 
 @Composable
 private fun DevAccess(demo: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
     var message by remember { mutableStateOf("") }
     var check by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(false) }
-    fun open(page: DevService.Page) {
-        message = ""
-        try {
-            context.startActivity(DevService.browser(page).intent)
-        } catch (_: android.content.ActivityNotFoundException) {
-            message = "Browser tidak tersedia. Buka oneqaydev.n07.my.id di browser tepercaya."
-        } catch (_: SecurityException) {
-            message = "Perangkat tidak mengizinkan pembukaan browser."
-        }
-    }
     LaunchedEffect(check) {
         if (check > 0) {
-            message = if (DevService.available()) "Layanan merespons. Masuk untuk memeriksa akses Anda."
+            message = if (DevService.available()) "Layanan web merespons. Sesi bisnis belum terhubung."
                 else "Layanan belum dapat diverifikasi. Periksa jaringan Anda."
             loading = false
         }
@@ -261,20 +230,11 @@ private fun DevAccess(demo: () -> Unit) {
         }
         val controls: @Composable (Modifier) -> Unit = { panel ->
             Column(panel, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tag("ONEQAYDEV  ·  PENGEMBANGAN")
+                Tag("ANDROID  ·  DATA UJI")
                 Copy("Selamat datang", 24, ink, bold)
-                Copy("Masuk dengan akun bisnis atau kasir. Verifikasi tambahan mengikuti pengaturan akun.", 14)
-                Button(onClick = { open(DevService.Page.Login) }, shape = small,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
-                    Copy("Masuk ke bisnis", 16, white, bold)
-                }
-                OutlinedButton(onClick = { open(DevService.Page.Register) }, shape = small,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
-                    Copy("Daftar bisnis", 15, teal, semi)
-                }
-                Row(horizontalArrangement = gap) {
-                    Symbol("lock", muted, 17)
-                    Copy("oneqaydev.n07.my.id dibuka di browser. Pada perangkat bersama, keluar dari akun di situs sebelum menutup tab.", 12)
+                Copy("Jelajahi Office dan Operasional dengan profil uji. Akun bisnis belum terhubung.", 14)
+                Button(onClick = demo, shape = small, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
+                    Copy("Buka simulasi", 16, white, bold)
                 }
                 if (message.isNotEmpty()) Copy(message, 13, ink, semi, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 HorizontalDivider(color = edge)
@@ -282,7 +242,6 @@ private fun DevAccess(demo: () -> Unit) {
                     TextButton(enabled = !loading, onClick = { message = ""; loading = true; check++ }, modifier = Modifier.weight(1f)) {
                         Text(if (loading) "Memeriksa…" else "Cek koneksi")
                     }
-                    TextButton(onClick = demo, modifier = Modifier.weight(1f)) { Text("Buka simulasi") }
                 }
             }
         }
@@ -336,7 +295,7 @@ private fun Welcome(pick: (Demo) -> Unit, note: String) {
             TextButton(onClick = { pick(Demo.Empty) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Copy("Tanpa izin", 13, muted, semi)
             }
-            TextButton(onClick = { demo = false }) { Text("Kembali ke akun bisnis") }
+            TextButton(onClick = { demo = false }) { Text("Kembali ke awal") }
             HorizontalDivider(color = edge)
             Row(Modifier.padding(top = 6.dp), verticalAlignment = mid, horizontalArrangement = gap) {
                 Symbol("lock", muted, 18); Copy("Profil uji · Tidak terhubung ke data toko", 12)
@@ -455,7 +414,7 @@ internal fun AndroidPilot(photo: @Composable (Scope, Item) -> ImageBitmap? = { _
                     } else {
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             when (current) {
-                                Space.Office -> Office(s)
+                                Space.Office -> Office(model, s, photo)
                                 Space.Operasional -> Register(model, s, ::update, photo)
                             }
                         }
@@ -529,12 +488,132 @@ private fun AccountSecurity(model: Pilot, close: () -> Unit, changed: (Pilot) ->
 }
 
 @Composable
-private fun Office(s: Scope) {
-    val days = when (s.outlet) {
-        "Menteng" -> listOf(91L, 170, 132, 214, 161, 142, 185)
-        "Kemang" -> listOf(283L, 350, 394, 315, 320, 298, 420)
-        else -> listOf(121L, 158, 104, 95, 130, 110, 120)
-    }.map { it * 1000L }
+private fun Office(state: Pilot, s: Scope, photo: @Composable (Scope, Item) -> ImageBitmap?) {
+    var page by remember(s) { mutableStateOf("Ringkasan bisnis") }
+    var period by remember(s) { mutableIntStateOf(7) }
+    var currency by remember(s) { mutableIntStateOf(0) }
+    var day by remember(s) { mutableIntStateOf(-1) }
+    val groups = remember(s, period, state.account, state.space, state.challenge) { state.officeTrend(period) }
+    val group = groups.getOrNull(currency)
+    if (group == null) {
+        Copy("Belum ada penjualan pada periode ini.")
+        return
+    }
+    val series = group.series(fixtureEnd, period)
+    fun value(n: Long) = money(n, group.currency, group.scale)
+    val home = page == "Ringkasan bisnis"
+    BackHandler(enabled = !home) { page = "Ringkasan bisnis" }
+    val scroll = key(page) { rememberScrollState() }
+    Column(Modifier.fillMaxSize()) {
+        if (!home) TextButton(onClick = { page = "Ringkasan bisnis" }) { Text("Kembali ke ringkasan") }
+        if (page == "Analisis produk") {
+            WeeklyAnalysis(s)
+            return@Column
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp), gap) content@{
+            Heading(page)
+            Copy(s.tenant + " · " + s.outlet + " · Data uji · 16.30 WIB", 12)
+            if (page == "Produk" || page == "Menu book" || page == "Katalog dan stok awal") {
+                var search by remember(page) { mutableStateOf("") }
+                var available by remember(page) { mutableStateOf(false) }
+                OutlinedTextField(value = search, onValueChange = { search = it }, singleLine = true,
+                    label = { Text("Cari produk atau barcode") }, modifier = Modifier.fillMaxWidth())
+                FilterChip(selected = available, onClick = { available = !available }, label = { Text("Stok tersedia") })
+                val found = state.officeProducts.filter { (it.name.contains(search.trim(), true) || it.barcode.contains(search.trim())) && (!available || it.stock > 0) }
+                Copy(found.size.toString() + " produk · Hanya baca")
+                found.forEach { product ->
+                    Surface(shape = rounded, color = white, border = BorderStroke(1.dp, edge)) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = gap, verticalAlignment = mid) {
+                            ProductVisual(product, photo(s, product), Modifier.size(if (page == "Menu book") 92.dp else 56.dp).clip(small))
+                            Column(Modifier.weight(1f)) {
+                                Copy(product.name, 16, ink, bold)
+                                Copy(money(product.price, product.currency, product.scale), 14, teal, semi)
+                                if (page != "Menu book") Copy("Barcode " + product.barcode + " · Stok " + product.stock)
+                            }
+                        }
+                    }
+                }
+                return@content
+            }
+            Copy("Tren penjualan", 19, ink, bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(7, 30).forEach { length ->
+                    FilterChip(selected = period == length, onClick = { period = length; currency = 0; day = -1 },
+                        label = { Text(length.toString() + " hari") })
+                }
+            }
+            if (groups.size > 1) Row(horizontalArrangement = gap) {
+                groups.forEachIndexed { i, g -> FilterChip(selected = currency == i,
+                    onClick = { currency = i; day = -1 }, label = { Text(g.currency) }) }
+            }
+            Copy(series.first().date.toString() + " — " + fixtureEnd + " · WIB")
+            Surface(shape = rounded, color = white, border = BorderStroke(1.dp, edge)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), Arrangement.spacedBy(8.dp)) {
+                    Copy("Penjualan aktif", 13, teal, semi)
+                    Copy(value(group.active), 25, ink, bold)
+                    val peak = series.maxOf { it.active }.coerceAtLeast(1L)
+                    val blue = Color(0xFF0874BA)
+                    val stride = period / 7
+                    Row(Modifier.fillMaxWidth().height(152.dp), verticalAlignment = mid) {
+                        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                            for (tick in 4 downTo 0) Copy(value(peak * tick / 4).substringAfter(' '), 10, muted)
+                        }
+                        Canvas(Modifier.weight(1f).fillMaxHeight().padding(9.dp)
+                            .semantics { contentDescription = "Penjualan aktif per hari, " + value(group.active) + ". Rincian tersedia di bawah." }
+                            .pointerInput(period, currency) { detectTapGestures { p ->
+                                day = (p.x * (period - 1) / size.width + .5f).toInt().coerceIn(0, period - 1)
+                            } }) {
+                            val points = series.mapIndexed { i, row -> Offset(size.width * i / (period - 1), size.height * (1f - row.active.toFloat() / peak)) }
+                            val line = Path().apply { moveTo(0f, points.first().y); points.drop(1).forEach { lineTo(it.x, it.y) } }
+                            drawPath(Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }, Color(0xFFE5F4FF))
+                            repeat(5) { i -> val y = size.height * i / 4; drawLine(edge, Offset(0f, y), Offset(size.width, y), 1.dp.toPx()) }
+                            drawPath(line, blue, style = Stroke(2.dp.toPx()))
+                            points.forEachIndexed { i, pt -> drawCircle(if (day == i) ink else blue, if (day == i) 5.dp.toPx() else 2.5.dp.toPx(), pt) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(start = 38.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        series.indices.step(stride).forEach { i -> Copy(series[i].date.dayOfMonth.toString(), 11, muted, semi) }
+                    }
+                    if (day >= 0) Copy(series[day].date.toString() + " · " + value(series[day].active), 14, teal, bold,
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    HorizontalDivider(color = edge)
+                    listOf("Penjualan sebelum koreksi" to value(group.gross), "Kas dikembalikan" to value(group.refunded),
+                        "Transaksi" to group.transactions.toString()).forEach { (label, total) ->
+                        Row { Copy(label, 13, muted, semi, Modifier.weight(1f)); Copy(total, 14, ink, bold) }
+                    }
+                }
+            }
+            if (home) {
+                Copy("Kinerja & riwayat", 18, ink, bold)
+                Choice("office", "Ringkasan penjualan", "Rincian harian · " + group.currency) { page = "Ringkasan penjualan" }
+                Choice("up", "Analisis produk", "7 hari · IDR · Jumlah terjual") { page = "Analisis produk" }
+                if (state.officeProducts.isNotEmpty()) {
+                    Copy("Persiapan", 18, ink, bold)
+                    Choice("store", "Produk", "Harga, foto dan barcode") { page = "Produk" }
+                    Choice("store", "Menu book", "Daftar menu dan harga") { page = "Menu book" }
+                    Choice("store", "Katalog dan stok awal", "Periksa stok per produk") { page = "Katalog dan stok awal" }
+                }
+            } else {
+                Copy("Rincian harian", 18, ink, bold)
+                series.indices.reversed().forEach { i ->
+                    val row = series[i]
+                    Surface(onClick = { day = if (day == i) -1 else i }, shape = small, color = if (day == i) pale else white) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Copy(row.date.toString() + " · " + row.transactions + " transaksi")
+                            Copy(value(row.active), 16, ink, bold)
+                            if (day == i) Copy("Sebelum koreksi · " + value(row.gross))
+                        }
+                    }
+                }
+            }
+            Copy("Data sintetis · Belum tersinkron", 12)
+        }
+    }
+}
+
+@Composable
+private fun WeeklyAnalysis(s: Scope) {
+    val days = fixtureWeek(s)
     var focus by remember { mutableIntStateOf(6) }
     var bars by remember { mutableStateOf(false) }
     val period = if (focus < 0) "12–18 Des 2026" else (12 + focus).toString() + " Des 2026"
