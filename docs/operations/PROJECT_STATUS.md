@@ -34,6 +34,12 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 [PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.
 
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Sinkron dengan main 0e8620a4984dd6e241791b9609595c52eb91bf03 pada awal revisi. PR #1003 memuat konfigurasi mobile nonaktif secara bawaan dan respons JSON untuk sesi ritel. #1002 memuat klien serta pengecekan anonim. Belum ada bukti autentikasi end-to-end, APK release, AAB atau deployment.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
 ## MOB-ANDROID · Office native · Kandidat pengujian
 
 Branch codex/android-mobile disinkronkan dari main 0e8620a4984dd6e241791b9609595c52eb91bf03 lewat ee64f29. Android belum menerima kredensial bisnis. Diagnostik publik oneQayDev tidak mengautentikasi. Belum ada rilis produksi.
