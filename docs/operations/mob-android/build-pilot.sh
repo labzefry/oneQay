@@ -60,6 +60,7 @@ dependencies {
 EOF
 cat > src/main/AndroidManifest.xml <<'EOF'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="oneQay Uji" android:allowBackup="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
         <activity android:name=".PilotActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
@@ -106,7 +107,7 @@ class FlowTest {
     @get:Rule val app = createAndroidComposeRule<PilotActivity>()
     private fun tap(text: String) = app.onNodeWithText(text).performClick()
 
-    // Only the synthetic, network-free pilot. Render its content without changing FLAG_SECURE.
+    // Only synthetic profiles. Never capture external browser content. Render its content without changing FLAG_SECURE.
     private fun record(name: String) {
         val layout = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("layout")
         if (layout != "phone" && !(layout == "tablet" && name == "kasir")) return
@@ -130,6 +131,22 @@ class FlowTest {
     }
 
     @Test fun defaultLoginAndCart() {
+        val live = DevService.Check.Live
+        val ready = DevService.Check.Ready
+        val json = "application/json; charset=utf-8"
+        val payload = """{"status":"ok","service":"oneqay-web","correlation_id":"example"}"""
+        check(DevService.accepts(live, 200, json, payload))
+        check(DevService.accepts(ready, 200, json, payload.replace("ok", "ready")))
+        check(!DevService.accepts(ready, 200, json, payload))
+        check(!DevService.accepts(live, 302, json, payload))
+        check(!DevService.accepts(live, 429, json, payload))
+        check(!DevService.accepts(live, 200, "text/html", payload))
+        check(!DevService.accepts(live, 200, json, payload.replace("oneqay-web", "other")))
+        check(!DevService.accepts(live, 200, json, payload.dropLast(1)))
+        check(!DevService.accepts(live, 200, json, payload + " ".repeat(8193)))
+        check(!DevService.accepts(live, 200, json, payload.dropLast(1) + """, "status":"ok"}"""))
+        check(DevService.LOGIN == "https://oneqaydev.n07.my.id/business-login")
+        app.onNodeWithText("Akses web oneQayDev").assertExists()
         record("masuk")
         tap("Pemilik")
         app.onNodeWithText("Verifikasi dua langkah").assertDoesNotExist()
