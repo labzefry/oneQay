@@ -21,6 +21,12 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev
+
+Klien Android memanggil GET /health/live lalu GET /health/ready pada https://oneqaydev.n07.my.id setelah pengguna memilih Akses web oneQayDev. Terima HTTP 200 JSON maksimal 8192 byte dengan service oneqay-web serta status ok lalu ready. Tolak pengalihan, respons rusak dan kunci duplikat. Browser eksternal menangani /business-login. Profil simulasi tetap terpisah dan tidak menggunakan sesi Windows. Tidak ada transaksi atau token native.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
 ## 2026-12-19 · MOB-ANDROID · Pilot
 
 MOB-ANDROID · UI-01 · Ganti grafik melalui ikon garis atau batang. Pilih tanggal untuk memperbarui penjualan, perubahan harian dan jumlah produk. Periode 12–18 Desember 2026 dan angka produk adalah fixture. Gunakan filter Semua, Minuman dan Roti di kasir. Bitmap produk per scope diutamakan, ilustrasi hanya untuk katalog uji. Jangan simpulkan ketersediaan API atau dukungan PHOTO-01 dari ilustrasi ini.
