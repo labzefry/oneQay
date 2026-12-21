@@ -45,7 +45,10 @@ foreach (['google','apple'] as $provider) {
     foreach ([$claims, $claims, ['iss'=>'accounts.google.com'] + $claims,
         ['iss'=>'https://accounts.google.com.example.test'] + $claims,
         ['aud'=>'other-client'] + $claims, ['email_verified'=>false] + $claims,
-        ['exp'=>time()-5] + $claims] as $variant) {
+        ['exp'=>time()-5] + $claims, ['iat'=>time()+20] + $claims,
+        ['iat'=>time()+90] + $claims, ['nbf'=>time()+20] + $claims,
+        ['iat'=>time()-601] + $claims, ['exp'=>time()-120] + $claims,
+        ['iat'=>time()+20, 'exp'=>time()+10] + $claims] as $variant) {
         $sequence->push(['id_token'=>JWT::encode($variant, $signing, 'RS256', 'test')]);
     }
     $fake[$config['token']] = $sequence
@@ -73,16 +76,19 @@ foreach (['google','apple'] as $provider) {
         checkAccess($failure->reference === 'OA24', 'nonce denial');
     }
     $flow['nonce'] = 'fixture';
-    foreach ([$provider === 'google' ? 'allow' : 'OA23', 'OA23', 'OA23', 'OA25', 'OA21',
+    foreach ([$provider === 'google' ? 'allow' : 'OA23', 'OA23', 'OA23', 'OA25', 'OA27',
+        $provider === 'google' ? 'allow' : 'OA26', 'OA26', 'OA26', 'OA28', 'OA27',
+        $provider === 'google' ? 'OA27' : 'OA26',
         'OA12', 'OA11', 'OA13'] as $expected) {
         try {
             $actual = $client->exchange($flow, 'test');
-            checkAccess($expected === 'allow' && $actual['subject'] === $claim['subject'], 'issuer alias must retain subject');
+            checkAccess($expected === 'allow' && $actual['subject'] === $claim['subject'], 'unexpected identity or acceptance '.$expected);
         } catch (\App\Infrastructure\Identity\BusinessAccessFailure $failure) {
             checkAccess($failure->reference === $expected && $failure->getMessage() === $expected, 'safe denial '.$expected);
         }
     }
 }
+checkAccess(JWT::$leeway === 0, 'global JWT clock tolerance changed');
 // Only a successful password + MFA flow may bind this private browser.
 $browser = Request::create('https://shop.example.test/business-login', 'POST');
 $session = new Illuminate\Session\Store('fixture', new Illuminate\Session\ArraySessionHandler(10));

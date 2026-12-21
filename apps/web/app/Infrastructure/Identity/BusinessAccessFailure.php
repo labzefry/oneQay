@@ -13,6 +13,7 @@ final class BusinessAccessFailure extends \UnexpectedValueException
         $this->reference = in_array($reference, [
             'OA01', 'OA02', 'OA03', 'OA10', 'OA11', 'OA12', 'OA13',
             'OA20', 'OA21', 'OA22', 'OA23', 'OA24', 'OA25',
+            'OA26', 'OA27', 'OA28',
         ], true) ? $reference : 'OA99';
         parent::__construct($this->reference);
     }

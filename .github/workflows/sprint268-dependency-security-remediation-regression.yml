@@ -91,7 +91,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == fix/auth01-workflow-length ]]; then
             python3 tools/ci/verify-auth01-postmerge.py
-          elif [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]; then
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-iat-window ) ]]; then
             python3 tools/ci/verify-business-auth.py
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
             python3 tools/ci/verify-register-successor.py

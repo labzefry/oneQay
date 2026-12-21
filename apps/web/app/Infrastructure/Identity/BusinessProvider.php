@@ -63,9 +63,12 @@ final class BusinessProvider
         }
         $headers = new \stdClass();
         try {
-            $claims = JWT::decode($token->json('id_token'), $keySet, $headers);
-        } catch (\Firebase\JWT\BeforeValidException|\Firebase\JWT\ExpiredException) {
-            throw new BusinessAccessFailure('OA21');
+            $decoder = $p === 'google' ? GoogleIdToken::class : JWT::class;
+            $claims = $decoder::decode($token->json('id_token'), $keySet, $headers);
+        } catch (\Firebase\JWT\BeforeValidException) {
+            throw new BusinessAccessFailure('OA26');
+        } catch (\Firebase\JWT\ExpiredException) {
+            throw new BusinessAccessFailure('OA27');
         } catch (\Throwable) {
             throw new BusinessAccessFailure('OA22');
         }
@@ -76,9 +79,19 @@ final class BusinessProvider
             || ($claims->azp ?? $claims->aud) !== $config['client_id']) {
             throw new BusinessAccessFailure('OA23');
         }
-        if (!is_int($claims->exp ?? null) || !is_int($claims->iat ?? null)
-            || $claims->iat > time() + 30 || $claims->iat < time() - 600) {
+        $now = time();
+        if (!is_int($claims->exp ?? null) || !is_int($claims->iat ?? null)) {
             throw new BusinessAccessFailure('OA21');
+        }
+        if ($claims->exp <= $now || $claims->exp <= $claims->iat) {
+            throw new BusinessAccessFailure('OA27');
+        }
+        if ((property_exists($claims, 'nbf') && (!is_int($claims->nbf) || $claims->nbf > $now))
+            || $claims->iat > $now + ($p === 'google' ? GoogleIdToken::MAX_CLOCK_SKEW : 0)) {
+            throw new BusinessAccessFailure('OA26');
+        }
+        if ($claims->iat < $now - 600) {
+            throw new BusinessAccessFailure('OA28');
         }
         if (!is_string($claims->nonce ?? null) || !hash_equals($flow['nonce'], $claims->nonce)) {
             throw new BusinessAccessFailure('OA24');

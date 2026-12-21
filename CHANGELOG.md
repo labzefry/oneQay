@@ -1,4 +1,8 @@
-## AUTH-02 | Unreleased | Web Apps
+## AUTH-03 | Unreleased | Web Apps
+
+Selaraskan toleransi waktu penerbitan token Google dengan aturan 30 detik. Pertahankan pemeriksaan kedaluwarsa dan pisahkan kode galat waktu. Lihat docs/operations/AUTH_03_GOOGLE_TIME.md.
+
+## AUTH-02 | 22 Desember 2026 WIB | oneqaydev
 
 Dua nilai issuer resmi Google dan kode bantuan callback tanpa rincian token. Lihat docs/operations/AUTH_02_GOOGLE_CALLBACK.md.
 

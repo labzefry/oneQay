@@ -1,4 +1,8 @@
-## AUTH-02 | Open
+## AUTH-03 | Open
+
+Uji ulang OA21 sesudah rilis perbaikan waktu. Catat kode bantuan jika gagal. Google tetap Testing hingga login ulang membuka dashboard bisnis yang sesuai. Lihat docs/operations/AUTH_03_GOOGLE_TIME.md.
+
+## AUTH-02 | Deployed | OA21 diteruskan ke AUTH-03
 
 Uji callback, aktivasi bisnis, penautan dan login ulang hingga dashboard sebelum publikasi OAuth Google. Lihat docs/operations/AUTH_02_GOOGLE_CALLBACK.md.
 

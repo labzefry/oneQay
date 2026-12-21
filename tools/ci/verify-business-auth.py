@@ -22,13 +22,13 @@ def require(ok, reason):
 
 event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf8'))
 # Each successor has a separate immutable comparison. Never infer eligibility from branch alone.
-current = (event.get('number') == 1008 or event.get('before') == '2ded12c93c7e4f335e6d13fe9cd344a00a5f329e')
+current = (event.get('number') == 1009 or event.get('before') == '5186086819839d7c5e97085f86368c33d23c5de6')
 if current:
-    BASE = '2ded12c93c7e4f335e6d13fe9cd344a00a5f329e'
-    APP = '1ddd5d0aec55a6dc565492c2e3d4224e961d262b'
-    DELTA = 'dc703169e1eee1b8d5f33742ce6576ba80febe87550fe8c4436043a74a006726'
-    number, branch = 1008, 'fix/google-callback-diagnostics'
-    tree = b'75f5dab6e6deb898d16222e8d8ac78b9e201e45b'
+    BASE = '5186086819839d7c5e97085f86368c33d23c5de6'
+    APP = '3ca85a4527c895d2174b948252b23fc716f42539'
+    DELTA = 'd06785db43a82040c556af40940efd025ae4dd1d46374f84bbde762d3a6d938c'
+    number, branch = 1009, 'fix/google-iat-window'
+    tree = b'6834775a2c5cf0dd5b9765723ee5615c92c0a343'
 else:
     BASE, APP, DELTA = ORIGINAL_BASE, ORIGINAL_APP, ORIGINAL_DELTA
     number, branch = 1006, 'feature/social-auth-turnstile'
@@ -62,7 +62,7 @@ require(sum(p.endswith(b'.php') for p in migrations) == 27, 'migration count')
 for file in ('composer.json', 'composer.lock'):
     old, new = [json.loads(git('show', ref + ':apps/web/' + file)) for ref in (BASE, head)]
     if current:
-        require(old == new, 'AUTH-02 dependencies must be unchanged')
+        require(old == new, 'AUTH-03 dependencies must be unchanged')
         continue
     if file == 'composer.json':
         require(new['require'].pop('firebase/php-jwt') == '7.0', 'JWT requirement')
