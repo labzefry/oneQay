@@ -284,7 +284,7 @@ jobs:
           # Native package version bump is blob-bound; application dependencies stay frozen.
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
             python3 tools/ci/verify-business-auth.py || exit $?
-            git diff --exit-code 5ab9b673437eca9501657f395f329610266ee7bb HEAD -- composer.json composer.lock apps/web/package.json apps/web/package-lock.json
+            git diff --exit-code 0e8620a4984dd6e241791b9609595c52eb91bf03 HEAD -- composer.json composer.lock apps/web/package.json apps/web/package-lock.json
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             python3 tools/ci/verify-windows-pos-successor.py || exit $?

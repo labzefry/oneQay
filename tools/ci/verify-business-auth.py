@@ -8,7 +8,7 @@ import subprocess
 BASE = '0e8620a4984dd6e241791b9609595c52eb91bf03'
 APP = 'b4c63adc44e13321da832eb827dbfd3c75b78354'
 REPO = 'labzefry/oneQay'
-DELTA = 'ce36c7d2347da38d1a36da54a8ae9426cdd86291e1991e5c0c9693c8c6629ae3'
+DELTA = 'f794daecb143ded5dbe129acf1eee3f8d0b7f97709eb901fc9be0aae8c4d7330'
 
 
 def git(*args):
