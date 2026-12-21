@@ -9,3 +9,5 @@ OA21 berarti format waktu tidak sesuai. OA26 menunjukkan waktu penerbitan atau a
 Pengujian lokal di apps/web dengan php tests/business-social.php berhasil setelah menetapkan OPENSSL_CONF ke openssl.cnf XAMPP untuk proses tes. Percobaan pertama gagal membuat kunci fixture tanpa konfigurasi ini. Cakupan tambahan termasuk selisih 20 dan 90 detik, nbf mendatang, kedaluwarsa dalam dan di luar toleransi, iat lama, urutan waktu serta isolasi Apple.
 
 Setelah CI, otorisasi SHA dan deploy, ikuti uji penerimaan AUTH-02. Pastikan bisnis benar setelah keluar lalu masuk lagi lewat Google sebelum publikasi. Jika regresi, pulihkan rilis AUTH-02 dan worker terkait.
+
+PR #1009 pada 3ca85a45 menemui batas jalur regresi historis. Perbarui pemilih PR #1008 yang sudah digabung menjadi #1009, bandingkan langkah lengkap dengan main dan kunci perubahan, pohon aplikasi, dependensi dan migrasi. Izin arsip #1008 tidak digunakan kembali. Catat hasil akhir pada PR.
