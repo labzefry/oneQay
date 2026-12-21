@@ -270,6 +270,10 @@ for path, historical in scans:
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     preserved_steps = set()
+    # Compare full steps, including all executable checks, against AUTH-01 main.
+    if base == '46b477637da48c199ccfc45b465f4d3f7563078b' and not historical:
+        if subprocess.run(['git', 'cat-file', '-e', base + ':' + path.as_posix()]).returncode == 0:
+            preserved_steps = complete_steps(git_text('show', base + ':' + path.as_posix()).splitlines())
     if auth_delta:
         prior = complete_steps(git_text('show', base + ':' + path.as_posix()).splitlines())
         for step in complete_steps(path.read_text(encoding='utf-8').splitlines()):
