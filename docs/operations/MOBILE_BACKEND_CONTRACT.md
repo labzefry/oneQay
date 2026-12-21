@@ -2,6 +2,12 @@
 
 MOB-ANDROID · Usulan lintas platform dari [pilot #1002](https://github.com/labzefry/oneQay/pull/1002) · 19 Desember 2026 WIB. Dasar a822b5db61bcd3e0805797940c6ba4770d13bf69. Ikuti [MOBILE.md](MOBILE.md) untuk satu aplikasi dan dua ruang kerja. Dokumen ini tidak mengaktifkan rute, klien, izin atau transaksi. Nama field di bawah merupakan kebutuhan informasi, belum menjadi format jaringan.
 
+## MOB-ANDROID · 21 Desember 2026 · Pembacaan tren Office
+
+Perubahan 00b128867f2c7462da38da47fd597040e445d342 pada PR #1003 dan klien e59d663d600a3461338e225fde6b46bb532909c3 pada #1002. Kontrak calon, nonaktif secara bawaan. GET /pos/business/reports/sales-trend dengan Accept application/vnd.oneqay.mobile.v1+json mengharuskan HTTPS, sesi berizin, ONEQAY_MOBILE_CONTEXT_V1 aktif dan hanya parameter from dan to untuk 7 atau 30 hari inklusif. Rute web tanpa header tersebut mempertahankan format sebelumnya. BusinessReports::trend tetap memeriksa pos.reporting.sales-summary.view dan menggunakan sumber penjualan yang sama dengan web. Respons mobile berisi version 1, scope yang sama dengan GET /pos dan report berisi struktur web asli. Tidak ada penyalinan transaksi atau perubahan skema.
+
+Klien memeriksa ulang hak Office sebelum meminta laporan. Respons salah lingkup, tidak konsisten atau kedaluwarsa harus ditolak. UI pilot belum terhubung ke akun. Sebelum aktivasi uji kecocokan angka per skala mata uang, WIB, penolakan kasir, akun dicabut dan isolasi tenant melalui HTTP di sandbox. Jika hasil berbeda, nonaktifkan flag. Hasil sebelumnya untuk sesi tidak mencakup revisi tren ini.
+
 ## MOB-ANDROID · Revisi 21 Desember 2026 · Kontrak v1 implementasi calon
 
 PR #1003 menambah negosiasi representasi pada rute yang sudah ada. Konfigurasi ONEQAY_MOBILE_CONTEXT_V1 default false. Pertahankan nonaktif sampai review dan verifikasi server. Tidak ada URL baru. Header Accept: application/vnd.oneqay.mobile.v1+json memilih respons, bukan bukti identitas. Gunakan HTTPS, satu cookie jar baru dalam memori per sesi, tanpa cookie Chrome atau kredensial desktop. Jangan simpan badan permintaan, token atau data pengguna dalam log.
