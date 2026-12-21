@@ -1,3 +1,7 @@
+## AUTH-01 | 21 Desember 2026 WIB | Unreleased
+
+Web menambahkan pilihan Google dan Apple ketika penyedia dikonfigurasi, pengisian email registrasi dari klaim terverifikasi, penautan browser opsional selama 30 hari dan validasi server Turnstile. [Catatan operasional](docs/operations/AUTH_01_2026-12-21.md).
+
 ## WIN-029 | 20 Desember 2026 WIB | Kandidat
 
 Web production-test dan worker 3b97ca4e terverifikasi. PR #1001 sudah digabung. Windows x64 0.2.9 menyelaraskan versi npm, Tauri dan Cargo untuk perubahan PRINT-01.1. Periksa rilis dan latest.json sebelum distribusi. Pilot printer fisik masih terbuka.

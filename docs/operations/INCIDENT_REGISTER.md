@@ -1,3 +1,7 @@
+## AUTH-01 | 21 Desember 2026 WIB | Sebelum deploy
+
+Review menemukan nama cookie relay Apple sama dengan nama penautan, berpotensi menimpa pasangan saat callback. Pisahkan cookie relay umur pendek dan cookie pasangan 30 hari. Uji callback nyata menunggu akun pengembang. Build memberi peringatan ukuran bundle dan impor QR statis serta dinamis. [Jurnal](AUTH_01_2026-12-21.md).
+
 ## PRINT-01.1 | PR #1001 | Unreleased
 
 CI bb9a8e06 lulus empat arsip cPanel, gagal M7.4 dan M7.5 karena nama adaptor, serta Sprint202 karena jalur cetak ulang sistem hilang. Gunakan LaravelCashierPrintRoutes, normalkan separator direktori Windows di pemeriksaan arsitektur dan pulihkan cetak ulang struk sistem tanpa port kasir. M7.4, Sprint202 dan SQLite 454 lulus lokal. Lihat Actions untuk hasil head perbaikan. Belum deploy.

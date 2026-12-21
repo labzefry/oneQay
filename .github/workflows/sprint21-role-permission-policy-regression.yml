@@ -407,12 +407,51 @@ jobs:
             echo 'Exact Sprint70 source/compatibility envelope recognized; migrations #10-#27 isolated only from historical executable preservation.'
           fi
 
+      - name: Recheck authorization and PHP on AUTH-01 with canonical migrations
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile'
+        shell: bash
+        run: |
+          set -euo pipefail
+          find apps/web/app apps/web/database/migrations apps/web/routes apps/web/tests -type f -name '*.php' -print0 | while IFS= read -r -d '' file; do php -l "$file"; done
+          mapfile -t migrations < <(find apps/web/database/migrations -maxdepth 1 -type f -name '*.php' -printf '%f\n' | sort)
+          expected=(
+            '0000_00_00_000001_create_foundational_context_graph.php'
+            '0000_00_00_000002_create_organizational_access_grants.php'
+            '0000_00_00_000003_create_scoped_role_permission_policy.php'
+            '0000_00_00_000004_create_policy_mutation_journal.php'
+            '0000_00_00_000005_create_initial_tenant_administrator_provisioning_journal.php'
+            '0000_00_00_000006_create_protected_control_administrator_mutation_journal.php'
+            '0000_00_00_000007_create_identity_password_credentials.php'
+            '0000_00_00_000008_create_initial_password_enrollments.php'
+          )
+          test "${migrations[*]:0:8}" = "${expected[*]}"
+          read_repo='apps/web/app/Infrastructure/Authorization/LaravelDurableRolePermissionRepository.php'
+          grep -Fq "in_array(\$runtime, ['local', 'test', 'ci'], true)" "$read_repo"
+          grep -Fq -- "->where('tenant_id'," "$read_repo"
+          if grep -Eq '\b(insert|insertOrIgnore|update|updateOrInsert|upsert|delete|truncate)\s*\(' "$read_repo"; then exit 1; fi
+          grep -Fq 'platform-superadmin' apps/web/app/Application/Authorization/RoleIdentifier.php
+          grep -Fq "str_starts_with(\$canonical, 'platform.')" apps/web/app/Application/Authorization/PermissionIdentifier.php
+          if grep -R -n -F 'platform.system-update.install' apps/web/app/Application/Authorization apps/web/app/Infrastructure/Authorization; then exit 1; fi
+          grep -Fq 'fk_initial_tenant_admin_identity' apps/web/database/migrations/0000_00_00_000005_create_initial_tenant_administrator_provisioning_journal.php
+          grep -Fq 'fk_protected_control_admin_target' apps/web/database/migrations/0000_00_00_000006_create_protected_control_administrator_mutation_journal.php
+          grep -Fq 'fk_identity_password_credential_identity' apps/web/database/migrations/0000_00_00_000007_create_identity_password_credentials.php
+          grep -Fq 'fk_initial_password_enrollment_target' apps/web/database/migrations/0000_00_00_000008_create_initial_password_enrollments.php
+          grep -Fq 'DurablePolicyAdministrationService' apps/web/app/Application/Authorization/PolicyAdministrationDeliveryService.php
+          if grep -R -n -E 'InitialTenantAdministratorProvisioning(Service|Authority)|ProtectedControlAdministratorLifecycle(Service|Repository)|control\.administrator\.(delegate|revoke)' \
+            apps/web/app/Application/Authorization/PolicyAdministrationDeliveryCommand.php \
+            apps/web/app/Application/Authorization/PolicyAdministrationDeliveryService.php \
+            apps/web/app/Delivery/Http/Authorization/PolicyAdministrationController.php \
+            apps/web/app/Delivery/Http/Middleware/RequirePolicyAdministrationSessionContextMiddleware.php; then exit 1; fi
+
       - name: Preserve Sprint 21 read-only authorization through Sprint 28
         if: (((env.ONEQAY_SPRINT30_SUCCESSOR != 'true') && (github.event_name != 'pull_request' || github.head_ref != 'production-merchant-commercial-go-live-integrated-20261009')) && (github.event_name != 'pull_request' || github.head_ref != 'production-dev-readiness-and-merchant-foundation-20261010')) && env.ONEQAY_BILINGUAL_PRESENTATION != 'true'
         shell: bash
         run: |
           # Current native-session successor: exact reviewed source, canonical history unchanged.
-          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+            python3 tools/ci/verify-business-auth.py
+            exit $?
+          elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             python3 tools/ci/verify-windows-pos-successor.py
             exit $?
           fi
@@ -537,13 +576,17 @@ jobs:
           set -euo pipefail
           php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Http\Kernel::class)->bootstrap(); $assert=static function(bool $c,string $m):void{if(!$c)throw new RuntimeException($m);}; require "tests/authorization-persistence.php"; require "tests/authorization-administration-persistence.php"; require "tests/initial-tenant-administrator-provisioning.php"; require "tests/protected-control-administrator-lifecycle.php";'
           php tests/policy-administration-delivery.php
-          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+            (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
+          elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
           else
             php tests/identity-credential-verification.php
           fi
           php tests/first-party-session-establishment.php
-          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+            (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?
+          elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?
           else
             php tests/initial-password-enrollment.php

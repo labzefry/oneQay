@@ -12,7 +12,7 @@ final readonly class BusinessLoginController
     public function __construct(private PlatformStore $store,private FirstPartySessionController $sessions) {}
     public function show(Request $request):mixed
     {
-        return Inertia::render('Platform/Login',['mfa_state'=>$request->session()->get(FirstPartySessionKeys::PENDING_MFA_STATE)])->toResponse($request)->withHeaders(['Cache-Control'=>'no-store, private','Referrer-Policy'=>'no-referrer']);
+        return Inertia::render('Platform/Login',['access'=>BusinessAuth::options($request),'mfa_state'=>$request->session()->get(FirstPartySessionKeys::PENDING_MFA_STATE)])->toResponse($request)->withHeaders(['Cache-Control'=>'no-store, private','Referrer-Policy'=>'no-referrer']);
     }
     public function login(Request $request):mixed
     {
@@ -24,6 +24,10 @@ final readonly class BusinessLoginController
             $business=$this->store->loginBusiness($email,$id);
             $hostBusiness=$request->attributes->get('oneqay.host_business');if($hostBusiness!==null&&($business['tenant_id']??null)!==$hostBusiness['tenant_id'])throw new \InvalidArgumentException();
             if($business===null)throw new \InvalidArgumentException();
+            $claim = $request->session()->get('social.claim');
+            if ($request->header('X-OneQay-Pair') === 'yes' && strtolower($claim['email'] ?? '') === strtolower($email)) {
+                $request->attributes->set('social.business', $business);
+            }
             $payload=array_intersect_key($business,array_flip(['tenant_id','identity_id','organization_id','outlet_id','device_id']));$payload['password']=$password;
             $request->replace($payload);
             return $this->sessions->login($request);

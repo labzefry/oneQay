@@ -89,7 +89,9 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+            python3 tools/ci/verify-business-auth.py
+          elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
             python3 tools/ci/verify-register-successor.py
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/onboarding-mail-totp-20261204 ]]; then
             python3 tools/ci/verify-onboarding-mail-successor.py
@@ -126,6 +128,9 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts
           composer audit --locked --format=plain
           echo 'SPRINT268_COMPOSER_AUDIT=PASS'
+      - name: Exercise business access and provider denial fixtures
+        working-directory: apps/web
+        run: APP_ENV=testing php tests/business-social.php
       - name: Run application regression on patched graph
         working-directory: apps/web
         run: |

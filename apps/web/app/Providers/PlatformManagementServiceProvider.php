@@ -54,9 +54,18 @@ final class PlatformManagementServiceProvider extends ServiceProvider
             Route::get('/platform/mail/report',[PlatformController::class,'report'])->middleware('throttle:12,1');
             Route::get('/platform/mail/inspect',[PlatformController::class,'inspect'])->middleware('throttle:3,1');
         });
+        // Pairing requires the active business runtime, inside the web session middleware.
+        $this->app['router']->pushMiddlewareToGroup('web', \App\Delivery\Http\Middleware\PairBusinessBrowser::class);
+        $social = \App\Delivery\Http\Platform\BusinessSocialController::class;
+        Route::post('/business-access/{provider}/start', [$social, 'start'])
+            ->whereIn('provider', ['google', 'apple'])->middleware(['web', 'throttle:8,1']);
+        Route::get('/business-access/google/callback', [$social, 'finish'])->middleware(['web', 'throttle:10,1']);
+        Route::post('/business-access/apple/callback', [$social, 'apple'])
+            ->middleware([\Illuminate\Cookie\Middleware\EncryptCookies::class, 'throttle:10,1']);
+        Route::get('/business-access/apple/finish', [$social, 'finish'])->middleware(['web', 'throttle:10,1']);
         Route::middleware(['web','throttle:10,1'])->group(function():void {
             Route::get('/business-login',[\App\Delivery\Http\Platform\BusinessLoginController::class,'show']);
-            Route::post('/business-login',[\App\Delivery\Http\Platform\BusinessLoginController::class,'login'])->middleware(['throttle:5,1','throttle:20,60']);
+            Route::post('/business-login',[\App\Delivery\Http\Platform\BusinessLoginController::class,'login'])->middleware(['throttle:5,1','throttle:20,60'])->middleware(\App\Delivery\Http\Platform\BusinessAuth::class.':login');
             Route::get('/activate-business',fn()=>Inertia::render('Platform/Activate'))->name('platform.activate');
             Route::post('/activate-business',[PlatformController::class,'activate']);
         });
@@ -65,8 +74,8 @@ final class PlatformManagementServiceProvider extends ServiceProvider
             Route::get('/owner-login',fn()=>Inertia::render('Foundation',['headline'=>'oneQay platform owner']))->name('platform.owner-login');
             Route::get('/pages/{slug}',[$site,'page'])->where('slug','[a-z][a-z0-9-]{0,63}');
             Route::get('/register',[$site,'registration']);
-            Route::post('/register/resend',[$site,'resend'])->middleware(['throttle:2,1','throttle:10,1440']);
-            Route::post('/register',[$site,'register'])->middleware(['throttle:3,1','throttle:20,1440']);
+            Route::post('/register/resend',[$site,'resend'])->middleware(['throttle:2,1','throttle:10,1440'])->middleware(\App\Delivery\Http\Platform\BusinessAuth::class.':resend');
+            Route::post('/register',[$site,'register'])->middleware(['throttle:3,1','throttle:20,1440'])->middleware(\App\Delivery\Http\Platform\BusinessAuth::class.':register');
             Route::get('/site/media/{id}',[$site,'media'])->where('id','[a-f0-9]{32}');
         });
         // External provider adapter uses HMAC authentication, deliberately outside cookie/CSRF middleware.
