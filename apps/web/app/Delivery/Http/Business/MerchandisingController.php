@@ -15,7 +15,39 @@ final readonly class MerchandisingController {
     public function catalog(Request $r):mixed {return $this->respond($r,fn()=>Inertia::render('Business/Products',['products'=>$this->products->products($this->filters($r),BusinessInput::integer($r->query('page','1'),1,10000)),'filters'=>$this->filters($r),'preferences'=>$this->products->preferences(),'menuCategories'=>$this->menuBook&&$this->menuBook->installed()?$this->menuBook->categories():null]));}
     public function settings(Request $r):mixed {return $this->respond($r,fn()=>Inertia::render('Business/Settings',['preferences'=>$this->products->settings(),'currencies'=>CurrencyPreference::OPTIONS]));}
     public function reports(Request $r):mixed {return $this->respond($r,function()use($r){$v=$this->reports->available();if(!$v)throw new BusinessViolation('REPORT_PERMISSION_DENIED',403);return Inertia::render('Business/Reports',['reports'=>$v,'preferences'=>$this->products->preferences()]);});}
-    public function trend(Request $r):mixed {return $this->respond($r,fn()=>response()->json($this->reports->trend($this->filters($r))));}
+    public function trend(Request $r): mixed
+    {
+        if ($r->header('Accept') !== 'application/vnd.oneqay.mobile.v1+json') {
+            return $this->respond($r, fn() => response()->json($this->reports->trend($this->filters($r))));
+        }
+        abort_unless(config('oneqay.mobile_context_v1') === true && $r->isSecure(), 404);
+        return $this->respond($r, function () use ($r) {
+            $filters = $this->filters($r);
+            if (!isset($filters['from'], $filters['to']) || count($r->query()) !== 2) {
+                throw new BusinessViolation('INVALID_REPORT_PERIOD');
+            }
+            $from = BusinessInput::date($filters['from']);
+            $to = BusinessInput::date($filters['to']);
+            $days = (new \DateTimeImmutable($from))->diff(new \DateTimeImmutable($to))->days;
+            if ($from > $to || !in_array($days, [6, 29], true)) {
+                throw new BusinessViolation('INVALID_REPORT_PERIOD');
+            }
+            // BusinessReports::trend enforces current scoped reporting permission on every read.
+            $report = $this->reports->trend($filters);
+            $scope = $this->access->context();
+            return response()->json([
+                'version' => 1,
+                'scope' => [
+                    'identity_id' => $scope->identityId()->value(),
+                    'tenant_id' => $scope->tenantId()->value(),
+                    'organization_id' => $scope->organizationId()->value(),
+                    'outlet_id' => $scope->outletId()?->value(),
+                    'device_id' => $scope->deviceId()?->value(),
+                ],
+                'report' => $report,
+            ], 200, ['Vary' => 'Accept', 'Cache-Control' => 'private, no-store']);
+        });
+    }
     private function input(Request $r):array {if(strlen($r->getContent())>1000000)throw new BusinessViolation('REQUEST_TOO_LARGE',413);$v=$r->except('_token');BusinessInput::fields($v,['operation_id','data']);if(!is_array($v['data']))throw new BusinessViolation('INVALID_FIELDS');return $v;}
     private function correlation(Request $r):string {return (string)$r->attributes->get('oneqay.correlation_id','correlation-missing');}
     public function createCategory(Request $r):mixed {return $this->respond($r,function()use($r){$v=$this->input($r);return response()->json(['record'=>$this->products->createCategory(BusinessInput::text($v['operation_id'],80),$v['data'],$this->correlation($r))]);});}
