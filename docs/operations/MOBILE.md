@@ -21,6 +21,12 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+GET /pos/business/reports/sales-trend pada kontrak calon v1 menggunakan parameter from dan to inklusif, 7/30 hari WIB. Respons berisi version, scope dan report. Izin pos.reporting.sales-summary.view tetap diperiksa di server. [Kontrak](https://github.com/labzefry/oneQay/blob/2c5aafe441273e7aaab05fa5ef833e8bc7a25d95/docs/operations/MOBILE_BACKEND_CONTRACT.md).
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
 ## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
 
 Kontrak calon v1 di [PR #1003](https://github.com/labzefry/oneQay/blob/a16f1468e718c1d0066bef172999b620859a1a58/docs/operations/MOBILE_BACKEND_CONTRACT.md). GET /business-login dengan Accept application/vnd.oneqay.mobile.v1+json dan HTTPS memeriksa kesiapan. POST tetap melalui otoritas sesi bisnis. GET /pos membatasi ruang pada menu yang tersedia dan izin aktif. Jangan memakai cookie browser. Respons ready tidak berarti pengguna masuk. Enrollment dan pengambilan laporan asli belum terhubung ke UI.
