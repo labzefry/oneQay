@@ -54,6 +54,8 @@ final class PlatformManagementServiceProvider extends ServiceProvider
             Route::get('/platform/mail/report',[PlatformController::class,'report'])->middleware('throttle:12,1');
             Route::get('/platform/mail/inspect',[PlatformController::class,'inspect'])->middleware('throttle:3,1');
         });
+        // Pairing requires the active business runtime, inside the web session middleware.
+        $this->app['router']->pushMiddlewareToGroup('web', \App\Delivery\Http\Middleware\PairBusinessBrowser::class);
         $social = \App\Delivery\Http\Platform\BusinessSocialController::class;
         Route::post('/business-access/{provider}/start', [$social, 'start'])
             ->whereIn('provider', ['google', 'apple'])->middleware(['web', 'throttle:8,1']);

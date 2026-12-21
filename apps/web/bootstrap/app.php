@@ -40,7 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Delivery\Http\Middleware\BusinessHostMiddleware::class,
             \App\Delivery\Http\Middleware\BusinessWorkflowMiddleware::class,
-            \App\Delivery\Http\Middleware\PairBusinessBrowser::class,
             HandleInertiaRequests::class,
         ]);
     })
