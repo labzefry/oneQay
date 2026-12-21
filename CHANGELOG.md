@@ -30,6 +30,12 @@ Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada ked
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+Klien Android memverifikasi scope, periode, skala mata uang, total transaksi serta nilai bruto dan aktif per hari. Nominal diproses sebagai integer atomik. Antarmuka profil lokal tetap terpisah dari sesi server.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
 ## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
 
 Menambahkan klien HTTPS v1 dengan cookie sesi sementara, MFA, pemeriksaan lingkup dan logout. Cek koneksi memeriksa kesiapan sesi terpisah dari kesehatan web. Aplikasi tidak meminta kredensial bisnis dan belum menggunakan data akun.
