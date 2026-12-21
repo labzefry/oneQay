@@ -2,6 +2,12 @@
 
 Base a822b5db61bcd3e0805797940c6ba4770d13bf69 dari main (#1000), branch codex/android-mobile. Android saja, satu produk, dua ruang sesuai izin. ADR-008 memilih Kotlin dan Jetpack Compose. Usulan koordinasi dengan tim Huawei dan iOS sebelum membuat host, modul atau jalur distribusi. PR #1001 masih terpisah. Tidak mengubah web, Windows, backend, skema atau produksi.
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+MobileSession.salesTrend memeriksa ulang GET /pos dan memerlukan ruang Office. Laporan dengan scope berbeda atau jumlah tidak konsisten menutup sesi lokal. Grup kosong yang valid dibedakan dari penolakan akses. Perhitungan tanggal mengikuti Asia/Jakarta. UI pilot masih sintetis. Klien tidak boleh digunakan untuk mengakses data produksi melalui APK debug.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
 ## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
 
 Pilih **Cek koneksi** untuk memeriksa health dan kesiapan sesi ritel v1. Permintaan kesiapan bersifat anonim, tidak menyimpan cookie setelah pemeriksaan, tidak memulai sesi akun, dan tidak mengubah data bisnis. MobileSession menyediakan metode untuk masuk, challenge, refresh dan logout. Belum dipanggil dengan akun dari UI hingga kontrak server teruji. Tidak ada kredensial, signing, atau akses data nyata melalui profil simulasi. Lihat [kontrak](https://github.com/labzefry/oneQay/blob/a16f1468e718c1d0066bef172999b620859a1a58/docs/operations/MOBILE_BACKEND_CONTRACT.md).
