@@ -5,7 +5,7 @@ import { locale } from '../../i18n';
 const tr = (id: string, en: string) => locale.value === 'id' ? id : en;
 import BusinessAccess from '../../components/BusinessAccess.vue';
 const security = ref<InstanceType<typeof BusinessAccess> | null>(null);
-const props = defineProps<{ access?: { providers: string[]; site?: string; email?: string; provider?: string; failed?: boolean };  mfa_state?: string | null }>();
+const props = defineProps<{ access?: { providers: string[]; site?: string; email?: string; provider?: string; failed?: boolean | string };  mfa_state?: string | null }>();
 const expired = new URLSearchParams(location.search).get('reason') === 'session-expired';
 const email = ref(props.access?.email ?? ''); const password = ref(''); const business = ref(''); const code = ref(''); const secret = ref('');
 const busy = ref(false); const message = ref('');

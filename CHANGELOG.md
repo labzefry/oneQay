@@ -1,3 +1,7 @@
+## AUTH-02 | Unreleased | Web Apps
+
+Dua nilai issuer resmi Google dan kode bantuan callback tanpa rincian token. Lihat docs/operations/AUTH_02_GOOGLE_CALLBACK.md.
+
 ## AUTH-01 | 21 Desember 2026 WIB | Unreleased
 
 Web menambahkan pilihan Google dan Apple ketika penyedia dikonfigurasi, pengisian email registrasi dari klaim terverifikasi, penautan browser opsional selama 30 hari dan validasi server Turnstile. [Catatan operasional](docs/operations/AUTH_01_2026-12-21.md).

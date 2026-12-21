@@ -1,3 +1,7 @@
+## AUTH-02 | Open
+
+Uji callback, aktivasi bisnis, penautan dan login ulang hingga dashboard sebelum publikasi OAuth Google. Lihat docs/operations/AUTH_02_GOOGLE_CALLBACK.md.
+
 ## AUTH-01 | 21 Desember 2026 WIB | Draft
 
 [Login bisnis, registrasi dan Turnstile](docs/operations/AUTH_01_2026-12-21.md). Siapkan kredensial Google dan Apple, pasang rahasia widget di konfigurasi privat, periksa callback dan MFA, lalu minta persetujuan SHA untuk merge dan paket untuk deploy. Pertahankan alur kata sandi. Tidak ada perubahan installer POS.

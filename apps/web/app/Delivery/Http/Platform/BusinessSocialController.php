@@ -5,7 +5,7 @@ namespace App\Delivery\Http\Platform;
 
 use App\Application\Platform\PlatformStore;
 use App\Delivery\Http\Identity\{FirstPartySessionController, FirstPartySessionKeys as K};
-use App\Infrastructure\Identity\BusinessProvider;
+use App\Infrastructure\Identity\{BusinessAccessFailure, BusinessProvider};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
@@ -55,14 +55,14 @@ final class BusinessSocialController
             if (!$flow || $session->hasAny([K::IDENTITY, K::PENDING_IDENTITY])
                 || $flow['provider'] !== $provider || $flow['until'] < time()
                 || !in_array($provider, BusinessAuth::providers($request), true)) {
-                throw new \UnexpectedValueException();
+                throw new BusinessAccessFailure('OA01');
             }
             if ($provider === 'apple') {
                 // Apple relay is explicitly encrypted outside the web middleware.
                 [$state, $code, $expires] = json_decode(Crypt::decryptString(
                     (string) $request->cookie('__Host-oq-apple-relay')), true, 4, JSON_THROW_ON_ERROR);
                 if ($expires < time()) {
-                    throw new \UnexpectedValueException();
+                    throw new BusinessAccessFailure('OA02');
                 }
             } else {
                 $code = $request->query('code');
@@ -70,7 +70,7 @@ final class BusinessSocialController
             }
             if (!is_string($state) || !hash_equals($flow['state'], $state)
                 || !is_string($code) || $code === '' || strlen($code) > 2048) {
-                throw new \UnexpectedValueException();
+                throw new BusinessAccessFailure('OA03');
             }
             $claim = $client->exchange($flow, $code);
             $session->regenerate();
@@ -89,9 +89,9 @@ final class BusinessSocialController
                 }
             }
             $session->put('social.claim', $claim);
-        } catch (\Throwable) {
+        } catch (\Throwable $failure) {
             $session->forget('social.claim');
-            $session->flash('social.failed', true);
+            $session->flash('social.failed', $failure instanceof BusinessAccessFailure ? $failure->reference : 'OA99');
         }
         return redirect($target);
     }

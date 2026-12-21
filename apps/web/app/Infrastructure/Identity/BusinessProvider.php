@@ -40,27 +40,59 @@ final class BusinessProvider
         if ($p === 'google') {
             $fields['code_verifier'] = $flow['verifier'];
         }
-        $token = Http::asForm()->withoutRedirecting()->timeout(8)->post($config['token'], $fields);
-        if (!$token->ok() || !is_string($token->json('id_token'))) {
-            throw new \UnexpectedValueException();
+        try {
+            $token = Http::asForm()->withoutRedirecting()->timeout(8)->post($config['token'], $fields);
+        } catch (\Throwable) {
+            throw new BusinessAccessFailure('OA10');
         }
-        $keys = Http::withoutRedirecting()->timeout(6)->get($config['keys']);
-        if (!$keys->ok()) {
-            throw new \UnexpectedValueException();
+        if (!$token->ok() || !is_string($token->json('id_token'))) {
+            throw new BusinessAccessFailure(match ($token->json('error')) {
+                'invalid_client' => 'OA11',
+                'invalid_grant' => 'OA12',
+                default => 'OA13',
+            });
+        }
+        try {
+            $keys = Http::withoutRedirecting()->timeout(6)->get($config['keys']);
+            if (!$keys->ok()) {
+                throw new \UnexpectedValueException();
+            }
+            $keySet = JWK::parseKeySet($keys->json(), 'RS256');
+        } catch (\Throwable) {
+            throw new BusinessAccessFailure('OA20');
         }
         $headers = new \stdClass();
-        $claims = JWT::decode($token->json('id_token'), JWK::parseKeySet($keys->json(), 'RS256'), $headers);
-        if (($headers->alg ?? null) !== 'RS256' || ($claims->iss ?? null) !== $config['issuer']
-            || ($claims->aud ?? null) !== $config['client_id']
-            || ($claims->azp ?? $claims->aud) !== $config['client_id']
-            || !is_int($claims->exp ?? null) || !is_int($claims->iat ?? null)
-            || $claims->iat > time() + 30 || $claims->iat < time() - 600
-            || !is_string($claims->nonce ?? null) || !hash_equals($flow['nonce'], $claims->nonce)
-            || !is_string($claims->sub ?? null) || $claims->sub === ''
-            || !in_array($claims->email_verified ?? null, [true, 'true'], true)) {
-            throw new \UnexpectedValueException();
+        try {
+            $claims = JWT::decode($token->json('id_token'), $keySet, $headers);
+        } catch (\Firebase\JWT\BeforeValidException|\Firebase\JWT\ExpiredException) {
+            throw new BusinessAccessFailure('OA21');
+        } catch (\Throwable) {
+            throw new BusinessAccessFailure('OA22');
         }
-        return ['provider' => $p, 'email' => BusinessActivation::email($claims->email ?? null),
+        // Google documents both exact issuer values. Apple must match its own issuer.
+        $issuers = $p === 'google' ? ['https://accounts.google.com', 'accounts.google.com'] : [$config['issuer']];
+        if (($headers->alg ?? null) !== 'RS256' || !in_array($claims->iss ?? null, $issuers, true)
+            || ($claims->aud ?? null) !== $config['client_id']
+            || ($claims->azp ?? $claims->aud) !== $config['client_id']) {
+            throw new BusinessAccessFailure('OA23');
+        }
+        if (!is_int($claims->exp ?? null) || !is_int($claims->iat ?? null)
+            || $claims->iat > time() + 30 || $claims->iat < time() - 600) {
+            throw new BusinessAccessFailure('OA21');
+        }
+        if (!is_string($claims->nonce ?? null) || !hash_equals($flow['nonce'], $claims->nonce)) {
+            throw new BusinessAccessFailure('OA24');
+        }
+        if (!is_string($claims->sub ?? null) || $claims->sub === ''
+            || !in_array($claims->email_verified ?? null, [true, 'true'], true)) {
+            throw new BusinessAccessFailure('OA25');
+        }
+        try {
+            $email = BusinessActivation::email($claims->email ?? null);
+        } catch (\Throwable) {
+            throw new BusinessAccessFailure('OA25');
+        }
+        return ['provider' => $p, 'email' => $email,
             'subject' => hash('sha256', json_encode([$p, $claims->aud, $claims->sub], JSON_THROW_ON_ERROR)),
             'until' => time() + 600];
     }
