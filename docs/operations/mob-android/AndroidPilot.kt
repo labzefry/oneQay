@@ -153,12 +153,56 @@ internal class MobileSession : java.io.Closeable {
                 else -> error("Unknown authentication state")
             }
         }
-        fun context(body: org.json.JSONObject): Context {
+        private fun scopeIds(body: org.json.JSONObject): List<String> {
             require(body.get("version") == 1)
             val scope = body.getJSONObject("scope")
-            val ids = listOf("identity_id", "tenant_id", "organization_id", "outlet_id", "device_id").map { key ->
+            return listOf("identity_id", "tenant_id", "organization_id", "outlet_id", "device_id").map { key ->
                 (scope.get(key) as String).also { require(it.isNotBlank() && it.length <= 256) }
             }
+        }
+
+        fun sales(body: org.json.JSONObject, expected: Context, end: java.time.LocalDate, period: Int): List<SalesGroup> {
+            require("office" in expected.spaces && scopeIds(body) == expected.scope)
+            require(period == 7 || period == 30)
+            val start = end.minusDays(period - 1L)
+            val report = body.getJSONObject("report")
+            require(report.get("from") == start.toString() && report.get("to") == end.toString())
+            fun org.json.JSONObject.count() = (get("transactions") as Int).also { require(it >= 0) }
+            fun org.json.JSONObject.amount(key: String): Long {
+                val raw = get(key + "_atomic") as String
+                require(raw.length in 1..19 && raw.all { it in '0'..'9' })
+                return raw.toLong()
+            }
+            val groups = report.getJSONArray("currencies")
+            val seen = mutableSetOf<Pair<String, Int>>()
+            val result = List(groups.length()) { index ->
+                val row = groups.getJSONObject(index)
+                val currency = row.get("currency") as String
+                val scale = row.get("scale") as Int
+                require(currency.matches(Regex("[A-Z]{3}")) && scale in 0..18 && seen.add(currency to scale))
+                val days = row.getJSONArray("days")
+                require(days.length() in 1..period)
+                val dates = mutableSetOf<java.time.LocalDate>()
+                val points = List(days.length()) { i ->
+                    val d = days.getJSONObject(i)
+                    val date = java.time.LocalDate.parse(d.get("date") as String)
+                    require(date in start..end && dates.add(date))
+                    SalesPoint(date, d.amount("active"), d.amount("gross"), d.count()).also {
+                        require(it.active <= it.gross && it.transactions > 0)
+                    }
+                }
+                SalesGroup(currency, scale, row.amount("gross"), row.amount("active"), row.amount("refunded"), row.count(), points).also { g ->
+                    require(points.fold(0L) { sum, d -> Math.addExact(sum, d.gross) } == g.gross)
+                    require(points.fold(0L) { sum, d -> Math.addExact(sum, d.active) } == g.active)
+                    require(points.sumOf { it.transactions.toLong() } == g.transactions.toLong())
+                }
+            }
+            require(result.sumOf { it.transactions.toLong() } == report.count().toLong())
+            return result
+        }
+
+        fun context(body: org.json.JSONObject): Context {
+            val ids = scopeIds(body)
             val work = body.getJSONObject("workspaces")
             val spaces = work.keys().asSequence().toSet()
             require(spaces.isNotEmpty())
@@ -212,7 +256,7 @@ internal class MobileSession : java.io.Closeable {
             require(code == 200 || code == 202 || code == 204)
             if (code == 204) return code to org.json.JSONObject()
             require(conn.contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT) == "application/json")
-            val limit = 16384
+            val limit = if (path.startsWith("/pos/business/reports/sales-trend?")) 262144 else 16384
             require(conn.contentLengthLong <= limit)
             val buffer = ByteArray(limit + 1)
             var count = 0
@@ -272,6 +316,17 @@ internal class MobileSession : java.io.Closeable {
         current?.let { require(it.scope == next.scope && it.spaces == next.spaces) }
         current = next
         next
+    }
+
+    @Synchronized fun salesTrend(period: Int): List<SalesGroup> = guarded {
+        require(period == 7 || period == 30)
+        val scope = refresh()
+        require("office" in scope.spaces)
+        val end = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Jakarta"))
+        val start = end.minusDays(period - 1L)
+        val (code, body) = request("/pos/business/reports/sales-trend?from=$start&to=$end")
+        require(code == 200)
+        sales(body, scope, end, period)
     }
 
     @Synchronized fun logout() = try {
@@ -710,7 +765,7 @@ private fun Office(state: Pilot, s: Scope, photo: @Composable (Scope, Item) -> I
                     val stride = period / 7
                     Row(Modifier.fillMaxWidth().height(152.dp), verticalAlignment = mid) {
                         Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                            for (tick in 4 downTo 0) Copy(value(peak * tick / 4).substringAfter(' '), 10, muted)
+                            for (tick in 4 downTo 0) Copy(value(peak / 4 * tick + peak % 4 * tick / 4).substringAfter(' '), 10, muted)
                         }
                         Canvas(Modifier.weight(1f).fillMaxHeight().padding(9.dp)
                             .semantics { contentDescription = "Penjualan aktif per hari, " + value(group.active) + ". Rincian tersedia di bawah." }
