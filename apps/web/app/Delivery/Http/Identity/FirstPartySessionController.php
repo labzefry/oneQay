@@ -55,13 +55,26 @@ final class FirstPartySessionController
 
     public function login(Request $request): JsonResponse
     {
+        return $this->authenticate($request);
+    }
+
+    // Only called after a fresh provider exchange and a matching encrypted device binding.
+    public function loginPairedBrowser(Request $request, array $business, int $epoch): JsonResponse
+    {
+        return $this->authenticate($request, $business, $epoch);
+    }
+
+    private function authenticate(Request $request, ?array $paired = null, ?int $epoch = null): JsonResponse
+    {
         $this->requireAllowedRuntime();
         $correlationId = (string) $request->attributes->get('oneqay.correlation_id', 'correlation-missing');
 
         try {
             /** @var array<string, mixed> $payload */
-            $payload = $request->except('_token');
-            $this->assertClosedLoginPayload($payload);
+            $payload = $paired !== null ? array_filter($paired, static fn ($v) => $v !== null) : $request->except('_token');
+            if ($paired === null) {
+                $this->assertClosedLoginPayload($payload);
+            }
 
             $tenantValue = $this->requiredTrimmedString($payload, 'tenant_id');
             $identityValue = $this->requiredTrimmedString($payload, 'identity_id');
@@ -70,14 +83,19 @@ final class FirstPartySessionController
             $deviceValue = $this->optionalTrimmedString($payload, 'device_id');
             $password = $payload['password'] ?? null;
 
-            if (! is_string($password)) {
+            if ($paired === null && !is_string($password)) {
                 throw new InvalidArgumentException('Authentication request is invalid.');
             }
 
             $tenantId = TenantId::fromString($tenantValue);
             $identityId = PlatformIdentityId::fromString($identityValue);
 
-            if (! $this->credentials->verify($tenantId, $identityId, $password)) {
+            if ($paired !== null) {
+                if (!$this->sessionControlEnabled() || $epoch === null) {
+                    return $this->authenticationFailed($correlationId);
+                }
+                $this->credentialEpochs->assertCurrent($tenantId, $identityId, $epoch);
+            } elseif (! $this->credentials->verify($tenantId, $identityId, $password)) {
                 return $this->authenticationFailed($correlationId);
             }
 

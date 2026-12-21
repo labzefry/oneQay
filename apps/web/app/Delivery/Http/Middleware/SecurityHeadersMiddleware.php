@@ -19,10 +19,15 @@ final class SecurityHeadersMiddleware
     {
         $response = $next($request);
 
-        $response->headers->set('Content-Security-Policy', self::CONTENT_SECURITY_POLICY);
+        $policy = self::CONTENT_SECURITY_POLICY;
+        if ($request->is('business-login', 'register') && config('business_auth.turnstile.enabled')) {
+            $policy = str_replace("script-src 'self'", "script-src 'self' https://challenges.cloudflare.com", $policy)
+                ."; frame-src 'self' https://challenges.cloudflare.com";
+        }
+        $response->headers->set('Content-Security-Policy', $policy);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Referrer-Policy', $request->is('business-access/*') ? 'no-referrer' : 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', self::PERMISSIONS_POLICY);
 
         if ($request->isSecure()) {

@@ -1,3 +1,7 @@
+## AUTH-01 | 21 Desember 2026 WIB | Draft
+
+[Login bisnis, registrasi dan Turnstile](docs/operations/AUTH_01_2026-12-21.md). Siapkan kredensial Google dan Apple, pasang rahasia widget di konfigurasi privat, periksa callback dan MFA, lalu minta persetujuan SHA untuk merge dan paket untuk deploy. Pertahankan alur kata sandi. Tidak ada perubahan installer POS.
+
 ## WIN-029 | 20 Desember 2026 WIB | Kandidat
 
 Web production-test dan worker 3b97ca4e terverifikasi. PR #1001 sudah digabung. Windows x64 0.2.9 menyelaraskan versi npm, Tauri dan Cargo untuk perubahan PRINT-01.1. Periksa rilis dan latest.json sebelum distribusi. Pilot printer fisik masih terbuka.
