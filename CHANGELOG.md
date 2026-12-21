@@ -34,6 +34,10 @@ Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Offic
 
 Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). Penghitung permintaan per jam dan menit dipisah. Pertahankan dependensi main #1001 termasuk Guzzle 7.19.1, Laravel 12.77.0 dan OTPHP 11.5.2. Tambahkan tes batas ke-6 dan ke-21, penolakan versi runtime lama dan verifikasi bahwa regresi selesai. Tidak ada rute baru atau migrasi.
+
 ## 2026-12-04 — Umpan balik pendaftaran dan pengingat TOTP (Unreleased)
 
 Halaman pendaftaran menampilkan alasan penolakan yang aman, membuka kirim ulang untuk email yang sudah terdaftar, dan menampilkan kegagalan kirim ulang di tempatnya. Workspace menyediakan pengingat TOTP bagi pemilik bisnis dengan enrollment opsional. Alur opt-in untuk pendaftaran baru menggunakan flag host dengan default nonaktif. [Bukti host, batas rollout dan skenario penerimaan](docs/operations/ONEQAYDEV_ONBOARDING_MAIL_TOTP_2026-12-04.md).

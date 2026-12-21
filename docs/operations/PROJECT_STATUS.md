@@ -36,6 +36,10 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 Mulai [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md), lalu [MOB-01](MOBILE.md). Lacak [perangkat dan versi](DEVICE_MATRIX.md). Catatan audit dan prioritas 4 Desember di bawah adalah riwayat. Gunakan hasil terbaru jika tersedia.
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend #21](https://github.com/labzefry/oneQay/actions/runs/50518384501) pada 9ef5023dd90ed39bfe4f24213d6c247feeabc883 lulus di PHP 8.2 dan 8.4 dengan dependensi #1001. Pemeriksaan aplikasi, audit Composer, 314 assertion migrasi, isolasi tenant, sesi, kredensial dan TOTP di CI terpisah dari penerimaan perangkat serta persetujuan rilis. Tanpa deployment.
+
 ## Audit historis 4 Desember 2026
 
 Audit 4 Desember 2026 (WIB). Baseline `origin/main` [`b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9`](https://github.com/labzefry/oneQay/commit/b4fa7975408d3dbc5bd72d9e934fbee839d8f0c9). Gunakan [standar pemeliharaan dan prompt handoff](DEVELOPMENT_CONTINUITY.md) untuk melanjutkan pekerjaan.

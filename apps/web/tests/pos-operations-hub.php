@@ -74,6 +74,16 @@ $assert($cashierOnly->canCashier(), 'Sprint162 hub must expose cashier for exist
 $assert(! $cashierOnly->canShiftStart() && ! $cashierOnly->canReporting() && ! $cashierOnly->canCorrections(), 'Sprint162 hub broadened unrelated permission access.');
 $assert(! $cashierOnly->canCatalogInventorySetup() && ! $cashierOnly->canShiftClose(), 'Sprint162 hub broadened setup or close access.');
 
+// MOB-ANDROID: route availability must never expand scoped permissions.
+$delivered = ['sales_summary', 'cashier', 'platform_owner'];
+$office = $viewFor(['pos.reporting.sales-summary.view'])->view();
+$assert($office->mobileWorkspaces($delivered) === ['office' => ['sales_summary']], 'Office-only scope changed.');
+$assert($cashierOnly->mobileWorkspaces($delivered) === ['operasional' => ['cashier']], 'Cashier gained reporting.');
+$assert($all->mobileWorkspaces($delivered) === ['office' => ['sales_summary'], 'operasional' => ['cashier']], 'Dual workspace mismatch.');
+$assert($all->mobileWorkspaces(['platform_owner']) === [], 'Undelivered route or platform leaked.');
+$assert($office->mobileWorkspaces(['cashier']) === [], 'Office acquired cashier on missing report route.');
+$assert($cashierOnly->mobileWorkspaces(['sales_summary']) === [], 'Cashier acquired Office after revocation.');
+
 $partialShift = $viewFor(['pos.sale.complete', 'pos.shift.open'])->view();
 $assert(! $partialShift->canShiftStart(), 'Sprint162 shift-start navigation must require both open-shift and opening-cash grants.');
 

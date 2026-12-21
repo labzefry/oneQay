@@ -95,11 +95,29 @@ $migrationNames = [
     '0000_00_00_000007_create_identity_password_credentials.php',
     '0000_00_00_000008_create_initial_password_enrollments.php',
     '0000_00_00_000009_create_identity_totp_factors.php',
+    '0000_00_00_000010_create_identity_recovery_codes.php',
+    '0000_00_00_000011_add_credential_epoch_to_identity_password_credentials.php',
+    '0000_00_00_000012_add_totp_factor_epoch_and_recovery_authority.php',
+    '0000_00_00_000013_create_first_party_session_authority.php',
+    '0000_00_00_000014_add_first_party_authentication_eligibility_to_identities.php',
+    '0000_00_00_000015_create_identity_authentication_eligibility_administration_journal.php',
+    '0000_00_00_000016_create_pos_sale_completion_foundation.php',
+    '0000_00_00_000017_create_pos_catalog_preparation_journal.php',
+    '0000_00_00_000018_create_pos_shift_opening_foundation.php',
+    '0000_00_00_000019_create_pos_sale_void_foundation.php',
+    '0000_00_00_000020_create_pos_inventory_baseline_foundation.php',
+    '0000_00_00_000021_create_pos_sale_cash_refund_foundation.php',
+    '0000_00_00_000022_create_pos_shift_opening_cash_evidence_foundation.php',
+    '0000_00_00_000023_create_pos_shift_closing_cash_evidence_foundation.php',
+    '0000_00_00_000024_add_immutable_shift_binding_to_pos_sales.php',
+    '0000_00_00_000025_create_pos_cash_variance_explanation_evidence_foundation.php',
+    '0000_00_00_000026_create_pos_cash_variance_review_decision_evidence_foundation.php',
+    '0000_00_00_000027_create_pos_shift_close_evidence_foundation.php',
 ];
 $actualMigrations = array_values(array_filter(scandir(__DIR__.'/../database/migrations') ?: [], static fn (string $file): bool => str_ends_with($file, '.php')));
 sort($actualMigrations);
-$assert(array_slice($actualMigrations, 0, count($migrationNames)) === $migrationNames && count($actualMigrations) === 14, 'canonical migrations #1-#14 are required for current authentication');
-foreach ($actualMigrations as $migration) {
+$assert($actualMigrations === $migrationNames, 'canonical migration set is not exactly #1-#27');
+foreach ($migrationNames as $migration) {
     (require __DIR__.'/../database/migrations/'.$migration)->up();
 }
 $schema = $connection->getSchemaBuilder();
@@ -215,10 +233,8 @@ $send = static function (
     ?string &$cookie,
     array $payload = [],
     ?string $csrfToken = null,
-    ?string $ip = null,
+    string $ip = '198.51.100.30',
 ) use ($refreshCookie): \Symfony\Component\HttpFoundation\Response {
-    static $fixtureIp = 0;
-    $ip ??= '203.0.113.'.(++$fixtureIp);
     if ($method === 'POST' && $csrfToken !== null) {
         $payload['_token'] = $csrfToken;
     }
@@ -339,6 +355,14 @@ $whitespaceCode = ' '.$code;
 $invalid = $send($kernel, 'POST', '/auth/mfa/totp/enrollment/confirm', $cookieName, $cookie, ['code' => $whitespaceCode], $csrf);
 $assert($invalid->getStatusCode() === 401, 'enrollment confirmation normalized TOTP input');
 
+$response = $send($kernel, 'POST', '/auth/mfa/totp/enrollment/confirm', $cookieName, $cookie, ['code' => $code], $csrf);
+$assert($response->getStatusCode() === 429, 'sixth request in the same minute must be throttled');
+$retry = (int) $response->headers->get('Retry-After');
+$assert($retry > 0 && $retry <= 60, 'minute throttle must have a bounded retry interval');
+// Exercise the next window using the test clock only. Do not sleep or clear limits.
+\Illuminate\Support\Carbon::setTestNow(now()->addSeconds(61));
+$fakeClock->now += 61;
+$code = $totpCode($secret, $fakeClock->now);
 $response = $send($kernel, 'POST', '/auth/mfa/totp/enrollment/confirm', $cookieName, $cookie, ['code' => $code], $csrf);
 $assert($response->getStatusCode() === 204, 'enrollment confirmation failed');
 $state = $inspect($kernel, $cookieName, $cookie);
@@ -488,6 +512,20 @@ try {
 } catch (PrivilegedTotpMfaViolation $exception) {
     $assert($exception->errorCode === PrivilegedTotpMfaViolation::ENROLLMENT_DENIED, 'confirmed factor replacement failed with unexpected violation');
 }
+
+// Invalid input in four separate windows must still consume the hourly quota.
+$limitedCookie = null;
+$limitedCsrf = $inspect($kernel, $cookieName, $limitedCookie)['csrf_token'];
+for ($attempt = 1; $attempt <= 21; $attempt++) {
+    if ($attempt > 1 && $attempt % 5 === 1) {
+        \Illuminate\Support\Carbon::setTestNow(now()->addSeconds(61));
+    }
+    $limited = $send($kernel, 'POST', '/auth/mfa/totp/enrollment/confirm', $cookieName, $limitedCookie,
+        ['unexpected' => 'synthetic'], $limitedCsrf, '198.51.100.85');
+    $assert($limited->getStatusCode() === ($attempt === 21 ? 429 : 401), 'hourly boundary failed on attempt '.$attempt.' status '.$limited->getStatusCode());
+}
+$assert((int) $limited->headers->get('Retry-After') > 60, 'hourly limit must survive minute rollover');
+\Illuminate\Support\Carbon::setTestNow();
 
 // Preview and Production runtime classes remain denied even if the feature flag is armed.
 foreach (['preview', 'production'] as $deniedRuntime) {

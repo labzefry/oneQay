@@ -40,6 +40,10 @@ Perbarui dalam PR yang sama untuk fitur, patch, perubahan kontrak, konfigurasi d
 | PHOTO-01 | SQLite lulus, MySQL tertunda | Editor, menu, katalog dan keranjang dibuat | DTO, cache dan UI dibuat, Rust tertunda | Kontrak awal | Kontrak awal | Kontrak awal | Kontrak awal | Proyeksi antrean di luar scope |
 | MOB-01 | [Peta API](MOBILE.md) | Acuan | Acuan desktop | Pilot ponsel/tablet tertunda | GMS, non-GMS dan NEXT dipisah | Pilot tertunda | Pilot tertunda | Di luar pilot |
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [CI backend #21](https://github.com/labzefry/oneQay/actions/runs/50518384501) pada 9ef5023dd90ed39bfe4f24213d6c247feeabc883 lulus. Loopback OPcache, 30 sampel berurutan setelah pemanasan per rute. P50/P95 dalam ms untuk live lalu ready pada [PHP 8.2](https://github.com/labzefry/oneQay/actions/runs/50518384501/job/155877962497) 9,31/10,35 dan 5,25/9,37. Pada [PHP 8.4](https://github.com/labzefry/oneQay/actions/runs/50518384501/job/155877962883) 3,49/4,65 dan 3,50/3,98. Tidak mengukur jaringan, database, login, katalog atau transaksi production. Tidak ada APK baru. Uji perangkat fisik dan penerimaan 429 pada klien web dan native masih diperlukan.
+
 ## Jurnal
 
 - 2026-12-18 WIB · Codex · [UI-01 / PHOTO-01 / MOB-01](REGISTER_2026-12-18.md) · Unreleased. Versi publik Windows 0.2.8. Seluruh build mobile dan perubahan TV belum dimulai.

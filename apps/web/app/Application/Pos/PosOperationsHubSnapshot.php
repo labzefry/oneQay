@@ -59,4 +59,20 @@ final readonly class PosOperationsHubSnapshot
             || $this->canCashVarianceReconciliation
             || $this->canShiftClose || $this->canViewShiftClosure;
     }
+
+    /** Intersect granted tasks with delivered routes. Navigation grants no action authority.
+     * @param list<string> $delivered
+     * @return array<string, list<string>>
+     */
+    public function mobileWorkspaces(array $delivered): array
+    {
+        $spaces = [];
+        if ($this->canReporting() && in_array('sales_summary', $delivered, true)) {
+            $spaces['office'] = ['sales_summary'];
+        }
+        if ($this->canCashier() && in_array('cashier', $delivered, true)) {
+            $spaces['operasional'] = ['cashier'];
+        }
+        return $spaces;
+    }
 }

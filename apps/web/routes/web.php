@@ -49,8 +49,9 @@ $sessionControlEnabled = (bool) config('oneqay.session_control.enabled', false)
 $sessionActiveMiddleware = $sessionControlEnabled ? ['session.active'] : [];
 
 if ((in_array($firstPartyAuthRuntime, ['local', 'test', 'ci'], true) || \App\Infrastructure\Runtime\ProductionBusinessRuntimeGate::allows($firstPartyAuthRuntime))) {
+    // Keep hourly and minute counters independent for the same caller.
     Route::post('/auth/login', [FirstPartySessionController::class, 'login'])
-        ->middleware(['throttle:5,1', 'throttle:20,60'])
+        ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
         ->name('auth.first-party.login');
 
     Route::post('/auth/logout', [FirstPartySessionController::class, 'logout'])
@@ -58,11 +59,11 @@ if ((in_array($firstPartyAuthRuntime, ['local', 'test', 'ci'], true) || \App\Inf
         ->name('auth.first-party.logout');
 
     Route::post('/auth/password/change', [AuthenticatedPasswordChangeController::class, 'change'])
-        ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60'])
+        ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
         ->name('auth.password.change');
 
     Route::post('/auth/password-enrollment', [InitialPasswordEnrollmentController::class, 'redeem'])
-        ->middleware(['throttle:5,1', 'throttle:20,60'])
+        ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
         ->name('auth.initial-password-enrollment.redeem');
 
     Route::post('/administration/identity/password-enrollments', [InitialPasswordEnrollmentController::class, 'issue'])
@@ -76,74 +77,74 @@ if ((in_array($firstPartyAuthRuntime, ['local', 'test', 'ci'], true) || \App\Inf
 
         Route::delete('/auth/sessions/{public_handle}', [FirstPartySessionControlController::class, 'revokeOne'])
             ->where('public_handle', '[A-Za-z0-9_-]{43}')
-            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60'])
+            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.sessions.revoke-one');
 
         Route::post('/auth/sessions/revoke-others', [FirstPartySessionControlController::class, 'revokeOthers'])
-            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60'])
+            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.sessions.revoke-others');
 
         Route::post('/auth/sessions/revoke-all', [FirstPartySessionControlController::class, 'revokeAll'])
-            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60'])
+            ->middleware(['session.active', 'session.control-mutation', 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.sessions.revoke-all');
     }
 
     if ((bool) config('oneqay.authentication_recovery.enabled', false)
         && (int) config('oneqay.authentication_recovery.restricted_session_ttl_seconds', 0) === 600) {
         Route::post('/auth/recovery/codes/rotate', [RecoveryCodeController::class, 'rotate'])
-            ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60'])
+            ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.recovery.codes.rotate');
 
         Route::post('/auth/recovery/proof', [RecoveryCodeController::class, 'proof'])
-            ->middleware(['throttle:5,1', 'throttle:20,60'])
+            ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.recovery.proof');
 
         Route::post('/auth/recovery/password-reset', [RecoveryPasswordResetController::class, 'reset'])
-            ->middleware(['throttle:5,1', 'throttle:20,60'])
+            ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.recovery.password-reset');
     }
 
     if ((bool) config('oneqay.privileged_totp_mfa.enabled', false)) {
         Route::post('/auth/mfa/totp/enrollment/start', [PrivilegedTotpMfaController::class, 'startEnrollment'])
-            ->middleware(['throttle:5,1', 'throttle:20,60'])
+            ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.privileged-totp.enrollment.start');
 
         Route::post('/auth/mfa/totp/enrollment/confirm', [PrivilegedTotpMfaController::class, 'confirmEnrollment'])
-            ->middleware(['throttle:5,1', 'throttle:20,60'])
+            ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.privileged-totp.enrollment.confirm');
 
         Route::post('/auth/mfa/totp/challenge', [PrivilegedTotpMfaController::class, 'challenge'])
-            ->middleware(['throttle:5,1', 'throttle:20,60'])
+            ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
             ->name('auth.privileged-totp.challenge');
 
         if ((bool) config('oneqay.authentication_recovery.enabled', false)
             && (int) config('oneqay.authentication_recovery.restricted_session_ttl_seconds', 0) === 600) {
             Route::post('/auth/mfa/recovery/codes/rotate', [PrivilegedTotpRecoveryController::class, 'rotate'])
-                ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60'])
+                ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                 ->name('auth.privileged-totp-recovery.codes.rotate');
 
             Route::post('/auth/mfa/recovery/proof', [PrivilegedTotpRecoveryController::class, 'proof'])
-                ->middleware(['throttle:5,1', 'throttle:20,60'])
+                ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                 ->name('auth.privileged-totp-recovery.proof');
 
             Route::post('/auth/mfa/recovery/totp/replace/start', [PrivilegedTotpRecoveryController::class, 'startReplacement'])
-                ->middleware(['throttle:5,1', 'throttle:20,60'])
+                ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                 ->name('auth.privileged-totp-recovery.replace.start');
 
             Route::post('/auth/mfa/recovery/totp/replace/confirm', [PrivilegedTotpRecoveryController::class, 'confirmReplacement'])
-                ->middleware(['throttle:5,1', 'throttle:20,60'])
+                ->middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                 ->name('auth.privileged-totp-recovery.replace.confirm');
         }
 
         if ((bool) config('oneqay.privileged_step_up.enabled', false)
             && (int) config('oneqay.privileged_step_up.freshness_seconds', 0) === 300) {
             Route::post('/auth/reauthenticate/privileged', [PrivilegedReauthenticationController::class, 'reauthenticate'])
-                ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60'])
+                ->middleware([...$sessionActiveMiddleware, 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                 ->name('auth.privileged-step-up.reauthenticate');
 
             if ($sessionControlEnabled) {
                 Route::post('/auth/reauthenticate/session-control', [PrivilegedReauthenticationController::class, 'sessionControl'])
-                    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60'])
+                    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60,oneqay-hour:'])
                     ->name('auth.session-control.reauthenticate');
             }
         }
@@ -215,18 +216,18 @@ Route::post('/administration/policy/mutations', PolicyAdministrationController::
     ->name('policy-administration.mutate');
 
 Route::post('/administration/identities/{identity_id}/authentication-disablement', FirstPartyIdentityEligibilityAdministrationController::class)
-    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60', RequirePolicyAdministrationSessionContextMiddleware::class])
+    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60,oneqay-hour:', RequirePolicyAdministrationSessionContextMiddleware::class])
     ->name('identity.authentication-eligibility.disable');
 
 Route::post('/administration/identities/{identity_id}/authentication-reactivation', [FirstPartyIdentityEligibilityAdministrationController::class, 'reactivate'])
-    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60', RequirePolicyAdministrationSessionContextMiddleware::class])
+    ->middleware(['session.active', 'throttle:5,1', 'throttle:20,60,oneqay-hour:', RequirePolicyAdministrationSessionContextMiddleware::class])
     ->name('identity.authentication-eligibility.reactivate');
 
 Route::get('/system/update', SystemUpdatePageController::class)->name('system-update.page');
 
 Route::prefix('system/update')->controller(SystemUpdateControlPlaneController::class)->group(function (): void {
     Route::get('/status', 'status')->name('system-update.status');
-    Route::middleware(['throttle:5,1', 'throttle:20,60'])->group(function (): void {
+    Route::middleware(['throttle:5,1', 'throttle:20,60,oneqay-hour:'])->group(function (): void {
         Route::post('/check', 'check')->name('system-update.check');
         Route::post('/install', 'install')->name('system-update.install');
     });

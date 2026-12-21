@@ -1,0 +1,104 @@
+name: Mobile backend verification
+on:
+  push:
+    branches: [agent/mobile-backend-contract]
+    paths: ['apps/web/**', 'tests/migration.php', 'src/SchemaPlanning/**', '.github/workflows/mobile-backend-check.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+        shell: bash
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8712
+      ONEQAY_RUNTIME_CLASS: ci
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - name: Verify lock and install isolated dependencies
+        run: |
+          set -euo pipefail
+          php -v
+          sha256sum composer.lock
+          composer validate --no-check-publish
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          composer install --no-interaction --no-progress --prefer-dist --optimize-autoloader
+      - name: Measure anonymous routes on loopback only
+        run: |
+          set -euo pipefail
+          php -d opcache.enable_cli=1 -S 127.0.0.1:8712 -t public public/index.php > "$RUNNER_TEMP/mobile-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 3 --retry-connrefused --max-time 5 "$APP_URL/health/live" >/dev/null
+          python3 - <<'PY'
+          import urllib.request as http, json, time, statistics
+          class NoRedirect(http.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client=http.build_opener(http.ProxyHandler({}), NoRedirect())
+          for path,expected in [('health/live','ok'),('health/ready','ready')]:
+              ms=[]
+              for i in range(31):
+                  start=time.perf_counter()
+                  with client.open('http://127.0.0.1:8712/'+path,timeout=4) as r:
+                      body=r.read(4097)
+                      assert r.status==200 and len(body)<=4096 and r.headers.get_content_type()=='application/json'
+                      result=json.loads(body)
+                      assert result['status']==expected and result['service']=='oneqay-web'
+                      assert set(result)=={'status','service','correlation_id'}
+                  if i: ms.append((time.perf_counter()-start)*1000)
+              print(f'{path} n={len(ms)} p50={statistics.median(ms):.2f}ms p95={sorted(ms)[28]:.2f}ms bytes={len(body)}')
+          PY
+      - name: Run application regressions
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/backend-regression.log"
+          composer test 2>&1 | tee "$result"
+          grep -Fxq 'M7.1 application regression passed.' "$result"
+      - name: Check isolated authentication, tenancy and migration fixtures
+        run: |
+          set -euo pipefail
+          result="$RUNNER_TEMP/mobile-fixtures.log"
+          php ../../tests/migration.php 2>&1 | tee "$result"
+          grep -Eq '^Migration Governance and Safety tests passed: [1-9][0-9]* assertions[.]$' "$result"
+          php tests/tenant-isolation.php 2>&1 | tee "$result"
+          grep -Fxq 'M7.2 tenant isolation regression passed with Sprint 28 enrollment-schema preservation.' "$result"
+          # Test the complete current migration tree before historical fixtures.
+          php tests/first-party-session-establishment.php 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 27 first-party session establishment regression passed.' "$result"
+      - name: Run Sprint 26 on its isolated nine-migration fixture and MFA on current schema
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          mkdir -p "$fixture/tests" "$fixture/database/migrations"
+          for directory in app bootstrap vendor; do ln -s "$PWD/$directory" "$fixture/$directory"; done
+          cp database/migrations/0000_00_00_00000[1-9]_*.php "$fixture/database/migrations/"
+          cp tests/identity-credential-verification.php "$fixture/tests/"
+          result="$RUNNER_TEMP/mobile-historical.log"
+          php "$fixture/tests/identity-credential-verification.php" 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 26 identity credential verification regression passed.' "$result"
+          php tests/privileged-totp-mfa-current.php 2>&1 | tee "$result"
+          grep -Fxq 'Sprint 30 privileged TOTP MFA regression passed.' "$result"
+          git diff --exit-code -- database/migrations tests
+      - name: Audit locked dependencies
+        if: ${{ !cancelled() }}
+        run: composer audit --locked --no-interaction

@@ -38,6 +38,10 @@ Office mencakup dashboard, laporan, pengelolaan cabang, tim, katalog dan persetu
 - Uji perpindahan ruang di tengah keranjang, shift aktif, pembayaran belum pasti dan reconnect. Pastikan transaksi tetap terikat pengguna dan outlet asal, tidak terjadi penagihan ganda dan satu transaksi tercatat satu kali di laporan.
 - Uji logout pada perangkat bersama, isolasi cache dan upgrade dengan antrean tertunda. Catat satu versi aplikasi, versi API dan hasil per peran di [matriks perangkat](DEVICE_MATRIX.md).
 
+## MOB-ANDROID · 20 Desember 2026 · Unreleased
+
+[PR backend #1003](https://github.com/labzefry/oneQay/pull/1003) · [Pilot Android #1002](https://github.com/labzefry/oneQay/pull/1002). [Kontrak usulan](MOBILE_BACKEND_CONTRACT.md). Jalankan [workflow](../../.github/workflows/mobile-backend-check.yml) pada runner sementara. SQLite, APP_ENV=testing dan ONEQAY_RUNTIME_CLASS=ci. Periksa composer install, composer audit --locked dan penanda selesai composer test. Uji TOTP dengan 27 migrasi, Sprint 26 dengan salinan sembilan migrasi pertamanya. Tetap gunakan fixture katalog tanpa lease sampai kontrak mobile disepakati.
+
 ## Baseline
 
 Status 6 Desember 2026 • Perencanaan MOB-01. Pada baseline [PR #999](https://github.com/labzefry/oneQay/pull/999) folder apps berisi web dan pos-desktop. Belum ada build mobile native yang dinyatakan siap. [Status proyek](PROJECT_STATUS.md) · [Brief UI dan foto](../design/ENTERPRISE_UI_MENU_PHOTOS.md) · [Standar perubahan](DEVELOPMENT_CONTINUITY.md).

@@ -5,6 +5,9 @@
 return [
     'runtime_class' => env('ONEQAY_RUNTIME_CLASS'),
 
+    // MOB-ANDROID: representation only. Never replaces web session, CSRF or authorization.
+    'mobile_context_v1' => filter_var(env('ONEQAY_MOBILE_CONTEXT_V1', false), FILTER_VALIDATE_BOOLEAN),
+
     // Author by Lab | zefry
     'first_control_principal_credential_bootstrap' => [
         // Local/Test/CI console bootstrap is denied unless explicitly armed.

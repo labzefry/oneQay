@@ -622,7 +622,7 @@ $throwsLaravelMaterialization(
     \OneQay\SchemaPlanning\LaravelMigrationMaterializationException::FRAMEWORK_TARGET_MISMATCH,
 );
 // Negative cases must fail before any migration is written or executed.
-foreach (['12.64.0', '12.69.0', '^12.74', '13.0.0'] as $index => $disallowedLaravelTarget) {
+foreach (['12.64.0', '12.69.0', '12.74.0', '^12.74', '^12.77', '13.0.0'] as $index => $disallowedLaravelTarget) {
     $disallowedComposer = json_encode(['require' => ['php' => '^8.2', 'laravel/framework' => $disallowedLaravelTarget]], JSON_THROW_ON_ERROR);
     $throwsLaravelMaterialization(
         fn () => $s17Materializer->materialize($s16Generated, $disallowedComposer, $s17Parent, 'corr-materialization-s17-denied-' . $index),
