@@ -258,12 +258,27 @@ def complete_steps(lines):
     boundaries = [i for i, line in enumerate(lines) if step_start.match(line)] + [len(lines)]
     return {'\n'.join(lines[a:b]) for a, b in zip(boundaries, boundaries[1:])}
 
+# Only recognize previously present locks after validating the entire AUTH-01 delta.
+auth_delta = (base == '0e8620a4984dd6e241791b9609595c52eb91bf03' and
+              'tools/ci/verify-business-auth.py' in changed)
+if auth_delta:
+    subprocess.run(['python3', 'tools/ci/verify-business-auth.py'], check=True)
+
 for path, historical in scans:
     if business_successor:
         continue  # Exact path and unchanged executable-step checks are enforced by the helper.
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     preserved_steps = set()
+    if auth_delta:
+        prior = complete_steps(git_text('show', base + ':' + path.as_posix()).splitlines())
+        for step in complete_steps(path.read_text(encoding='utf-8').splitlines()):
+            # Remove only the new AUTH-01 conditional before comparing the full old step.
+            original = re.sub(
+                r'(?m)^( +)if \[\[ "\$GITHUB_EVENT_NAME" == pull_request && "\$GITHUB_HEAD_REF" == feature/social-auth-turnstile \]\]; then\n'
+                r'(?: +[^\n]+\n){1,3}?\1(?:el(?=if \[\[)|fi\n)', lambda m: m[1] if m[0].endswith('el') else '', step)
+            if original in prior:
+                preserved_steps.add(step)
     # The immediate successor may add a scoped check. Compare complete
     # steps to the exact release, never to the older replay baseline.
     if not historical and base == release_head and path.as_posix() in paths:

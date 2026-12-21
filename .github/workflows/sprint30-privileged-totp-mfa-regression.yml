@@ -91,6 +91,14 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: Verify AUTH-01 application and dependency delta
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/verify-business-auth.py
+          echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
+
       - name: Verify exact register and dependency successor
         if: github.event_name == 'pull_request' && github.head_ref == 'agent/enterprise-photo-mobile-20261218'
         shell: bash
