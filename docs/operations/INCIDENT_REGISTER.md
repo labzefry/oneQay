@@ -1,3 +1,7 @@
+## AUTH-02 | 21 Desember 2026 WIB | Open
+
+Callback Google registrasi dan login kembali tanpa klaim. OAuth tetap Testing. Bukti dan langkah diagnosis di AUTH_02_GOOGLE_CALLBACK.md.
+
 ## AUTH-01 | 21 Desember 2026 WIB | Sebelum deploy
 
 Review menemukan nama cookie relay Apple sama dengan nama penautan, berpotensi menimpa pasangan saat callback. Pisahkan cookie relay umur pendek dan cookie pasangan 30 hari. Uji callback nyata menunggu akun pengembang. Build memberi peringatan ukuran bundle dan impor QR statis serta dinamis. [Jurnal](AUTH_01_2026-12-21.md).

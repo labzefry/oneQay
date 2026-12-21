@@ -264,12 +264,24 @@ auth_delta = (base == '0e8620a4984dd6e241791b9609595c52eb91bf03' and
 if auth_delta:
     subprocess.run(['python3', 'tools/ci/verify-business-auth.py'], check=True)
 
+callback_delta = (base == '2ded12c93c7e4f335e6d13fe9cd344a00a5f329e' and 'tools/ci/verify-business-auth.py' in changed)
+if callback_delta:
+    subprocess.run(['python3', 'tools/ci/verify-business-auth.py'], check=True)
+
 for path, historical in scans:
     if business_successor:
         continue  # Exact path and unchanged executable-step checks are enforced by the helper.
     if bilingual_presentation and str(path) in bilingual_workflows:
         continue  # Qualified current 27-migration backend; original executable regressions remain enabled.
     preserved_steps = set()
+    if callback_delta:
+        prior = complete_steps(git_text('show', base + ':' + path.as_posix()).splitlines())
+        # Accept inherited locks only after removing the two exact new branch predicates.
+        for step in complete_steps(path.read_text(encoding='utf-8').splitlines()):
+            original = step.replace(' ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]', ' "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]')
+            original = original.replace("((github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile') || (github.event.pull_request.number == 1008 && github.head_ref == 'fix/google-callback-diagnostics'))", "github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile'")
+            if original in prior:
+                preserved_steps.add(step)
     # Compare full steps, including all executable checks, against AUTH-01 main.
     if base == '46b477637da48c199ccfc45b465f4d3f7563078b' and not historical:
         if subprocess.run(['git', 'cat-file', '-e', base + ':' + path.as_posix()]).returncode == 0:

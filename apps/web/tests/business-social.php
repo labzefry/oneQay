@@ -41,7 +41,17 @@ foreach (['google','apple'] as $provider) {
     $claims = ['iss'=>$config['issuer'], 'aud'=>$config['client_id'], 'iat'=>time(), 'exp'=>time()+120,
         'nonce'=>'fixture', 'sub'=>'user-1','email'=>'user@example.test','email_verified'=>true];
     $fake[$config['keys']] = Http::response($keys);
-    $fake[$config['token']] = Http::response(['id_token'=>JWT::encode($claims, $signing, 'RS256', 'test')]);
+    $sequence = Http::sequence();
+    foreach ([$claims, $claims, ['iss'=>'accounts.google.com'] + $claims,
+        ['iss'=>'https://accounts.google.com.example.test'] + $claims,
+        ['aud'=>'other-client'] + $claims, ['email_verified'=>false] + $claims,
+        ['exp'=>time()-5] + $claims] as $variant) {
+        $sequence->push(['id_token'=>JWT::encode($variant, $signing, 'RS256', 'test')]);
+    }
+    $fake[$config['token']] = $sequence
+        ->push(['error'=>'invalid_grant', 'error_description'=>'sensitive fixture'], 400)
+        ->push(['error'=>'invalid_client'], 401)
+        ->push(['error'=>'upstream details'], 500);
 }
 Http::fake($fake);
 checkAccess(BusinessAuth::accepts($request, 'login'), 'valid challenge');
@@ -59,7 +69,19 @@ foreach (['google','apple'] as $provider) {
     try {
         $client->exchange($flow, 'test');
         throw new RuntimeException('wrong nonce accepted');
-    } catch (UnexpectedValueException) {}
+    } catch (\App\Infrastructure\Identity\BusinessAccessFailure $failure) {
+        checkAccess($failure->reference === 'OA24', 'nonce denial');
+    }
+    $flow['nonce'] = 'fixture';
+    foreach ([$provider === 'google' ? 'allow' : 'OA23', 'OA23', 'OA23', 'OA25', 'OA21',
+        'OA12', 'OA11', 'OA13'] as $expected) {
+        try {
+            $actual = $client->exchange($flow, 'test');
+            checkAccess($expected === 'allow' && $actual['subject'] === $claim['subject'], 'issuer alias must retain subject');
+        } catch (\App\Infrastructure\Identity\BusinessAccessFailure $failure) {
+            checkAccess($failure->reference === $expected && $failure->getMessage() === $expected, 'safe denial '.$expected);
+        }
+    }
 }
 // Only a successful password + MFA flow may bind this private browser.
 $browser = Request::create('https://shop.example.test/business-login', 'POST');

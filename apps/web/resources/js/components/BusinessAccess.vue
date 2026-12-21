@@ -9,7 +9,7 @@ type Turnstile = {
 };
 const api = () => (window as Window & { turnstile?: Turnstile }).turnstile;
 const props = defineProps<{
-    access?: { site?: string; providers: string[]; email?: string; provider?: string; failed?: boolean };
+    access?: { site?: string; providers: string[]; email?: string; provider?: string; failed?: boolean | string };
     intent: 'login' | 'register' | 'resend';
     busy: boolean;
 }>();
@@ -99,6 +99,7 @@ async function start(provider: string) {
         </div>
         <div v-if="error || access.failed" role="alert" class="oq-error">
             {{ tr('Verifikasi belum selesai. Coba kembali.', 'Verification incomplete. Please try again.') }}
+            <small v-if="typeof access.failed === 'string'">{{ tr('Kode bantuan', 'Support code') }} {{ access.failed }}</small>
             <button v-if="error" type="button" @click="reset">{{ tr('Coba lagi','Retry') }}</button>
         </div>
         <template v-if="intent !== 'resend' && access.providers.length">

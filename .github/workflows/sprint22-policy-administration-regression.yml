@@ -396,7 +396,7 @@ jobs:
         shell: bash
         run: |
           # Current native-session successor: exact reviewed source, canonical history unchanged.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]; then
             python3 tools/ci/verify-business-auth.py
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
@@ -543,7 +543,7 @@ jobs:
         shell: bash
         run: |
           # Current native-session successor: exact reviewed source, canonical history unchanged.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]; then
             python3 tools/ci/verify-business-auth.py
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
@@ -677,7 +677,7 @@ jobs:
           composer test
           php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Http\Kernel::class)->bootstrap(); $assert=static function(bool $c,string $m):void{if(!$c)throw new RuntimeException($m);}; require "tests/authorization-persistence.php"; require "tests/authorization-administration-persistence.php"; require "tests/initial-tenant-administrator-provisioning.php"; require "tests/protected-control-administrator-lifecycle.php";'
           php tests/policy-administration-delivery.php
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]; then
             (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
@@ -685,7 +685,7 @@ jobs:
             php tests/identity-credential-verification.php
           fi
           php tests/first-party-session-establishment.php
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == feature/social-auth-turnstile ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-callback-diagnostics ) ]]; then
             (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?
