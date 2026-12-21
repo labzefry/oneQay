@@ -104,6 +104,14 @@ jobs:
           python3 tools/ci/verify-windows-029.py
           echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
 
+      - name: Verify exact AUTH-01 postmerge release scope
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1007 && github.head_ref == 'fix/auth01-workflow-length'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/ci/verify-auth01-postmerge.py
+          echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
+
       - name: Verify exact Windows 0.2.9 postmerge release scope
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 1005 && github.head_ref == 'fix/windows-029-postmerge-20261220'
         shell: bash
