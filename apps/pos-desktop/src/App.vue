@@ -2,7 +2,8 @@
 import NavigationToggle from "../../../packages/ui-theme/NavigationToggle.vue"
 // Author by Lab | zefry. Business administration is deliberately outside this POS application.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from './foreground'
+import ActivityToast from '../../../packages/ui-theme/ActivityToast.vue'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import Icon from './Icon.vue'
 import OrderMode from '../../../packages/ui-theme/OrderMode.vue'
@@ -127,6 +128,7 @@ const navigationHidden = ref(false)
 </script>
 
 <template>
+<ActivityToast :english="language === 'en'"/>
 <div class="app-shell" :data-nav-hidden="navigationHidden" :class="{'sign-in-mode':showConnect}" :data-business-type="view.snapshot?.settings.business_type ?? 'retail'">
  <aside id="pos-navigation" class="rail" :inert="blocked"><a class="brand" href="#" @click.prevent="tab='sale'">one<span>Qay</span><small>POINT OF SALE</small></a><nav :aria-label="tr('Navigasi kasir','POS navigation')">
  <template v-for="item in nav" :key="item.id">

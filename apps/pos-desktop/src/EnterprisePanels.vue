@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed,ref,watch } from 'vue'
-import {invoke} from '@tauri-apps/api/core'
+import {invoke} from './foreground'
 import Icon from './Icon.vue'
 import type {Workspace,Printer,Receipt,UpdateInfo} from './types'
 const props=defineProps<{tab:string;view:Workspace;language:string;queues:string[];money:(n:number)=>string;patch:UpdateInfo|null;appVersion:string;checkingUpdate?:boolean}>()

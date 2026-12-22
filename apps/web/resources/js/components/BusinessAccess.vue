@@ -50,8 +50,10 @@ function load() {
 function reset() {
     token.value = '';
     error.value = false;
-    if (widget !== undefined) api()?.reset(widget);
-    else load();
+    try {
+        if (widget !== undefined) api()?.reset(widget);
+        else load();
+    } catch { unavailable(); }
 }
 onMounted(load);
 onBeforeUnmount(() => { if (widget !== undefined) api()?.remove(widget); });

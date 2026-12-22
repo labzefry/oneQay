@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue'
-import {invoke} from '@tauri-apps/api/core'
+import {invoke} from './foreground'
 import Icon from './Icon.vue'
 import type {Security} from './types'
 const props=defineProps<{security:Security;language:string}>()
