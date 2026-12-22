@@ -22,13 +22,13 @@ def require(ok, reason):
 
 event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf8'))
 # Each successor has a separate immutable comparison. Never infer eligibility from branch alone.
-current = (event.get('number') == 1009 or event.get('before') == '5186086819839d7c5e97085f86368c33d23c5de6')
+current = (event.get('number') == 1010 or event.get('before') == '495eb78cce7e5bdb4feae3f4990bde4a70e8a508')
 if current:
-    BASE = '5186086819839d7c5e97085f86368c33d23c5de6'
-    APP = '3ca85a4527c895d2174b948252b23fc716f42539'
-    DELTA = 'd06785db43a82040c556af40940efd025ae4dd1d46374f84bbde762d3a6d938c'
-    number, branch = 1009, 'fix/google-iat-window'
-    tree = b'6834775a2c5cf0dd5b9765723ee5615c92c0a343'
+    BASE = '495eb78cce7e5bdb4feae3f4990bde4a70e8a508'
+    APP = '3ca3f44e8f96640a1d9b4f6e1520de1c5d6deb24'
+    DELTA = 'd726f992b887ad45279c090daa9cffe50fe1c7dac155ced4fbcf680009345d2d'
+    number, branch = 1010, 'fix/web-activity-feedback'
+    tree = b'a0bc1565f6068495d51fcb13addc1669123a9fd2'
 else:
     BASE, APP, DELTA = ORIGINAL_BASE, ORIGINAL_APP, ORIGINAL_DELTA
     number, branch = 1006, 'feature/social-auth-turnstile'
@@ -62,7 +62,16 @@ require(sum(p.endswith(b'.php') for p in migrations) == 27, 'migration count')
 for file in ('composer.json', 'composer.lock'):
     old, new = [json.loads(git('show', ref + ':apps/web/' + file)) for ref in (BASE, head)]
     if current:
-        require(old == new, 'AUTH-03 dependencies must be unchanged')
+        if file == 'composer.lock':
+            for lock, version, ref in (
+                (old, '2.10.15', '6834fd5fd833f721fdfe2786b91a06516a47acd9'),
+                (new, '2.11.1', '8e4f42619bc20a38add5d6b901420d5fea19b98d'),
+            ):
+                package, = [p for p in lock['packages'] if p['name'] == 'league/commonmark']
+                require(package['version'] == version and package['source']['reference'] == ref
+                        and package['dist']['reference'] == ref, 'CommonMark patch mismatch')
+                lock['packages'].remove(package)
+        require(old == new, 'UX-01 unexpected dependency change')
         continue
     if file == 'composer.json':
         require(new['require'].pop('firebase/php-jwt') == '7.0', 'JWT requirement')

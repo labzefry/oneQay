@@ -264,7 +264,7 @@ auth_delta = (base == '0e8620a4984dd6e241791b9609595c52eb91bf03' and
 if auth_delta:
     subprocess.run(['python3', 'tools/ci/verify-business-auth.py'], check=True)
 
-callback_delta = (base == '5186086819839d7c5e97085f86368c33d23c5de6' and 'tools/ci/verify-business-auth.py' in changed)
+callback_delta = (base == '495eb78cce7e5bdb4feae3f4990bde4a70e8a508' and 'tools/ci/verify-business-auth.py' in changed)
 if callback_delta:
     subprocess.run(['python3', 'tools/ci/verify-business-auth.py'], check=True)
 
@@ -276,10 +276,10 @@ for path, historical in scans:
     preserved_steps = set()
     if callback_delta:
         prior = complete_steps(git_text('show', base + ':' + path.as_posix()).splitlines())
-        # Compare complete steps against AUTH-02 with the exact previous PR selector.
+        # Compare complete steps against AUTH-03 with the exact previous PR selector.
         for step in complete_steps(path.read_text(encoding='utf-8').splitlines()):
-            original = step.replace('fix/google-iat-window', 'fix/google-callback-diagnostics')
-            original = original.replace('github.event.pull_request.number == 1009', 'github.event.pull_request.number == 1008')
+            original = step.replace('fix/web-activity-feedback', 'fix/google-iat-window')
+            original = original.replace('github.event.pull_request.number == 1010', 'github.event.pull_request.number == 1009')
             if original in prior:
                 preserved_steps.add(step)
     # Compare full steps, including all executable checks, against AUTH-01 main.

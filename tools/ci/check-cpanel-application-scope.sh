@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lab | zefry. Shared by Sprint212 and Sprint214. Invoked with bash -eo pipefail.
-if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/google-iat-window ) ]]; then
+if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
   python3 tools/ci/verify-business-auth.py
   exit $?
 elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then

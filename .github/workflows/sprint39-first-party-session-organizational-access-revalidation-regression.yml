@@ -121,7 +121,7 @@ jobs:
           echo 'ONEQAY_ONBOARDING_AUTH_VERIFIED=true' >> "$GITHUB_ENV"
 
       - name: Verify AUTH-01 application and dependency delta
-        if: github.event_name == 'pull_request' && ((github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile') || (github.event.pull_request.number == 1009 && github.head_ref == 'fix/google-iat-window'))
+        if: github.event_name == 'pull_request' && ((github.event.pull_request.number == 1006 && github.head_ref == 'feature/social-auth-turnstile') || (github.event.pull_request.number == 1010 && github.head_ref == 'fix/web-activity-feedback'))
         shell: bash
         run: |
           set -euo pipefail
