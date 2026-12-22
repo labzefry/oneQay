@@ -1,3 +1,7 @@
+## UX-01 | Open
+
+Validasi registrasi manual pada oneqaydev setelah rilis dan periksa popup POS pada WebView2. Lihat docs/operations/UX_01_ACTIVITY.md.
+
 ## AUTH-03 | Open
 
 Uji ulang OA21 sesudah rilis perbaikan waktu. Catat kode bantuan jika gagal. Google tetap Testing hingga login ulang membuka dashboard bisnis yang sesuai. Lihat docs/operations/AUTH_03_GOOGLE_TIME.md.

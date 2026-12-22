@@ -1,3 +1,7 @@
+## UX-01 | Unreleased | Web Apps dan POS Windows
+
+Popup proses bersama, hasil registrasi manual dan kirim ulang verifikasi. Lihat docs/operations/UX_01_ACTIVITY.md.
+
 ## AUTH-03 | Unreleased | Web Apps
 
 Selaraskan toleransi waktu penerbitan token Google dengan aturan 30 detik. Pertahankan pemeriksaan kedaluwarsa dan pisahkan kode galat waktu. Lihat docs/operations/AUTH_03_GOOGLE_TIME.md.

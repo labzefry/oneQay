@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Author by Lab | zefry. Nonmodal operation feedback: no fabricated percentages or automatic write retries.
 import { onBeforeUnmount, ref, watch } from 'vue';
+import { activity } from '../../../../../packages/ui-theme/activity';
 import { locale } from '../i18n';
 import WorkspaceIcon from './WorkspaceIcon.vue';
 import type { MutationStatus } from '../use-business-mutation';
@@ -24,7 +25,7 @@ onBeforeUnmount(() => { if (timer !== null) clearTimeout(timer); if (dismissal !
 const caption = (id: string, en: string) => locale.value === 'id' ? id : en;
 </script>
 <template>
-    <aside v-if="visible" class="oq-operation-feedback" :data-state="status" :role="status === 'failed' || status === 'session-expired' ? 'alert' : 'status'" aria-live="polite" :aria-busy="status === 'running'">
+    <aside v-if="visible && (status !== 'running' || !activity.current.value)" class="oq-operation-feedback" :data-state="status" :role="status === 'failed' || status === 'session-expired' ? 'alert' : 'status'" aria-live="polite" :aria-busy="status === 'running'">
         <button type="button" class="oq-operation-dismiss" :aria-label="caption('Tutup pemberitahuan', 'Dismiss notification')" @click="visible = false"><WorkspaceIcon name="x" :size="16"/></button>
         <strong>
             <span v-if="status === 'running'" class="oq-operation-spinner" aria-hidden="true"/>
@@ -37,7 +38,7 @@ const caption = (id: string, en: string) => locale.value === 'id' ? id : en;
                 : caption('Permintaan tidak berhasil', 'Request was not completed') }}
         </strong>
         <p v-if="message">{{ message }}</p>
-        <p v-else-if="status === 'running'">{{ caption('Menunggu respons server. Tidak ada persentase perkiraan.', 'Waiting for the server. No estimated percentage.') }}</p>
+        <p v-else-if="status === 'running'">{{ caption('Sebentar lagi, ya.', 'Please wait.') }}</p>
         <p v-else-if="status === 'queued'">{{ caption('Periksa status operasi yang sama, jangan kirim permintaan baru.', 'Verify the same operation; do not send a new request.') }}</p>
         <small v-if="operationId && (status === 'queued' || status === 'unknown')">{{ caption('Referensi operasi', 'Operation reference') }}: {{ operationId }}</small>
     </aside>

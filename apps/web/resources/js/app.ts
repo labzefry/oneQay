@@ -7,10 +7,13 @@ import { createInertiaApp } from '@inertiajs/vue3'
 import { createApp, h, type DefineComponent } from 'vue'
 import MerchantShell from './layouts/MerchantShell.vue'
 import LocalizedShell from './layouts/LocalizedShell.vue'
-import { initializeLocale } from './i18n'
+import ActivityToast from '../../../../packages/ui-theme/ActivityToast.vue'
+import { installActivity } from './activity'
+import { locale, initializeLocale } from './i18n'
 
 initializeLocale()
 installSessionExpiryNavigation()
+installActivity()
 
 createInertiaApp({
   layout: (name) => (name.startsWith('Website/') || name === 'Platform/Control') ? undefined : (name.startsWith('Pos/') || name.startsWith('Business/')) ? MerchantShell : LocalizedShell,
@@ -25,7 +28,7 @@ createInertiaApp({
     return page
   },
   setup({ el, App, props, plugin }) {
-    createApp({ render: () => h(App, props) }).use(plugin).mount(el)
+    createApp({ render: () => [h(App, props), h(ActivityToast, { english: locale.value === "en" })] }).use(plugin).mount(el)
   },
 })
 
