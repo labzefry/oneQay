@@ -11,6 +11,33 @@ function track(url: string, method = 'GET') {
 }
 
 export function installActivity() {
+  // Plain links and location.assign bypass Inertia. Avoid tracking downloads,
+  // anchors and same-document navigation. Clear on return from the back cache.
+  const navigation = (window as Window & { navigation?: EventTarget }).navigation
+  let endNavigation: (() => void) | undefined
+  const clearNavigation = () => {
+    endNavigation?.()
+    endNavigation = undefined
+  }
+  navigation?.addEventListener('navigate', event => {
+    const visit = event as Event & {
+      destination: { url: string; sameDocument: boolean }
+      downloadRequest: string | null
+      signal: AbortSignal
+    }
+    clearNavigation()
+    if (visit.destination.sameDocument || visit.downloadRequest != null || visit.signal.aborted) return
+    const url = new URL(visit.destination.url)
+    const provider = url.hostname === 'accounts.google.com' ? 'google'
+      : url.hostname === 'appleid.apple.com' ? 'apple' : null
+    if (!provider && url.origin !== location.origin) return
+    const end = activity.begin(provider ? activityLabel('/business-access/' + provider) : ['Buka halaman…', 'Opening page…'])
+    const deadline = setTimeout(end, 30000)
+    endNavigation = () => { clearTimeout(deadline); end() }
+    visit.signal.addEventListener('abort', endNavigation, { once: true })
+  })
+  window.addEventListener('pagehide', clearNavigation)
+  window.addEventListener('pageshow', clearNavigation)
   const original = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const finish = track(input instanceof Request ? input.url : String(input),
@@ -38,7 +65,7 @@ export function installActivity() {
     return Promise.reject(error)
   })
   router.on('start', ({ detail: { visit } }) => {
-    if (!visit.prefetch && !visit.async) requests.set(visit, activity.begin(['Buka halaman…', 'Opening page…']))
+    if (!visit.prefetch) requests.set(visit, activity.begin(['Buka halaman…', 'Opening page…']))
   })
   router.on('finish', ({ detail }) => finish(detail.visit))
 }

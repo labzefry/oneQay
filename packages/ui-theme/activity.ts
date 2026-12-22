@@ -46,6 +46,8 @@ export function activityLabel(path: string, method = 'GET'): Label {
   if (/resend/.test(path)) return ['Kirim ulang tautan…', 'Resending link…']
   if (path === '/register') return ['Lagi daftarin bisnis…', 'Registering your business…']
   if (/activate-business/.test(path)) return ['Lagi aktifkan akun…', 'Activating your account…']
+  if (/mfa|totp|security/.test(path)) return ['Lagi cek keamanan…', 'Checking security…']
+  if (/mail|campaign/.test(path)) return ['Lagi proses email…', 'Processing email…']
   if (/business-access\/google/.test(path)) return ['Buka Google dulu…', 'Opening Google…']
   if (/business-access\/apple/.test(path)) return ['Buka Apple dulu…', 'Opening Apple…']
   if (/logout/.test(path)) return ['Sebentar, lagi keluar…', 'Signing out…']
@@ -62,5 +64,7 @@ export function activityLabel(path: string, method = 'GET'): Label {
   if (/sale|checkout|payment/.test(path)) return ['Lagi proses pembayaran…', 'Processing payment…']
   if (/shift/.test(path)) return ['Lagi simpan sif…', 'Saving shift…']
   if (method === 'DELETE') return ['Lagi hapus data…', 'Deleting data…']
+  if (/product|inventory|stock|catalog/.test(path)) return ['Lagi simpan stok…', 'Saving inventory…']
+  if (/save_|settings|branding|preferences/.test(path)) return ['Simpan pengaturan…', 'Saving settings…']
   return ['Lagi proses data…', 'Processing data…']
 }

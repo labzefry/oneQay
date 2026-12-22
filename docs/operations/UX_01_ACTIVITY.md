@@ -23,3 +23,9 @@ Web dan POS web memantau fetch satu origin sampai respons tersedia, Axios standa
 - Berikutnya uji oneqaydev dengan Turnstile, email baru, respons gagal dan perangkat sentuh setelah izin rilis. Belum ada perubahan database, OAuth, worker atau server. Pantau CI pada PR.
 
 Lab | zefry
+
+## UX-01.1 | Tindak lanjut CI #1010
+
+Revisi awal mencatat 28 pemeriksaan gagal. Audit Composer melaporkan GHSA-3jp3-hwvj-8g9p. Pembaruan dibatasi pada league/commonmark 2.10.15 ke 2.11.1. Setelah koneksi Composer gagal dan cache lama tidak memuat versi itu, metadata Packagist disinkronkan ke cache sementara. Audit daring composer audit --locked --abandoned=report --format=plain lulus. Empat paket cPanel memerlukan arsip privat tersendiri.
+
+Tambahkan indikator untuk navigasi dokumen pada browser dengan Navigation API, hentikan pada pembatalan, pagehide atau pageshow, dan cakup kunjungan Inertia asinkron selain prefetch. Tambah pesan untuk stok, pengaturan, email dan MFA. Tes activity.test.mjs sekarang 3/3, termasuk adaptor fetch, Axios, navigasi, dan perintah POS dengan respons simulasi. CI integrated-business-management menjalankan tes tambahan. Cakupan simulasi tidak membuktikan setiap kombinasi hak akses atau perangkat fisik.
