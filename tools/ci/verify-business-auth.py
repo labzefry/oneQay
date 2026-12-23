@@ -22,13 +22,13 @@ def require(ok, reason):
 
 event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf8'))
 # Each successor has a separate immutable comparison. Never infer eligibility from branch alone.
-current = (event.get('number') == 1010 or event.get('before') == '495eb78cce7e5bdb4feae3f4990bde4a70e8a508')
+current = (event.get('number') == 1011 or event.get('before') == '53d248508fc8c7fe1de266c43bf5f8bcc8504dc0')
 if current:
-    BASE = '495eb78cce7e5bdb4feae3f4990bde4a70e8a508'
-    APP = '3ca3f44e8f96640a1d9b4f6e1520de1c5d6deb24'
-    DELTA = 'd726f992b887ad45279c090daa9cffe50fe1c7dac155ced4fbcf680009345d2d'
-    number, branch = 1010, 'fix/web-activity-feedback'
-    tree = b'a0bc1565f6068495d51fcb13addc1669123a9fd2'
+    BASE = '53d248508fc8c7fe1de266c43bf5f8bcc8504dc0'
+    APP = 'aeb9a50c2ea106f1586f73807f08f6708433903d'
+    DELTA = '5c92f769e83fa487428ee50f09b3217c376756040acd731064ec03478b896f6a'
+    number, branch = 1011, 'release/windows-0.2.10'
+    tree = b'c0f69a7926249149a02095e40019e636853b09fa'
 else:
     BASE, APP, DELTA = ORIGINAL_BASE, ORIGINAL_APP, ORIGINAL_DELTA
     number, branch = 1006, 'feature/social-auth-turnstile'
@@ -62,16 +62,7 @@ require(sum(p.endswith(b'.php') for p in migrations) == 27, 'migration count')
 for file in ('composer.json', 'composer.lock'):
     old, new = [json.loads(git('show', ref + ':apps/web/' + file)) for ref in (BASE, head)]
     if current:
-        if file == 'composer.lock':
-            for lock, version, ref in (
-                (old, '2.10.15', '6834fd5fd833f721fdfe2786b91a06516a47acd9'),
-                (new, '2.11.1', '8e4f42619bc20a38add5d6b901420d5fea19b98d'),
-            ):
-                package, = [p for p in lock['packages'] if p['name'] == 'league/commonmark']
-                require(package['version'] == version and package['source']['reference'] == ref
-                        and package['dist']['reference'] == ref, 'CommonMark patch mismatch')
-                lock['packages'].remove(package)
-        require(old == new, 'UX-01 unexpected dependency change')
+        require(old == new, 'WIN-0210 unexpected dependency change')
         continue
     if file == 'composer.json':
         require(new['require'].pop('firebase/php-jwt') == '7.0', 'JWT requirement')
@@ -82,4 +73,11 @@ for file in ('composer.json', 'composer.lock'):
         for item in (old, new):
             item.pop('content-hash')
     require(old == new, 'unexpected Composer change')
-print('AUTH-01 exact delta, dependencies and 27 migrations verified')
+if current:
+    git('diff', '--exit-code', BASE, head, '--', 'apps/web', 'packages', 'apps/pos-desktop/src-tauri/src')
+    for path in ('package.json', 'package-lock.json', 'src-tauri/tauri.conf.json',
+                 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock'):
+        path = ':apps/pos-desktop/' + path
+        prev, candidate = [git('show', ref + path) for ref in (BASE, head)]
+        require(prev != candidate and prev.replace(b'0.2.9', b'0.2.10') == candidate, 'version-only metadata required')
+print('Exact delta, dependencies and 27 migrations verified')
