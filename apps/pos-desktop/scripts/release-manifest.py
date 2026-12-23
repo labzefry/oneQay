@@ -34,7 +34,10 @@ def manifest(release, version, installer, signature):
     base64.b64decode(raw_signature, validate=True)
     if len(signatures) != 1 or signatures[0].get("state") != "uploaded" or signatures[0]["size"] != len(signature) or signatures[0].get("digest") != "sha256:" + hashlib.sha256(signature).hexdigest():
         raise ValueError("Published signature bytes do not match")
-    return {"version": version, "notes": f"oneQay POS {version}", "pub_date": datetime.now(timezone.utc).isoformat(),
+    notes = f"oneQay POS {version}"
+    if version == "0.2.10":
+        notes += " · Indikator proses baru untuk pembayaran, cetak struk dan sinkronisasi manual. Selesaikan transaksi dan sinkronkan data sebelum memasang pembaruan."
+    return {"version": version, "notes": notes, "pub_date": datetime.now(timezone.utc).isoformat(),
             "platforms": {"windows-x86_64": {"signature": raw_signature.decode("ascii"), "url": asset["browser_download_url"]}}}
 
 
