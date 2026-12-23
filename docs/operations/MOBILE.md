@@ -21,6 +21,42 @@ Ulangi dengan photo kosong, JPEG terbatas, data rusak dan tanpa jaringan. Pada 4
 
 ## Satu aplikasi untuk seluruh peran
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+GET /pos/business/reports/sales-trend pada kontrak calon v1 menggunakan parameter from dan to inklusif, 7/30 hari WIB. Respons berisi version, scope dan report. Izin pos.reporting.sales-summary.view tetap diperiksa di server. [Kontrak](https://github.com/labzefry/oneQay/blob/2c5aafe441273e7aaab05fa5ef833e8bc7a25d95/docs/operations/MOBILE_BACKEND_CONTRACT.md).
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Kontrak calon v1 di [PR #1003](https://github.com/labzefry/oneQay/blob/a16f1468e718c1d0066bef172999b620859a1a58/docs/operations/MOBILE_BACKEND_CONTRACT.md). GET /business-login dengan Accept application/vnd.oneqay.mobile.v1+json dan HTTPS memeriksa kesiapan. POST tetap melalui otoritas sesi bisnis. GET /pos membatasi ruang pada menu yang tersedia dan izin aktif. Jangan memakai cookie browser. Respons ready tidak berarti pengguna masuk. Enrollment dan pengambilan laporan asli belum terhubung ke UI.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Acuan OperationsHub.vue dan SalesTrend.vue di apps/web/resources/js. Android menampilkan nominal aktif per hari dalam rentang inklusif WIB, metrik bruto, aktif, pengembalian dan jumlah transaksi. Periode dan mata uang terpisah. Gunakan profil Pemilik, Aruna · Kemang untuk IDR/USD. Sesi web, ekspor dan akses desktop tidak diberikan ke aplikasi. Lihat kontrak #1003 dan matriks di mob-android/README.md.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
+
+Buka Masuk ke bisnis untuk /business-login atau Daftar bisnis untuk /register di https://oneqaydev.n07.my.id. Android memakai Custom Tabs atau browser yang tersedia. Tidak ada WebView, header autentikasi, callback atau pengalihan menuju simulasi. Cek koneksi hanya memeriksa kesehatan layanan dan tidak menentukan izin. Saat tanpa sesi, /pos/cashier, /pos/business/products dan /pos/business/reports mengarah ke login pada verifikasi dari browser. Pengujian tersebut tidak membuktikan akses setelah login.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
+
+Klien Android memanggil GET /health/live lalu GET /health/ready pada https://oneqaydev.n07.my.id setelah pengguna memilih Akses web oneQayDev. Terima HTTP 200 JSON maksimal 8192 byte dengan service oneqay-web serta status ok lalu ready. Tolak pengalihan, respons rusak dan kunci duplikat. Browser eksternal menangani /business-login. Profil simulasi tetap terpisah dan tidak menggunakan sesi Windows. Tidak ada transaksi atau token native.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · UI-01 · Ganti grafik melalui ikon garis atau batang. Pilih tanggal untuk memperbarui penjualan, perubahan harian dan jumlah produk. Periode 12–18 Desember 2026 dan angka produk adalah fixture. Gunakan filter Semua, Minuman dan Roti di kasir. Bitmap produk per scope diutamakan, ilustrasi hanya untuk katalog uji. Jangan simpulkan ketersediaan API atau dukungan PHOTO-01 dari ilustrasi ini.
+
+Host Android sementara memakai id.oneqay.mobile.dev dan SDK minimum 26 untuk uji. [Build debug](https://github.com/labzefry/oneQay/actions/runs/50353317156) mencakup dua tes instrumentasi. ADR-008 dan koordinasi fondasi lintas platform tetap berlaku. Gunakan data sintetis sampai kontrak mobile disepakati. OTP opt-in untuk profil uji, tantangan server tetap wajib jika diminta. Foto terkait #1001. [Catatan dan tes](mob-android/README.md)
+
 Keputusan pemilik pada 6 Desember 2026 menggantikan rancangan dua aplikasi. Tujuannya menyederhanakan pengembangan, pengujian dan distribusi awal. Satu instalasi dan satu identitas produk per platform mencakup Office dan Operasional. Pilih prompt sesuai perangkat.
 
 | Target | Prompt | Bukti khusus |

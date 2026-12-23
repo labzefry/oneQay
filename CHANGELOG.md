@@ -50,6 +50,42 @@ Kontras tombol bayar, akses keranjang dan pencarian keyboard diperbarui pada ked
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Rancangan ini menggantikan rencana dua aplikasi. Belum ada build mobile.
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+Klien Android memverifikasi scope, periode, skala mata uang, total transaksi serta nilai bruto dan aktif per hari. Nominal diproses sebagai integer atomik. Antarmuka profil lokal tetap terpisah dari sesi server.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Menambahkan klien HTTPS v1 dengan cookie sesi sementara, MFA, pemeriksaan lingkup dan logout. Cek koneksi memeriksa kesiapan sesi terpisah dari kesehatan web. Aplikasi tidak meminta kredensial bisnis dan belum menggunakan data akun.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Menghapus AndroidX Browser, intent ke situs login dan pendaftaran. Menambahkan tren area 7/30 hari, pemilih mata uang, rincian harian serta katalog Office hanya baca. Analisis produk 7 hari tetap terpisah. Semua data bisnis di pilot sintetis.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
+
+Unreleased. Utamakan masuk dan pendaftaran bisnis melalui AndroidX Browser pada layar adaptif. Diagnostik layanan menjadi pilihan terpisah. Sembunyikan profil sintetis sampai Buka simulasi dipilih. Tanpa perubahan server, skema atau rilis toko.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
+
+Unreleased. Tambah pemeriksaan HTTPS atas permintaan pengguna di layar awal dan akses login bisnis melalui browser eksternal. Profil uji, verifikasi dua langkah simulasi dan keranjang tetap lokal. Tidak ada izin kamera, perubahan basis data atau penerbitan.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002). Navigasi ruang sesuai izin, grafik penjualan interaktif, ringkasan produk, filter kategori, ilustrasi menu lokal dan kontrol jumlah baru untuk pilot Android. Data sintetis. Tanpa perubahan kontrak, migrasi atau rilis.
+
+Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) menambahkan [APK debug sintetis](https://github.com/labzefry/oneQay/actions/runs/50353317156/artifacts/17253115069) untuk Office dan Operasional, login tanpa OTP secara bawaan dan simulasi 2FA mandiri. Tanpa penerbitan toko, migrasi atau perubahan backend. [Catatan dan tes](docs/operations/mob-android/README.md)
+
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
 Dokumentasi saja. Menambahkan kriteria kontras, foto produk otomatis, persiapan Android, Huawei, iPhone dan iPad, serta pencatatan perubahan per perangkat. Tidak ada perubahan runtime. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).

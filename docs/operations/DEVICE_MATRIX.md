@@ -24,6 +24,42 @@ Windows, Chrome 1366 x 768 dan 1024 px, simulasi Tauri lulus alur bayar, QR, PIN
 
 # Matriks perubahan lintas perangkat
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+Run Android #30 pada e59d663d600a3461338e225fde6b46bb532909c3 lulus testDebugUnitTest, lintDebug, assembleDebug dan assembleDebugAndroidTest. API 30 ponsel 720×1440 2/2, tablet 1920×1200 2/2 dan font 1,3 di 900×1800 2/2. Pemeriksaan laporan sintetis meliputi lima identitas scope, periode, penolakan kasir, skala USD, nominal, tanggal ganda dan laporan kosong. Integrated Business Management #333 pada 2c5aafe441273e7aaab05fa5ef833e8bc7a25d95 lulus terpisah. Belum ada pengujian HTTP v1 dari perangkat, data akun asli, signing atau deployment.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Run #28 di fffd7fbe72345547685e63033c2fe269404e262b lulus testDebugUnitTest, lintDebug, assembleDebug dan assembleDebugAndroidTest. Emulator API 30, 320 dpi. Ponsel 720×1440 2/2, tablet 1920×1200 2/2 dan ponsel 900×1800 font 1,3 2/2. Termasuk pemeriksaan respons sintetis v1, izin tunggal/ganda, scope tidak lengkap, MFA, tahap login salah dan penghapusan input. Login HTTP end-to-end, enrollment, pencabutan oleh server dan perangkat fisik belum teruji. Jangan gunakan artefak debug sebagai rilis.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Run #26, kode ea6ae9562520fc614f7d2a9905b78df05093c924. testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug lulus. Emulator API 30 kepadatan 320 dpi. Ponsel 720×1440 font 1,0 lulus 2/2, tablet 1920×1200 font 1,0 lulus 2/2, ponsel 900×1800 font 1,3 lulus 2/2. Profil lokal, ganti periode 7/30, produk, rincian harian, keranjang, tolak akses dan 2FA simulasi. Belum diuji di perangkat fisik, TalkBack, split-screen atau sesi bisnis nyata.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
+
+Uji instrumentasi memeriksa layar awal, pemisahan simulasi, origin HTTPS, jalur masuk dan daftar serta ketiadaan header tambahan. Uji akun sandbox, pemulihan sesi pada perangkat fisik, browser alternatif dan transaksi belum diverifikasi. [Run 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) menemukan EXTRA_HEADERS sebelum pengujian ulang. Run 21 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest, lintDebug dan 6/6 tes instrumentasi Android 11 API 30 pada 320 dpi. Ponsel 720×1440, tablet 1920×1200 serta ponsel 900×1800 font 130% masing-masing 2/2. [APK debug dan bukti](https://github.com/labzefry/oneQay/actions/runs/50632140654/artifacts/17368681501) disimpan tujuh hari. Pemeriksaan intent tidak melakukan login pengguna.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
+
+Cakupan instrumentasi Android mencakup pasangan status layanan, HTTP 302 dan 429, jenis konten, identitas layanan, JSON rusak, duplikasi, panjang dan URI login. Respons instrumentasi sintetis. Verifikasi browser terpisah menghasilkan ok dan ready. Tes langsung dari perangkat fisik, gangguan koneksi dan sesi browser bersama masih terbuka. Run 18 lulus pada emulator Android 11 API 30 x86_64, 320 dpi. Ponsel 720×1440, tablet 1920×1200 dan ponsel 900×1800 font 130% masing-masing 2/2. [APK debug, laporan dan tangkapan layar](https://github.com/labzefry/oneQay/actions/runs/50614222043/artifacts/17362000041) disimpan tujuh hari. Belum ada uji login akun nyata atau jaringan dari emulator.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · UI-01 · [Draft #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #16](https://github.com/labzefry/oneQay/actions/runs/50374148313) · b2759117de1419244d52d0c1a965577d336e37d9. Android 11 API 30 x86_64 320 dpi. Ponsel 720×1440 lulus 2/2 termasuk grafik garis dan batang, 24 kopi susu selama tujuh hari dan 9 item senilai Rp214.000 pada 15 Desember. Tablet 1920×1200 lulus 2/2 dengan keranjang berdampingan. Ponsel 900×1800 font 130% lulus 2/2 termasuk tombol Selesai dan konfirmasi 2FA. Kontras sampel teks sekunder 5,95:1, putih pada biru 7,35:1 dan segmen jingga pada putih 4,48:1. TalkBack, split-screen dan perangkat fisik belum diuji. [Bukti](https://github.com/labzefry/oneQay/actions/runs/50374148313/artifacts/17261777225).
+
+MOB-ANDROID · Android · Unreleased · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) · bf7dbeea3b599479cb8818cfa67f306838e307ef. Emulator Android 11 API 30 x86_64, 320 dpi. Ponsel 720×1440 2/2 lulus, tablet 1920×1200 2/2 lulus dengan keranjang dua panel, ponsel 900×1800 font 130% 2/2 lulus. Masing-masing menguji login tanpa OTP, keranjang, perpindahan Office, pemulihan setelah Activity dibuat ulang dan login ulang, logout, penolakan akses dan aktivasi 2FA simulasi. Belum membuktikan proses mati, rotasi fisik, TalkBack, split-screen atau perangkat nyata. Tanpa dampak runtime pada web, Windows, Huawei, iOS, iPadOS dan TV. [Catatan dan tes](mob-android/README.md)
+
 ## Pembagian MOB-01 per tim
 
 | ID | Prompt | Status dan target awal |

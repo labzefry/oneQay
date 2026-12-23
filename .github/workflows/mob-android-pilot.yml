@@ -1,0 +1,120 @@
+name: MOB-ANDROID debug pilot
+on:
+  push:
+    branches: [codex/android-mobile]
+    paths:
+      - '.github/workflows/mob-android-pilot.yml'
+      - 'docs/operations/mob-android/*.kt'
+      - 'docs/operations/mob-android/*.sh'
+permissions:
+  contents: read
+concurrency:
+  group: oneqay-android-debug
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/operations/mob-android
+      - name: Compile fixture, run unit checks and lint
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash docs/operations/mob-android/build-pilot.sh
+      - name: Exercise phone and tablet layouts on API 30
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          cd "$PILOT_DIR"
+          image='system-images;android-30;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$image" >/dev/null
+          export ANDROID_USER_HOME="$PILOT_DIR/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n oneqay -k "$image" -p "$ANDROID_AVD_HOME/oneqay.avd"
+          avdmanager list avd
+          test -f "$ANDROID_AVD_HOME/oneqay.avd/config.ini"
+          if [[ ! -f "$ANDROID_AVD_HOME/oneqay.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$ANDROID_AVD_HOME/oneqay.avd" > "$ANDROID_AVD_HOME/oneqay.ini"
+          fi
+          config="$ANDROID_AVD_HOME/oneqay.avd/config.ini"
+          sed -i -E '/^hw[.]lcd[.](width|height|density) *=/d; /^skin[.](name|path) *=/d' "$config"
+          printf '\nhw.lcd.width=1080\nhw.lcd.height=1920\nhw.lcd.density=320\nskin.name=1080x1920\n' >> "$config"
+          emulator -list-avds | grep -Fx oneqay
+          adb start-server
+          # Run only the emulator in the runner's existing kvm group. No chmod or persistent membership changes.
+          vm=(sudo -n /usr/sbin/runuser -u "$(id -un)" -g kvm -- env HOME="$HOME" ANDROID_HOME="$ANDROID_HOME" ANDROID_USER_HOME="$ANDROID_USER_HOME" ANDROID_AVD_HOME="$ANDROID_AVD_HOME" "$ANDROID_HOME/emulator/emulator")
+          if [[ -w /dev/kvm ]]; then vm=("$ANDROID_HOME/emulator/emulator"); fi
+          "${vm[@]}" -accel-check
+          "${vm[@]}" -avd oneqay -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel auto -memory 2048 > emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..180}; do
+            if ! kill -0 "$pid" 2>/dev/null; then tail -40 emulator.log; exit 1; fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]]; then tail -40 emulator.log; exit 1; fi
+          adb shell getprop ro.build.version.sdk
+          adb shell input keyevent 82
+          adb shell wm dismiss-keyguard
+          adb shell input keyevent KEYCODE_HOME
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install -t build/outputs/apk/debug/*.apk
+          adb install -t build/outputs/apk/androidTest/debug/*.apk
+          result=0
+          for layout in phone tablet large; do
+            scale=1.0
+            case "$layout" in
+              phone) size=720x1440 ;;
+              tablet) size=1920x1200 ;;
+              large) size=900x1800; scale=1.3 ;;
+            esac
+            adb shell settings put system font_scale "$scale"
+            adb shell wm size "$size"
+            adb shell wm density 320
+            adb shell wm size | tr -d '\r' | tee "build/reports/size-$layout.txt"
+            grep -Fxq "Override size: $size" "build/reports/size-$layout.txt" || exit 1
+            adb shell wm density
+            adb shell settings get system font_scale
+            adb shell am instrument -w -e layout "$layout" id.oneqay.mobile.dev.test/androidx.test.runner.AndroidJUnitRunner | tee "build/reports/device-$size.txt"
+            grep -Fq 'OK (2 tests)' "build/reports/device-$size.txt" || result=1
+          done
+          shots=build/reports/screenshots
+          mkdir -p "$shots"
+          for screen in phone-masuk phone-kasir phone-keranjang phone-office phone-keamanan tablet-kasir; do
+            adb exec-out run-as id.oneqay.mobile.dev cat "files/$screen.png" > "$shots/$screen.png"
+            file "$shots/$screen.png" | grep -F 'PNG image data'
+            # Full resolution in the artifact. Use smaller previews to respect the job summary limit.
+            adb exec-out run-as id.oneqay.mobile.dev cat "files/$screen-preview.png" > "$screen-preview.png"
+            file "$screen-preview.png" | grep -F 'PNG image data'
+            {
+              echo "<details><summary>$screen.png (Base64)</summary>"
+              echo
+              echo '<pre>'
+              base64 -w 100 "$screen-preview.png"
+              echo '</pre>'
+              echo
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$result"
+      - name: Save debug-only evidence
+        if: always() && env.PILOT_DIR != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oneQay-android-debug
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ env.PILOT_DIR }}/build/outputs/apk/debug/*.apk
+            ${{ env.PILOT_DIR }}/build/outputs/apk/androidTest/debug/*.apk
+            ${{ env.PILOT_DIR }}/build/reports/

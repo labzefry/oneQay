@@ -46,6 +46,42 @@ Kasir web dan Windows, foto menu dan pemetaan mobile dalam review lokal. Tersisa
 
 Gunakan [prompt oneQay Mobile](docs/operations/MOBILE.md) sesuai platform. Office dan Operasional berada dalam satu aplikasi dengan akses sesuai izin. Uji pergantian ruang, isolasi outlet dan rekonsiliasi pembayaran.
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+Uji respons HTTP berizin pada sandbox, termasuk 403 setelah pencabutan, dua tenant dengan ID sama dan perbandingan 7/30 hari pada tanggal WIB yang sama. Hubungkan UI akun dan laporan hanya sesudah lolos. APK/AAB bertanda tangan belum tersedia.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Lanjutkan verifikasi kontrak #1003 di sandbox untuk CSRF, rotasi sesi, MFA dan logout. Aktifkan antarmuka masuk bisnis hanya setelah pemeriksaan HTTP, mapping izin dan sumber data nyata terpenuhi. Uji pemisahan akun, pembatalan sesi dan kesetaraan dashboard. Host produksi, identitas aplikasi, signing serta verifikasi perangkat fisik masih dibutuhkan.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Target berikutnya adalah sesi native berizin, konteks dan pencabutan dari server, kemudian pembandingan laporan berdasarkan tenant, outlet, rentang WIB, mata uang dan izin. Uji ekspor PDF/XLSX dan perubahan foto lintas ruang sebelum membuka mutasi. Lihat #1003.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
+
+Periksa Masuk ke bisnis dan Daftar bisnis. Gunakan akun sandbox untuk menguji izin kasir, laporan, foto, perubahan outlet, 2FA dan logout di situs. Pastikan simulasi hanya dibuka lewat Buka simulasi. Uji perangkat bersama dan perangkat tanpa dukungan Custom Tabs. Login API native dan transaksi offline tetap di luar pilot.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
+
+Uji akses publik melalui tombol Akses web oneQayDev pada layar awal. Uji tanpa jaringan, pemulihan, batal dan browser tidak tersedia. Profil sintetis harus selalu dapat dipakai tanpa jaringan. Integrasi bisnis tetap menunggu kontrak sesi native, izin per outlet dan katalog tanpa lease.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · UI-01 · Dashboard penjualan dapat beralih grafik garis/batang, memilih tanggal dan melihat komposisi unit produk. Katalog memakai filter lokal dan kontrol jumlah. Tim Android perlu menguji TalkBack, ukuran teks ekstrem, perangkat fisik dan foto tersinkron sebelum penerimaan.
+
+Host debug terisolasi lulus build, unit dan lint di [CI Android](https://github.com/labzefry/oneQay/actions/runs/50353317156). Tersisa integrasi host bersama, autentikasi mobile, foto, periferal, pengujian aksesibilitas serta bukti perangkat fisik. Transaksi tetap terkunci. [Catatan dan tes](docs/operations/mob-android/README.md)
+
 ## 2026-12-06 — Web, Windows dan mobile (Unreleased)
 
 Mulai UI-01 di kasir web dan Windows, lanjut PHOTO-01 dari sumber foto ke menu publik dan kedua POS. Siapkan MOB-01 melalui inventaris API dan perangkat. Pilot fisik Windows tetap terbuka. [Matriks dan bukti](docs/operations/DEVICE_MATRIX.md) · [PR #998](https://github.com/labzefry/oneQay/pull/998).

@@ -38,6 +38,42 @@ Gunakan [prompt oneQay Mobile](MOBILE.md) sesuai platform. Office dan Operasiona
 
 [PR #999](https://github.com/labzefry/oneQay/pull/999) menyatu ke main di `cd9946e657e5619b10aa5c620019d12216ba6e6c`. Serah terima operator mencatat deploy oneQayDev 5 Desember 15.34 WIB, API dan worker aktif, tanpa DDL tambahan. Pemilik mengonfirmasi satu email uji masuk inbox. Ini bukti bertanggal, tanpa pemeriksaan host ulang pada 6 Desember. Penerimaan seluruh alur pendaftaran dan TOTP tetap perlu diuji terpisah. Windows 0.2.8 terbit, pilot kasir fisik belum terkonfirmasi.
 
+## MOB-ANDROID · 21 Desember 2026 · Tren Office v1
+
+Perubahan tren pada #1003 menggunakan BusinessReports::trend yang sama dengan web. #1002 belum menampilkan laporan akun dari klien tersebut. oneqaydev.n07.my.id tercatat sebagai production-test. Tidak ada aktivasi atau migrasi data produksi.
+
+[Android #30](https://github.com/labzefry/oneQay/actions/runs/50718203543) · [Backend #333](https://github.com/labzefry/oneQay/actions/runs/50718467285).
+
+## MOB-ANDROID · 21 Desember 2026 · Negosiasi sesi v1
+
+Sinkron dengan main 0e8620a4984dd6e241791b9609595c52eb91bf03 pada awal revisi. PR #1003 memuat konfigurasi mobile nonaktif secara bawaan dan respons JSON untuk sesi ritel. #1002 memuat klien serta pengecekan anonim. Belum ada bukti autentikasi end-to-end, APK release, AAB atau deployment.
+
+[Run Android #28](https://github.com/labzefry/oneQay/actions/runs/50656574198) · [Backend #1003](https://github.com/labzefry/oneQay/pull/1003). Hasil Android tidak membuktikan integrasi server.
+
+## MOB-ANDROID · Office native · Kandidat pengujian
+
+Branch codex/android-mobile disinkronkan dari main 0e8620a4984dd6e241791b9609595c52eb91bf03 lewat ee64f29. Android belum menerima kredensial bisnis. Diagnostik publik oneQayDev tidak mengautentikasi. Belum ada rilis produksi.
+
+[Build dan bukti pengujian](https://github.com/labzefry/oneQay/actions/runs/50654356289).
+
+## Riwayat · 2026-12-20 · MOB-ANDROID · Akses via browser sudah dihapus
+
+Android · Akses bisnis berbasis web di oneQayDev menggunakan AndroidX Browser 1.8.0. Aplikasi tidak menerima kredensial, cookie, atau data bisnis dari browser. Scope akun, kebijakan OTP dan izin ditentukan server. Tidak ada pengaktifan API desktop. Run 20 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Hasil perangkat dicatat di DEVICE_MATRIX.md. Kode pilot tidak mengubah layanan web, menerbitkan AAB, atau mengaktifkan transaksi offline.
+
+[Run Android 20](https://github.com/labzefry/oneQay/actions/runs/50631436914) · [de011d5](https://github.com/labzefry/oneQay/commit/de011d5942fdb90dbe54a980a0cae2f9a6a07ed2)
+
+## 2026-12-20 · MOB-ANDROID · Koneksi publik oneQayDev · Riwayat run 18
+
+Pilot menambahkan pemeriksaan layanan publik dan membuka login di browser eksternal. Tidak membaca sesi browser. Status server tidak memberikan akses data. API perangkat dan uji penjualan sandbox masih terbuka. Run 18 lulus testDebugUnitTest, assembleDebug, assembleDebugAndroidTest dan lintDebug. Lihat DEVICE_MATRIX.md untuk hasil instrumentasi. Tidak ada AAB atau instalasi server.
+
+[Run Android 18](https://github.com/labzefry/oneQay/actions/runs/50614222043) · [2044194](https://github.com/labzefry/oneQay/commit/20441941a36e078e164adf81506c893d5be7f851)
+
+## 2026-12-19 · MOB-ANDROID · Pilot
+
+MOB-ANDROID · UI-01 · [Draft #1002](https://github.com/labzefry/oneQay/pull/1002) · [Run #16](https://github.com/labzefry/oneQay/actions/runs/50374148313) · b2759117de1419244d52d0c1a965577d336e37d9. Office menampilkan tren garis atau batang, rincian per hari dan diagram donat jumlah produk terjual. Katalog adaptif memakai ilustrasi lokal saat foto tidak tersedia. Konfirmasi 2FA diringkas untuk font besar. Lulus testDebugUnitTest (36 pemeriksaan), assembleDebug, assembleDebugAndroidTest, lintDebug dan enam tes UI. [APK debug, laporan dan PNG asli](https://github.com/labzefry/oneQay/actions/runs/50374148313/artifacts/17261777225). Data sintetis. Belum terhubung API atau pembayaran. Menunggu koordinasi ADR-008 dan uji perangkat fisik.
+
+MOB-ANDROID · [PR #1002](https://github.com/labzefry/oneQay/pull/1002) masih draft. [Run #7](https://github.com/labzefry/oneQay/actions/runs/50357749068) pada bf7dbeea3b599479cb8818cfa67f306838e307ef lulus testDebugUnitTest (36 check), assembleDebug, assembleDebugAndroidTest dan lintDebug. [APK debug dan laporan](https://github.com/labzefry/oneQay/actions/runs/50357749068/artifacts/17253348273), SHA-256 oneqay-pilot-debug.apk 4c7c529a762e5682387ee6bf82b69d784392aea8086b06c13dbd9dd812c653d8. Enam uji UI emulator lulus. Tersisa host bersama, API nyata dan perangkat fisik. Belum ada otorisasi distribusi. [Catatan dan tes](mob-android/README.md)
+
 Mulai [UI-01 dan PHOTO-01](../design/ENTERPRISE_UI_MENU_PHOTOS.md), lalu [MOB-01](MOBILE.md). Lacak [perangkat dan versi](DEVICE_MATRIX.md). Catatan audit dan prioritas 4 Desember di bawah adalah riwayat. Gunakan hasil terbaru jika tersedia.
 
 ## Audit historis 4 Desember 2026
