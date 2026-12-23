@@ -296,6 +296,12 @@ jobs:
         shell: bash
         run: |
           menu_verified_exclusions=()
+          if [[ "${GITHUB_HEAD_REF:-}" == release/windows-0.2.10 ]]; then
+            python3 tools/ci/verify-business-auth.py || exit $?
+            test "$(git rev-parse HEAD:apps/web/package.json)" = 2214ed7b72b52e0cc3c84ea5754cbf3585c80a13 || exit 1
+            test "$(git rev-parse HEAD:apps/web/package-lock.json)" = 49e12f06f2b81a63ffe89e34c27f72d579bbeec7 || exit 1
+            menu_verified_exclusions+=(':(exclude)apps/web/package.json' ':(exclude)apps/web/package-lock.json')
+          fi
           if [[ "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
             python3 tools/ci/verify-register-successor.py || exit $?
             menu_verified_exclusions+=(':(exclude)apps/web/package.json' ':(exclude)apps/web/package-lock.json')

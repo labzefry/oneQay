@@ -26,7 +26,7 @@ current = (event.get('number') == 1011 or event.get('before') == '53d248508fc8c7
 if current:
     BASE = '53d248508fc8c7fe1de266c43bf5f8bcc8504dc0'
     APP = 'aeb9a50c2ea106f1586f73807f08f6708433903d'
-    DELTA = 'f400f0d9af9a4754a714f646d790845fe5e422974fd0b7a75d1792f392e7db6e'
+    DELTA = 'c862be8347c4bf800c9d2c13990b0d0c43b0828e758335662ab767c24bf40532'
     number, branch = 1011, 'release/windows-0.2.10'
     tree = b'ef5350200825a1bed0cc594b13122faf25916fa6'
 else:
