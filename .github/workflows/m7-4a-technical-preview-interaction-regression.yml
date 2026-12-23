@@ -236,7 +236,7 @@ jobs:
         shell: bash
         run: |
           # Current native-session successor: exact reviewed source, canonical history unchanged.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             python3 tools/ci/verify-business-auth.py
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
@@ -282,7 +282,7 @@ jobs:
         shell: bash
         run: |
           # Native package version bump is blob-bound; application dependencies stay frozen.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             python3 tools/ci/verify-business-auth.py || exit $?
             git diff --exit-code 0e8620a4984dd6e241791b9609595c52eb91bf03 HEAD -- composer.json composer.lock apps/web/package.json apps/web/package-lock.json
             exit $?
@@ -596,7 +596,7 @@ jobs:
         shell: bash
         run: |
           # Current native-session successor: exact reviewed source, canonical history unchanged.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             python3 tools/ci/verify-business-auth.py
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
@@ -823,7 +823,7 @@ jobs:
       - name: Preserve Sprint 26 credential verification regression
         working-directory: apps/web
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s26) || exit $?
@@ -834,7 +834,7 @@ jobs:
       - name: Preserve Sprint 27 first-party session regression
         working-directory: apps/web
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s27) || exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s27) || exit $?
@@ -845,7 +845,7 @@ jobs:
       - name: Preserve Sprint 28 initial password enrollment regression
         working-directory: apps/web
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             (cd ../.. && python3 tools/ci/verify-business-auth.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             (cd ../.. && python3 tools/ci/verify-windows-pos-successor.py && bash tools/ci/run-desktop-historical-fixture.sh s28) || exit $?

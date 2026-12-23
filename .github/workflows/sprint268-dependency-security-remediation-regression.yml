@@ -91,7 +91,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == fix/auth01-workflow-length ]]; then
             python3 tools/ci/verify-auth01-postmerge.py
-          elif [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == fix/web-activity-feedback ) ]]; then
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             python3 tools/ci/verify-business-auth.py
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == agent/enterprise-photo-mobile-20261218 ]]; then
             python3 tools/ci/verify-register-successor.py
@@ -147,7 +147,7 @@ jobs:
         working-directory: apps/web
         run: |
           set -euo pipefail
-          node -e 'const p=require("./package.json"),l=require("./package-lock.json");if(p.dependencies.axios!=="1.20.0"||l.packages[""].dependencies.axios!=="1.20.0"||l.packages["node_modules/axios"].version!=="1.20.0")process.exit(1)'
+          node -e 'const p=require("./package.json"),l=require("./package-lock.json");if(p.dependencies.axios!=="1.23.0"||l.packages[""].dependencies.axios!=="1.23.0"||l.packages["node_modules/axios"].version!=="1.23.0"||l.packages["node_modules/es-toolkit"].version!=="1.54.0")process.exit(1)'
           npm ci --ignore-scripts --no-fund
           npm audit --audit-level=high
           npm run type-check

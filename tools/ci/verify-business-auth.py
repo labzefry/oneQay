@@ -26,9 +26,9 @@ current = (event.get('number') == 1011 or event.get('before') == '53d248508fc8c7
 if current:
     BASE = '53d248508fc8c7fe1de266c43bf5f8bcc8504dc0'
     APP = 'aeb9a50c2ea106f1586f73807f08f6708433903d'
-    DELTA = '5c92f769e83fa487428ee50f09b3217c376756040acd731064ec03478b896f6a'
+    DELTA = '8813153f03730220946cc4eb22482993dacf9e2970d09cfb0528f9c207458155'
     number, branch = 1011, 'release/windows-0.2.10'
-    tree = b'c0f69a7926249149a02095e40019e636853b09fa'
+    tree = b'ef5350200825a1bed0cc594b13122faf25916fa6'
 else:
     BASE, APP, DELTA = ORIGINAL_BASE, ORIGINAL_APP, ORIGINAL_DELTA
     number, branch = 1006, 'feature/social-auth-turnstile'
@@ -56,7 +56,9 @@ require(hashlib.sha256(delta).hexdigest() == DELTA, 'unreviewed source or workfl
 require(git('rev-parse', 'HEAD:apps').strip() == tree,
         'application tree mismatch')
 git('diff', '--exit-code', BASE, head, '--', 'apps/web/database', 'apps/web/bootstrap',
-    'composer.json', 'composer.lock', 'apps/web/package.json', 'apps/web/package-lock.json')
+    'composer.json', 'composer.lock')
+if not current:
+    git('diff', '--exit-code', BASE, head, '--', 'apps/web/package.json', 'apps/web/package-lock.json')
 migrations = git('ls-tree', '--name-only', 'HEAD:apps/web/database/migrations').splitlines()
 require(sum(p.endswith(b'.php') for p in migrations) == 27, 'migration count')
 for file in ('composer.json', 'composer.lock'):
@@ -74,7 +76,13 @@ for file in ('composer.json', 'composer.lock'):
             item.pop('content-hash')
     require(old == new, 'unexpected Composer change')
 if current:
-    git('diff', '--exit-code', BASE, head, '--', 'apps/web', 'packages', 'apps/pos-desktop/src-tauri/src')
+    git('diff', '--exit-code', BASE, head, '--', 'apps/web', 'packages', 'apps/pos-desktop/src-tauri/src',
+        ':(exclude)apps/web/package.json', ':(exclude)apps/web/package-lock.json')
+    manifest, lock = [json.loads(git('show', head + ':apps/web/' + path))
+                      for path in ('package.json', 'package-lock.json')]
+    require(manifest['dependencies']['axios'] == lock['packages']['']['dependencies']['axios']
+            == lock['packages']['node_modules/axios']['version'] == '1.23.0'
+            and lock['packages']['node_modules/es-toolkit']['version'] == '1.54.0', 'npm security fixes')
     for path in ('package.json', 'package-lock.json', 'src-tauri/tauri.conf.json',
                  'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock'):
         path = ':apps/pos-desktop/' + path
