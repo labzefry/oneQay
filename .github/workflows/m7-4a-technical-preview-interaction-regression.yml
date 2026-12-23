@@ -284,7 +284,13 @@ jobs:
           # Native package version bump is blob-bound; application dependencies stay frozen.
           if [[ "$GITHUB_EVENT_NAME" == pull_request && ( "$GITHUB_HEAD_REF" == feature/social-auth-turnstile || "$GITHUB_HEAD_REF" == release/windows-0.2.10 ) ]]; then
             python3 tools/ci/verify-business-auth.py || exit $?
-            git diff --exit-code 0e8620a4984dd6e241791b9609595c52eb91bf03 HEAD -- composer.json composer.lock apps/web/package.json apps/web/package-lock.json
+            if [[ "$GITHUB_HEAD_REF" == release/windows-0.2.10 ]]; then
+              git diff --exit-code 0e8620a4984dd6e241791b9609595c52eb91bf03 HEAD -- composer.json composer.lock || exit $?
+              test "$(git rev-parse HEAD:apps/web/package.json)" = 2214ed7b72b52e0cc3c84ea5754cbf3585c80a13 || exit 1
+              test "$(git rev-parse HEAD:apps/web/package-lock.json)" = 49e12f06f2b81a63ffe89e34c27f72d579bbeec7 || exit 1
+            else
+              git diff --exit-code 0e8620a4984dd6e241791b9609595c52eb91bf03 HEAD -- composer.json composer.lock apps/web/package.json apps/web/package-lock.json
+            fi
             exit $?
           elif [[ "${GITHUB_EVENT_NAME:-}" == pull_request && "${GITHUB_HEAD_REF:-}" == pos/windows-028-persistent-session-20261106 ]]; then
             python3 tools/ci/verify-windows-pos-successor.py || exit $?
