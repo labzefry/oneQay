@@ -35,6 +35,21 @@ class PublishedAssets(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.manifest(r, "0.2.7", self.exe, self.sig)
 
+    def test_windows_0210_manifest_for_029(self):
+        replace = lambda value: value.replace("0.2.7", "0.2.10")
+        release = copy.deepcopy(self.release)
+        release["tag_name"] = replace(release["tag_name"])
+        for asset in release["assets"]:
+            asset["name"] = replace(asset["name"])
+        exe = release["assets"][0]
+        exe["browser_download_url"] = replace(exe["browser_download_url"])
+        result = module.manifest(release, "0.2.10", self.exe, self.sig)
+        self.assertGreater(tuple(map(int, result["version"].split("."))), (0, 2, 9))
+        target = result["platforms"]["windows-x86_64"]
+        self.assertEqual(target["url"], exe["browser_download_url"])
+        self.assertEqual(target["signature"], self.sig.decode("ascii"))
+        self.assertIn("pembayaran", result["notes"])
+
     def test_rejects_downloaded_tamper(self):
         for exe, sig in [(self.exe + b"changed", self.sig), (self.exe, self.sig + b"changed")]:
             with self.assertRaises(ValueError):

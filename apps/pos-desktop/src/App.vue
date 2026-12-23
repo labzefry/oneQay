@@ -3,6 +3,7 @@ import NavigationToggle from "../../../packages/ui-theme/NavigationToggle.vue"
 // Author by Lab | zefry. Business administration is deliberately outside this POS application.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { invoke } from './foreground'
+import { activity as updateActivity } from '../../../packages/ui-theme/activity'
 import ActivityToast from '../../../packages/ui-theme/ActivityToast.vue'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import Icon from './Icon.vue'
@@ -114,7 +115,9 @@ async function pair(){if(connecting.value)return;connecting.value=true;error.val
 async function lock(logout=false){try{update(await invoke<Workspace>('lock_pos',{logout}));await pollSecurity();pin.value='';error.value='';if(logout){cart.value=[];counts.value={};operationId.value='';shiftOperation.value='';email.value='';password.value='';totp.value='';checkout.value=false;shiftDialog.value=false;selectedReceipt.value=null;if(timer)clearTimeout(timer)}}catch(e){fail(e)}}
 async function unlock(){if(connecting.value)return;connecting.value=true;error.value='';try{update(await invoke<Workspace>('unlock_pos',{pin:pin.value}));pin.value='';await pollSecurity();if(!isService.value&&!view.value.shift&&shiftReady.value)openShift(true);void sync(false)}catch(e){fail(e)}finally{connecting.value=false}}
 function activity(){if(!security.value.signed_in||security.value.locked||Date.now()-lastActivity<10000)return;lastActivity=Date.now();void invoke('activity').catch(()=>pollSecurity())}
-async function checkUpdate(manual=true){if(checkingUpdate.value)return;checkingUpdate.value=true;try{patch.value=await invoke<UpdateInfo>('check_update');if(manual)notice.value=patch.value.available?tr('Versi baru tersedia. Buka menu Pembaruan.','A new version is available. Open Updates.'):tr('Anda sudah menggunakan versi terbaru.','You are using the latest version.')}catch(e){if(manual)fail(e)}finally{checkingUpdate.value=false}}
+async function checkUpdate(manual=true){if(checkingUpdate.value)return;checkingUpdate.value=true;
+ const finish=manual ? updateActivity.begin(['Lagi cek pembaruan…','Checking for updates…'],0) : undefined;
+ try{patch.value=await invoke<UpdateInfo>('check_update');if(manual)notice.value=patch.value.available?tr('Versi baru tersedia. Buka menu Pembaruan.','A new version is available. Open Updates.'):tr('Anda sudah menggunakan versi terbaru.','You are using the latest version.')}catch(e){if(manual)fail(e)}finally{finish?.();checkingUpdate.value=false}}
 async function installUpdate(){if(installing.value||!patch.value?.version)return;if(cart.value.length){fail('POS_FINISH_CURRENT_ORDER');return}installing.value=true;updateStage.value='check';updateBytes.value=0;updateTotal.value=0;try{await invoke('install_update',{version:patch.value.version})}catch(e){fail(e)}finally{installing.value=false;scheduleSync()}}
 function logoUrl(logo?:Logo|null){if(!logo)return '';const canvas=document.createElement('canvas');canvas.width=logo.width;canvas.height=logo.height;const ctx=canvas.getContext('2d')!;const raw=atob(logo.bits);const data=ctx.createImageData(logo.width,logo.height);for(let i=0;i<logo.width*logo.height;i++){const color=(raw.charCodeAt(Math.floor(i/8))&(128>>(i%8)))?0:255;data.data.set([color,color,color,255],i*4)}ctx.putImageData(data,0,0);return canvas.toDataURL('image/png')}
 async function savePrinter(){try{update(await invoke<Workspace>('save_printer',{settings:printer.value}));notice.value=tr('Pengaturan perangkat tersimpan.','Device settings saved.');return true}catch(e){fail(e);return false}}

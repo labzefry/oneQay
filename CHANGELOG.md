@@ -1,3 +1,7 @@
+## WIN-0210 | 23 Desember 2026 WIB | Kandidat Windows x64
+
+Popup UX-01 dan pembaruan dari 0.2.9. Periksa [catatan rilis](docs/operations/WINDOWS_0210_2026-12-23.md) dan bukti publikasi pada PR sebelum distribusi.
+
 ## UX-01 | Unreleased | Web Apps dan POS Windows
 
 Popup proses bersama, hasil registrasi manual dan kirim ulang verifikasi. Lihat docs/operations/UX_01_ACTIVITY.md.
